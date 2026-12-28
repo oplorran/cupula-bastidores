@@ -34,6 +34,9 @@ app.use(async (req, res, next) => {
       const dest = funil.caminho_entrada + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '');
       return res.redirect(dest);
     }
+    if (req.path === prefix || req.path.startsWith(prefix + '/')) {
+      return next();
+    }
     req.url = prefix + req.url;
     return next();
   } catch (err) {
