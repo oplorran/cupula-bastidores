@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS produtos (
   ativo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS produtos_checkout_uidx ON produtos (checkout_codigo);
+DROP INDEX IF EXISTS produtos_checkout_uidx;
+CREATE UNIQUE INDEX IF NOT EXISTS produtos_funil_checkout_uidx ON produtos (funil_id, checkout_codigo);
 
 CREATE TABLE IF NOT EXISTS afiliados (
   email TEXT PRIMARY KEY,
