@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>LoveTrack AI — Relationship Insights & Communication Tools</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Understand your relationships better with AI-powered communication insights. Trusted by millions worldwide.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="shortcut icon" href="/whatsapp-en/imagens/icon-site.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/whatsapp-en/css/global.css">
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f0eb;
+            color: #1a1a1a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 15px;
+            padding-top: 25px;
+            padding-bottom: 40px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Logo */
+        .logo-text {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .logo-text svg {
+            width: 44px;
+            height: 44px;
+        }
+
+        /* Loading Screen */
+        .loading-container {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        /* Real map with scan effect */
+        .real-map-container {
+            margin: 16px 0;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid rgba(34, 197, 94, 0.4);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(34, 197, 94, 0.1);
+            background: #0d1117;
+            height: 180px;
+        }
+
+        .real-map-iframe {
+            position: absolute;
+            top: -15px;
+            left: 0;
+            width: 100%;
+            height: 210px;
+            border: none;
+            filter: saturate(0.85) contrast(1.05) brightness(0.95);
+            pointer-events: none;
+        }
+
+        .real-map-bottom-cover {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: linear-gradient(to top, #0d1117 0%, #0d1117 50%, transparent 100%);
+            z-index: 8;
+        }
+
+        .real-map-zoom-cover {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 35px;
+            height: 60px;
+            background: rgba(20, 20, 35, 0.9);
+            border-radius: 6px;
+            z-index: 7;
+        }
+
+        .real-map-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(180deg, rgba(0, 168, 132, 0.08) 0%, transparent 20%, transparent 80%, rgba(0, 168, 132, 0.08) 100%);
+        }
+
+        .real-map-scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.8), transparent);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.6);
+            animation: scanLineMove 2s linear infinite;
+        }
+
+        @keyframes scanLineMove {
+            0% { top: 0; opacity: 1; }
+            100% { top: 100%; opacity: 0.3; }
+        }
+
+        .real-map-radius {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            border: 2px solid rgba(239, 68, 68, 0.5);
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.08);
+            z-index: 4;
+            pointer-events: none;
+            animation: radiusPulse 3s ease-in-out infinite;
+        }
+
+        .real-map-radius::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            border: 1px dashed rgba(239, 68, 68, 0.4);
+            border-radius: 50%;
+        }
+
+        @keyframes radiusPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; border-color: rgba(239, 68, 68, 0.5); }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; border-color: rgba(239, 68, 68, 0.7); }
+        }
+
+        .real-map-pulse {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .real-map-pulse::before,
+        .real-map-pulse::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 2px solid rgba(34, 197, 94, 0.6);
+            border-radius: 50%;
+            animation: mapPulseRing 2s ease-out infinite;
+        }
+
+        .real-map-pulse::after {
+            animation-delay: 1s;
+        }
+
+        @keyframes mapPulseRing {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        .real-map-label {
+            position: absolute;
+            bottom: 8px;
+            left: 10px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.95), rgba(13, 17, 23, 0.98));
+            color: #22c55e;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 12;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            text-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+
+        .real-map-label::before {
+            content: '📍';
+            font-size: 14px;
+        }
+
+        .real-map-scanning {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(220, 38, 38, 0.95));
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 6px 10px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            animation: scanBadgePulse 1.5s ease-in-out infinite;
+            z-index: 10;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.4);
+        }
+
+        .real-map-scanning::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: scanDotBlink 0.8s ease-in-out infinite;
+        }
+
+        @keyframes scanBadgePulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 2px 10px rgba(239, 68, 68, 0.4); }
+            50% { transform: scale(1.02); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.6); }
+        }
+
+        @keyframes scanDotBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .real-map-corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(34, 197, 94, 0.6);
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        .real-map-corner.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+        .real-map-corner.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
+        .real-map-corner.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
+        .real-map-corner.br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+        .real-map-coords {
+            position: absolute;
+            bottom: 12px;
+            right: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 9px;
+            color: rgba(34, 197, 94, 0.8);
+            background: rgba(13, 17, 23, 0.95);
+            padding: 4px 8px;
+            border-radius: 4px;
+            z-index: 12;
+            letter-spacing: 0.5px;
+        }
+
+        .real-map-area-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, 45px);
+            font-size: 8px;
+            font-weight: 600;
+            color: rgba(239, 68, 68, 0.9);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 3px 8px;
+            border-radius: 10px;
+            z-index: 10;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .loading-icon {
+            margin-bottom: 24px;
+        }
+
+        .loading-spinner {
+            width: 80px;
+            height: 80px;
+            stroke: var(--brand-primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .loading-subtitle {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+
+        .loading-progress-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .loading-progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .loading-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-primary), var(--brand-primary-strong));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .loading-percent {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--brand-primary);
+            min-width: 40px;
+        }
+
+        .loading-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .loading-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: #f8f9fa;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+        .loading-step.active {
+            background: rgba(0, 168, 132, 0.08);
+            border-color: var(--brand-primary-ring);
+            color: #1a1a1a;
+        }
+
+        .loading-step.completed {
+            background: var(--brand-primary-soft);
+            border-color: rgba(0, 168, 132, 0.4);
+            color: var(--brand-primary);
+        }
+
+        .loading-step .step-icon {
+            font-size: 18px;
+        }
+
+        /* Headlines */
+        h1 {
+            font-size: clamp(24px, 6vw, 32px);
+            font-weight: 800;
+            line-height: 1.25;
+            margin-bottom: 14px;
+            color: #1a1a1a;
+        }
+
+        h1 .highlight {
+            color: var(--brand-primary);
+        }
+
+        h1 .red {
+            color: #ef4444;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        .subtitle strong {
+            color: #ef4444;
+        }
+
+        /* Stats Badge */
+        .stats-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 10px 18px;
+            border-radius: 30px;
+            margin-bottom: 28px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .stats-badge .dot {
+            width: 10px;
+            height: 10px;
+            background: #ef4444;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .stats-badge span {
+            font-size: 14px;
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        /* Phone Input Section */
+        .phone-section {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 28px 24px;
+            margin-bottom: 24px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .phone-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: #1a1a1a;
+        }
+
+        .phone-input-wrapper {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .country-select {
+            font-family: inherit;
+            background: #f8f9fa;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 14px 12px;
+            color: #1a1a1a;
+            font-size: 16px;
+            cursor: pointer;
+            min-width: 100px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        .country-select:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+        }
+
+        .phone-input {
+            font-family: inherit;
+            flex: 1 1 0;
+            min-width: 0;
+            background: #f8f9fa;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 14px 16px;
+            color: #1a1a1a;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .phone-input:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.12);
+        }
+
+        .phone-input::placeholder {
+            color: #adb5bd;
+        }
+
+        /* Features Checkboxes */
+        .features-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: #f8f9fa;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .feature-item:hover {
+            background: #f5f0eb;
+            border-color: #d1d5db;
+        }
+
+        .feature-item.active {
+            background: rgba(0, 168, 132, 0.06);
+            border: 1px solid var(--brand-primary-ring);
+        }
+
+        .feature-item.deleted {
+            background: rgba(239, 68, 68, 0.06);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .feature-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .feature-item.active .feature-checkbox {
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
+        }
+
+        .feature-item.deleted .feature-checkbox {
+            background: #ef4444;
+            border-color: #ef4444;
+        }
+
+        .feature-checkbox svg {
+            width: 14px;
+            height: 14px;
+            color: white;
+            opacity: 0;
+        }
+
+        .feature-item.active .feature-checkbox svg,
+        .feature-item.deleted .feature-checkbox svg {
+            opacity: 1;
+        }
+
+        .feature-text {
+            flex: 1;
+        }
+
+        .feature-text strong {
+            display: block;
+            font-size: 14px;
+            color: #1a1a1a;
+            margin-bottom: 2px;
+        }
+
+        .feature-text span {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .feature-text .red {
+            color: #ef4444;
+        }
+
+        .feature-badge {
+            background: #ef4444;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Spy Button */
+        .spy-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-primary-strong));
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 168, 132, 0.25);
+        }
+
+        .spy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(0, 168, 132, 0.35);
+        }
+
+        .spy-btn:active {
+            transform: translateY(0);
+        }
+
+        .spy-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* Trust badges removidos */
+        .trust-section { display: none; }
+
+        /* Screens */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Confirmation Screen */
+        .profile-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 32px 24px;
+            margin-bottom: 24px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+        }
+
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 3px solid var(--brand-primary);
+            object-fit: cover;
+            transition: filter 0.3s ease;
+            margin-bottom: 4px;
+        }
+        .profile-avatar.blurred {
+            filter: blur(5px) brightness(0.85) saturate(1.2) contrast(1.1);
+            -webkit-filter: blur(5px) brightness(0.85) saturate(1.2) contrast(1.1);
+        }
+        .bf-target-avatar.blurred {
+            filter: blur(4px) brightness(0.85) saturate(1.2) contrast(1.1);
+            -webkit-filter: blur(4px) brightness(0.85) saturate(1.2) contrast(1.1);
+        }
+
+        .profile-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--brand-primary);
+            margin-bottom: 4px;
+        }
+
+        .profile-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .profile-city {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            color: #8696A0;
+            margin-bottom: 12px;
+        }
+
+        .profile-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--brand-primary-soft);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--brand-primary);
+            margin-bottom: 20px;
+        }
+
+        .profile-status .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--brand-primary);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        .profile-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            text-align: center;
+        }
+
+        .profile-info-item {
+            background: #f8f9fa;
+            border: 1px solid #e5e7eb;
+            padding: 14px;
+            border-radius: 12px;
+        }
+
+        .profile-info-item .value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .profile-info-item .value.red {
+            color: #ef4444;
+        }
+
+        .profile-info-item .label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-primary-strong));
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 16px rgba(0, 168, 132, 0.25);
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 2px solid #d1d5db;
+            color: #6c757d;
+            padding: 14px;
+            border-radius: 14px;
+            width: 100%;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            border-color: #adb5bd;
+            color: #495057;
+        }
+
+        /* ===== BRUTE FORCE SCREEN ===== */
+        .bf-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 20px 20px;
+            background: #ffffff;
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .bf-card {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+            overflow: hidden;
+        }
+        .bf-card * { min-width: 0; }
+        .bf-card .bf-form,
+        .bf-card .bf-log,
+        .bf-card .bf-intel,
+        .bf-card .bf-meta {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .bf-target-profile{display:flex;flex-direction:column;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.08);border-radius:12px;padding:12px;margin-bottom:16px;}
+        .bf-target-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--brand-primary);flex-shrink:0;}
+        .bf-target-info{flex:1;min-width:0;}
+        .bf-target-name{font-size:14px;font-weight:700;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
+        .bf-target-detail{font-size:11px;color:rgba(0,0,0,0.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;}
+        .bf-target-icon{font-size:11px;margin-right:2px;}
+
+        .bf-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .bf-logo svg {
+            width: 48px;
+            height: 48px;
+            color: var(--brand-primary);
+            filter: drop-shadow(0 0 15px rgba(0, 168, 132, 0.4));
+        }
+
+        .bf-logo-text {
+            font-family: 'Inter', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--brand-primary);
+            margin-top: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .bf-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .bf-input-wrap {
+            position: relative;
+            margin-bottom: 28px;
+        }
+
+        .bf-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(0, 168, 132, 0.25);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            color: #121212;
+            background: rgba(240,242,245,0.95);
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .bf-input:focus, .bf-input.bf-active {
+            border-color: rgba(0, 168, 132, 0.6);
+        }
+
+        .bf-input.bf-error {
+            border-color: rgba(239,68,68,0.6);
+            animation: bfShake 0.4s ease;
+        }
+
+        @keyframes bfShake {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-6px); }
+            30% { transform: translateX(5px); }
+            45% { transform: translateX(-4px); }
+            60% { transform: translateX(3px); }
+            75% { transform: translateX(-2px); }
+        }
+
+        .bf-input.bf-success {
+            border-color: rgba(0, 168, 132, 0.8);
+            box-shadow: 0 0 12px var(--brand-primary-ring);
+        }
+
+        .bf-indicator {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: none;
+        }
+
+        .bf-indicator.testing {
+            display: block;
+            background: #3b82f6;
+            animation: bfPulse 1.5s infinite;
+        }
+
+        .bf-indicator.error {
+            display: block;
+            background: #ef4444;
+        }
+
+        .bf-indicator.success {
+            display: block;
+            background: var(--brand-primary);
+        }
+
+        @keyframes bfPulse {
+            0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
+            50% { opacity: 0.4; transform: translateY(-50%) scale(0.8); }
+        }
+
+        .bf-error-msg {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            font-size: 12px;
+            color: #ef4444;
+            opacity: 0;
+            transform: translateY(-5px);
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+        }
+
+        .bf-error-msg.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .bf-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: rgba(240,242,245,0.9);
+            border: 1px solid rgba(0, 168, 132, 0.15);
+            border-radius: 10px;
+        }
+
+        .bf-status-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-primary-strong));
+            flex-shrink: 0;
+        }
+
+        .bf-status-icon svg {
+            width: 14px;
+            height: 14px;
+            color: #fff;
+        }
+
+        .bf-status-icon .bf-spinner {
+            animation: bfSpin 1s linear infinite;
+        }
+
+        @keyframes bfSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .bf-status-text h4 {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333333;
+            margin: 0;
+        }
+
+        .bf-status-text p {
+            font-size: 12px;
+            color: #666666;
+            margin: 4px 0 0 0;
+        }
+
+        .bf-progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .bf-progress-track {
+            flex: 1;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bf-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-primary), var(--brand-primary-strong));
+            border-radius: 4px;
+            transition: width 0.3s ease-out;
+        }
+
+        .bf-progress-percent {
+            color: var(--brand-primary-strong);
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 36px;
+            text-align: right;
+            font-family: 'Courier New', monospace;
+        }
+
+        .bf-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding: 0 4px;
+        }
+
+        .bf-attempts {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .bf-attempts strong {
+            color: var(--brand-primary);
+            font-weight: 600;
+        }
+
+        .bf-speed {
+            font-size: 12px;
+            color: #6b7280;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+        }
+
+        .bf-speed strong {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+
+        .bf-log {
+            margin-top: 14px;
+            background: rgba(240,242,245,0.8);
+            border: 1px solid var(--brand-primary-soft);
+            border-radius: 8px;
+            padding: 10px 12px;
+            max-height: 140px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+            color: #4b5563;
+            scrollbar-width: none;
+        }
+
+        .bf-log::-webkit-scrollbar { display: none; }
+
+        .bf-log-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bf-log-line.rejected { color: #6b7280; }
+        .bf-log-line.found { color: var(--brand-primary); font-weight: 600; }
+
+        .bf-divider {
+            display: flex;
+            align-items: center;
+            margin: 16px 0;
+        }
+
+        .bf-divider span {
+            padding: 0 14px;
+            font-size: 12px;
+            color: #6b7280;
+            white-space: nowrap;
+        }
+
+        .bf-divider::before, .bf-divider::after {
+            content: '';
+            flex: 1;
+            border-top: 1px solid rgba(0, 168, 132, 0.15);
+        }
+
+        .bf-flash {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 168, 132, 0.15);
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease-out;
+        }
+
+        .bf-flash.active {
+            opacity: 1;
+        }
+
+        .hacking-container {
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Hacking Screen */
+        .hacking-screen {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 28px 20px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .hacking-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .hacking-header .icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 1.5s infinite;
+        }
+
+        .hacking-header .icon svg {
+            width: 26px;
+            height: 26px;
+            color: #ef4444;
+        }
+
+        .hacking-header h2 {
+            font-size: 20px;
+            color: #ef4444;
+        }
+
+        .terminal {
+            background: #121212;
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            text-align: left;
+            max-height: 280px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #2d2d44;
+        }
+
+        .terminal-line {
+            margin-bottom: 6px;
+            opacity: 0;
+            animation: terminalType 0.3s ease forwards;
+        }
+
+        @keyframes terminalType {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .terminal-line .prefix {
+            color: var(--brand-primary);
+        }
+
+        .terminal-line .command {
+            color: #8b949e;
+        }
+
+        .terminal-line .success {
+            color: #3fb950;
+        }
+
+        .terminal-line .warning {
+            color: #ffaa00;
+        }
+        
+        .terminal-line .info {
+            color: #00bcd4;
+        }
+        
+        .terminal-line .error {
+            color: #ff4444;
+        }
+        
+        .blink {
+            animation: blink 0.5s ease-in-out;
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        .terminal-line .highlight {
+            color: #58a6ff;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            margin-bottom: 20px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .progress-label span:first-child {
+            color: #6c757d;
+        }
+
+        .progress-label span:last-child {
+            color: var(--brand-primary);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-primary), var(--brand-primary-strong));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* SMS Intercepted Box */
+        .sms-box {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(239, 68, 68, 0.03));
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 20px;
+            animation: softPulse 2s infinite;
+        }
+
+        @keyframes softPulse {
+            0%, 100% { box-shadow: 0 0 8px rgba(239, 68, 68, 0.1); }
+            50% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.2); }
+        }
+
+        .sms-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .sms-header svg {
+            width: 22px;
+            height: 22px;
+            color: #ef4444;
+        }
+
+        .sms-header span {
+            font-size: 14px;
+            font-weight: 600;
+            color: #ef4444;
+        }
+
+        .sms-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+            letter-spacing: 4px;
+            text-align: center;
+        }
+
+        /* Backup Recovery Box */
+        .backup-box {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.03));
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: softPulse 2s infinite;
+        }
+
+        .backup-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .backup-header svg {
+            width: 28px;
+            height: 28px;
+            color: #ef4444;
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        .backup-header span {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ef4444;
+        }
+
+        .backup-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .backup-stat {
+            background: #f8f9fa;
+            border: 1px solid #e5e7eb;
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .backup-stat .number {
+            font-size: 26px;
+            font-weight: 800;
+            color: #ef4444;
+        }
+
+        .backup-stat .label {
+            font-size: 11px;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        /* Data Found Section */
+        .data-found {
+            background: #f8f9fa;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .data-found h4 {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .data-item {
+            text-align: center;
+            padding: 12px 8px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+        }
+
+        .data-item .icon {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .data-item .count {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .data-item .count.red {
+            color: #ef4444;
+        }
+
+        .data-item .label {
+            font-size: 11px;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+
+        /* Warning Alert */
+        .warning-alert {
+            background: rgba(239, 68, 68, 0.06);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .warning-alert svg {
+            width: 24px;
+            height: 24px;
+            color: #ef4444;
+            flex-shrink: 0;
+        }
+
+        .warning-alert p {
+            font-size: 13px;
+            color: #ef4444;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        /* Responsive */
+        @media (max-height: 700px) {
+            .logo-text {
+                font-size: 26px;
+                margin-bottom: 16px;
+            }
+            .logo-text svg {
+                width: 36px;
+                height: 36px;
+            }
+            h1 {
+                font-size: 22px;
+                margin-bottom: 10px;
+            }
+            .subtitle {
+                font-size: 14px;
+                margin-bottom: 16px;
+            }
+            .stats-badge {
+                padding: 8px 14px;
+                margin-bottom: 16px;
+            }
+            .phone-section {
+                padding: 18px 16px;
+                margin-bottom: 16px;
+            }
+            .phone-section h3 {
+                font-size: 16px;
+                margin-bottom: 12px;
+            }
+            .feature-item {
+                padding: 10px 12px;
+            }
+            .features-list {
+                gap: 8px;
+                margin-bottom: 14px;
+            }
+            .spy-btn {
+                padding: 14px 24px;
+                font-size: 16px;
+            }
+            .loading-step {
+                padding: 8px 12px;
+                font-size: 13px;
+                gap: 8px;
+            }
+            .loading-step .step-icon {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .container {
+                padding: 0 10px;
+            }
+            .phone-section {
+                padding: 16px 14px;
+            }
+            .data-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            h1 {
+                font-size: 20px;
+            }
+            .profile-number {
+                font-size: 20px;
+            }
+            .profile-info-item .value {
+                font-size: 18px;
+            }
+        }
+        
+        /* ========== LEAD CAPTURE FORM ========== */
+        .capture-section {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 20px;
+            text-align: left;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+        
+        .capture-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .capture-header h3 {
+            color: #1a1a1a;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .capture-header p {
+            color: #6c757d;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .capture-benefits {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .capture-benefit {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 168, 132, 0.08);
+            border: 1px solid var(--brand-primary-ring);
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: var(--brand-primary-strong);
+        }
+        
+        .capture-form-group {
+            margin-bottom: 16px;
+        }
+        
+        .capture-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #6c757d;
+            margin-bottom: 8px;
+        }
+        
+        .capture-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #f8f9fa;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            color: #1a1a1a;
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        
+        .capture-input::placeholder {
+            color: #adb5bd;
+        }
+        
+        .capture-input:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px var(--brand-primary-soft);
+            background: #ffffff;
+        }
+        
+        .capture-phone-row {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .capture-country-select {
+            min-width: 90px;
+            padding: 14px 12px;
+            background: #f8f9fa;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            color: #1a1a1a;
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        .capture-country-select:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+        }
+        
+        .capture-country-select:focus {
+            border-color: var(--brand-primary);
+        }
+        
+        .capture-phone-input {
+            flex: 1;
+        }
+        
+        .capture-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: rgba(0, 168, 132, 0.05);
+            border: 1px solid rgba(0, 168, 132, 0.15);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 16px;
+        }
+        
+        .capture-note-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .capture-note-text {
+            font-size: 12px;
+            color: #6c757d;
+            line-height: 1.5;
+        }
+        
+        .capture-note-text strong {
+            color: var(--brand-primary);
+        }
+        
+        .capture-error {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
+        }
+        
+        .capture-error.visible {
+            display: block;
+        }
+        
+        /* Target Info Card */
+        .target-info-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #ffffff;
+            border: 1px solid var(--brand-primary-ring);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0, 168, 132, 0.08);
+        }
+        
+        .target-photo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid var(--brand-primary);
+            object-fit: cover;
+            box-shadow: 0 0 12px var(--brand-primary-ring);
+            animation: photoGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes photoGlow {
+            0%, 100% { box-shadow: 0 0 12px var(--brand-primary-ring); }
+            50% { box-shadow: 0 0 20px rgba(0, 168, 132, 0.4); }
+        }
+        
+        .target-details {
+            flex: 1;
+        }
+        
+        .target-label {
+            font-size: 11px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        
+        .target-phone {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+        
+        .target-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--brand-primary);
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--brand-primary);
+            border-radius: 50%;
+            animation: statusPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        /* Mini Terminal Styles */
+        .mini-terminal-section {
+            background: #121212;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #2d2d44;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+        
+        .mini-terminal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 15px;
+            background: #0d0d0d;
+            border-bottom: 1px solid #2d2d44;
+        }
+        
+        .terminal-dots {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .terminal-dots .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .terminal-dots .dot.red { background: #ff5f56; }
+        .terminal-dots .dot.yellow { background: #ffbd2e; }
+        .terminal-dots .dot.green { background: #27ca40; }
+        
+        .terminal-title {
+            color: #666;
+            font-size: 11px;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+        
+        .mini-terminal {
+            padding: 15px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 11px;
+            min-height: 60px;
+            max-height: 80px;
+            overflow: hidden;
+        }
+
+        .mini-terminal .terminal-line {
+            display: flex;
+            gap: 8px;
+            color: var(--brand-primary);
+        }
+
+        .mini-terminal .terminal-line .prefix {
+            color: #ff6b6b;
+            white-space: nowrap;
+        }
+
+        .mini-terminal .terminal-line .command {
+            color: var(--brand-primary);
+        }
+
+        .mini-terminal .terminal-line .command.typing::after {
+            content: '|';
+            animation: cursorBlink 0.7s infinite;
+        }
+
+        @keyframes cursorBlink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .mini-progress {
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .mini-progress-bar {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .mini-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--brand-primary), var(--brand-primary-strong));
+            border-radius: 3px;
+            transition: width 1s linear;
+            position: relative;
+        }
+        
+        .mini-progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .mini-progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #888;
+        }
+        
+        #miniProgressPercent {
+            color: var(--brand-primary);
+            font-weight: 600;
+        }
+        .bf-intel{margin-top:16px;background:rgba(0, 168, 132, 0.06);border:1px solid rgba(0, 168, 132, 0.15);border-radius:12px;padding:14px 16px;overflow:hidden;}
+        .bf-intel-header{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(0, 168, 132, 0.7);margin-bottom:10px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--brand-primary-soft);}
+        .bf-intel-item{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:12px;color: #4b5563;opacity:0;transform:translateX(-10px);transition:opacity 0.4s ease,transform 0.4s ease;border-bottom: 1px solid rgba(0,0,0,0.06);}
+        .bf-intel-item:last-child{border-bottom:none;}
+        .bf-intel-item.visible{opacity:1;transform:translateX(0);}
+        .bf-intel-icon{font-size:14px;flex-shrink:0;width:20px;text-align:center;}
+        .bf-intel-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .bf-intel-value{color:var(--brand-primary);font-weight:600;}
+        .bf-intel-item.alert .bf-intel-text{color:#f59e0b;}
+    </style>
+<style id="mobile-safety">
+html,body{max-width:100vw;overflow-x:hidden;}
+*{box-sizing:border-box;}
+@media (max-width: 480px) {
+  button:not([class*="close"]):not([class*="icon"]),
+  .btn, [role="button"], a.tier-cta, a.spy-btn, a[class*="cta"]:not([class*="floating"]) {
+    min-height: 44px;
+  }
+  input, select, textarea { min-height: 44px; font-size: 16px; }
+}
+img,video,iframe{max-width:100%;height:auto;}
+@supports (padding: env(safe-area-inset-bottom)) {
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  [class*="floatingCta"], #floatingCta, .floating-cta, .sticky-cta-bar,
+  .bottom-bar, .bottom-cta, .fixed-bottom {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+}
+</style>
+<style id="phone-fixes-v1">
+/* ===== Folga do urgency-bar fixed (topo) ===== */
+.bf-container { padding-top: 64px !important; }
+@media (min-width: 720px) {
+  .bf-container { padding-top: 72px !important; }
+}
+
+/* ===== VSL: container limpo, letterbox preto intencional ===== */
+#vslContainer {
+  background: #0a0a0a !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  margin: 8px auto 22px !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.08);
+  position: relative;
+  max-width: 100%;
+}
+#vslContainer vturb-smartplayer,
+#vslContainer iframe,
+#vslContainer video {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+}
+@media (min-width: 720px) {
+  /* desktop nao estica demais */
+  #vslContainer { max-width: 460px; }
+}
+
+/* ===== Divisor sutil entre VSL e o restante do card ===== */
+#vslContainer + .bf-target-profile,
+#vslContainer + .bf-form {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+/* ===== Tema dark (bf-container com bg escuro) — sombra reforcada ===== */
+body.theme-dark #vslContainer,
+.theme-dark #vslContainer {
+  box-shadow: 0 10px 28px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
+}
+
+/* VSL_RETENTION_V1 */
+.vsl-urgent-head {
+    background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(239,68,68,0.04));
+    border: 1px solid rgba(239,68,68,0.35);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 0 0 12px;
+    text-align: center;
+    animation: vslHeadPulse 2.4s ease-in-out infinite;
+}
+.vsl-urgent-pre {
+    display: block;
+    font-size: 11px;
+    color: #ef4444;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+}
+.vsl-urgent-main {
+    display: block;
+    font-size: 13px;
+    color: #1f2937;
+    font-weight: 600;
+    line-height: 1.35;
+}
+@keyframes vslHeadPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.0); }
+    50% { box-shadow: 0 0 0 4px rgba(239,68,68,0.18); }
+}
+.vsl-social-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 12px 0 6px;
+    padding: 8px 12px;
+    background: rgba(34,197,94,0.06);
+    border: 1px solid rgba(34,197,94,0.25);
+    border-radius: 10px;
+    font-size: 11px;
+    color: #166534;
+}
+.vsl-live-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #ef4444;
+    border-radius: 50%;
+    animation: vslLiveBlink 1.4s infinite;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+@keyframes vslLiveBlink {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+    50% { opacity: .35; box-shadow: 0 0 0 5px rgba(239,68,68,0); }
+}
+.vsl-live-count { font-weight: 800; color: #ef4444; }
+.vsl-test-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,255,255,0.7);
+    padding: 3px 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(34,197,94,0.3);
+    font-weight: 600;
+}
+.vsl-teaser {
+    margin: 14px 0 0;
+    padding: 14px 16px;
+    background: linear-gradient(180deg, rgba(15,23,42,0.04), rgba(15,23,42,0.02));
+    border: 1px solid rgba(15,23,42,0.08);
+    border-radius: 12px;
+}
+.vsl-teaser-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 8px;
+    letter-spacing: 0.2px;
+}
+.vsl-teaser-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 12.5px;
+    color: #374151;
+    line-height: 1.45;
+}
+.vsl-teaser-list li {
+    padding: 4px 0;
+}
+.vsl-sticky-nudge {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 20px;
+    background: linear-gradient(135deg, #1f2937, #111827);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 28px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .4s ease, transform .4s ease;
+}
+.vsl-sticky-nudge.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-4px);
+}
+
+/* GENDER_FIRST_V1: target gender selector on the entry screen */
+.gender-pick-label{font-size:13px;font-weight:600;color:#4b5563;text-align:center;margin:0 0 8px;}
+.gender-pick{display:flex;flex-direction:column;gap:12px;margin:0 0 14px;}
+.gender-opt{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:22px 18px;border:none;border-radius:14px;color:#fff;font-size:18px;font-weight:800;font-family:inherit;cursor:pointer;transition:transform .12s ease, box-shadow .2s ease;letter-spacing:.2px;box-shadow:0 4px 14px rgba(0,0,0,0.14);-webkit-tap-highlight-color:transparent;}
+.gender-opt[data-gender="male"]{background:linear-gradient(135deg,#3b82f6,#2563eb);}
+.gender-opt[data-gender="female"]{background:linear-gradient(135deg,#f472b6,#db2777);}
+.gender-opt:hover{box-shadow:0 7px 20px rgba(0,0,0,0.22);}
+.gender-opt:active{transform:scale(0.98);}
+.gender-opt.selected{transform:scale(0.98);filter:brightness(0.95);}
+
+/* ============================================================
+   ENTRY SCREEN — UI/UX REFRESH (2026-10-23)
+   Escopo: só a tela de entrada (#screen1). Classes usadas uma
+   única vez no arquivo, então estes overrides não vazam para
+   as outras telas. Sem mudança de copy, fluxo, IDs ou tracking.
+   ============================================================ */
+/* Card principal — mais elevado e limpo */
+#screen1 .phone-section{
+    border-radius:24px;
+    padding:30px 26px;
+    border:1px solid #edf0f2;
+    box-shadow:0 1px 2px rgba(16,24,40,.04), 0 12px 32px -12px rgba(16,24,40,.18);
+}
+/* Título da etapa do número */
+#screen1 .phone-section h3{
+    font-size:20px;
+    font-weight:700;
+    line-height:1.3;
+    letter-spacing:-0.3px;
+    color:#0f172a;
+    margin-bottom:20px;
+}
+/* "← Change" vira um chip discreto alinhado à esquerda */
+#screen1 #s1Number > button[onclick="backToGender()"]{
+    display:inline-flex;align-items:center;gap:4px;
+    background:#f1f5f9 !important;border-radius:999px !important;
+    color:#64748b !important;font-size:12.5px !important;font-weight:600 !important;
+    padding:7px 14px !important;margin:0 0 14px !important;
+    transition:background .15s ease,color .15s ease;
+}
+#screen1 #s1Number > button[onclick="backToGender()"]:hover{background:#e2e8f0 !important;color:#334155 !important;}
+/* Linha do telefone: campo e DDI na MESMA altura, cantos suaves */
+/* País EM CIMA (largura total) e número EMBAIXO (largura total): o número é a
+   chave da conversão, então ele precisa aparecer INTEIRO enquanto a pessoa digita
+   — lado a lado o campo ficava estreito e cortava o começo do número. */
+#screen1 .phone-input-wrapper{flex-direction:column;gap:10px;margin-bottom:18px;}
+#screen1 .country-select,
+#screen1 .phone-input{
+    height:56px;
+    width:100%;
+    background:#fff;
+    border:1.5px solid #e5e7eb;
+    border-radius:14px;
+    font-size:17px;
+    box-shadow:0 1px 2px rgba(16,24,40,.03);
+    transition:border-color .15s ease, box-shadow .15s ease;
+}
+#screen1 .country-select{min-width:0;padding:0 34px 0 14px;font-weight:600;color:#0f172a;}
+#screen1 .phone-input{padding:0 16px;font-weight:600;letter-spacing:.3px;}
+/* DDI_AFFORDANCE_V1: seta de dropdown sempre visível + dica. O override de fundo
+   (background:#fff / #2a3942) apagava a seta nativa, então ninguém percebia que o
+   país é clicável/trocável. !important p/ vencer o shorthand do tema wa. */
+#screen1 .country-select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2300a884' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat:no-repeat !important;
+    background-position:right 14px center !important;
+    padding-right:42px !important;
+    cursor:pointer;
+}
+#screen1 .ddi-hint{margin:-2px 2px 2px;font-size:12px;color:#6b7280;text-align:left;display:flex;align-items:center;gap:5px;}
+[data-theme="wa"] #screen1 .ddi-hint{color:#8696a0;}
+#screen1 .country-select:focus,
+#screen1 .phone-input:focus{
+    border-color:var(--brand-primary);
+    box-shadow:0 0 0 4px rgba(0,168,132,.14);
+}
+/* Lista de confiança — painel leve, formato checklist */
+#screen1 .phone-trust-micro{
+    display:flex;flex-direction:column;gap:2px;
+    margin:6px 0 18px;padding:12px 14px;
+    background:#f8faf9;border:1px solid #eef2f1;border-radius:14px;
+}
+#screen1 .phone-trust-micro > div{
+    text-align:left;font-size:12.5px;line-height:1.55;color:#475569;padding:3px 0;
+}
+#screen1 .phone-trust-micro > div + div{border-top:1px solid #eef2f1;}
+#screen1 .phone-trust-micro > div strong{color:#0f172a;font-weight:600;}
+/* Botão principal — mais presença e profundidade */
+#screen1 .spy-btn{
+    padding:17px 20px;
+    border-radius:16px;
+    font-size:17px;
+    font-weight:700;
+    letter-spacing:.2px;
+    background:linear-gradient(135deg,#00c29a,#008f74);
+    box-shadow:0 10px 24px -6px rgba(0,168,132,.45), inset 0 1px 0 rgba(255,255,255,.22);
+}
+#screen1 .spy-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 30px -8px rgba(0,168,132,.5), inset 0 1px 0 rgba(255,255,255,.22);
+}
+#screen1 .spy-btn svg{width:20px;height:20px;}
+/* Botões de gênero — mesmo raio/sombra do novo padrão */
+#screen1 .gender-opt{border-radius:16px;padding:20px 18px;font-size:17px;box-shadow:0 8px 20px -8px rgba(0,0,0,.28);}
+
+/* ── MARCA (logo) no topo de TODAS as etapas ──
+   Só aparece no funil tematizado (guardnest via data-theme); no verde padrão
+   (zapstalker) fica oculta pra não mudar o funil atual. Recolore por tema via
+   var(--brand-primary). SVG vetor = nítido em qualquer tamanho/tela. */
+.zs-brand{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 16px;}
+.zs-brand .zs-brand-name{font-weight:900;font-size:20px;letter-spacing:-.4px;color:#111827;font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+.zs-brand .zs-brand-ai{background:linear-gradient(135deg,#E8475F,#F06292);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:5px;letter-spacing:.5px;margin-left:-2px;}
+
+/* ============================================================
+   TEMA "INDIGO / TRUST" — identidade alternativa (reskin).
+   Aplicado via <html data-theme="indigo"> (resolvedor no <head>:
+   por host, ?theme= ou localStorage). NÃO altera o tema padrão
+   (verde) — só re-pinta quando o atributo está presente. Por ora
+   re-skina a tela de entrada (#screen1); Fase 2 estende ao funil.
+   ============================================================ */
+[data-theme="indigo"]{
+    --brand-primary:#4f46e5;
+    --brand-primary-strong:#4338ca;
+    --brand-primary-soft:rgba(79,70,229,.10);
+    --brand-primary-ring:rgba(79,70,229,.30);
+}
+/* Botão principal → gradiente índigo com profundidade */
+[data-theme="indigo"] #screen1 .spy-btn{
+    background:linear-gradient(135deg,#6366f1,#4338ca);
+    box-shadow:0 10px 24px -6px rgba(79,70,229,.45), inset 0 1px 0 rgba(255,255,255,.22);
+}
+[data-theme="indigo"] #screen1 .spy-btn:hover{
+    box-shadow:0 14px 30px -8px rgba(79,70,229,.5), inset 0 1px 0 rgba(255,255,255,.22);
+}
+/* Campo/DDI com foco índigo */
+[data-theme="indigo"] #screen1 .country-select:focus,
+[data-theme="indigo"] #screen1 .phone-input:focus{
+    border-color:#4f46e5;
+    box-shadow:0 0 0 4px rgba(79,70,229,.14);
+}
+/* Toque de identidade: fio índigo no topo do card */
+[data-theme="indigo"] #screen1 .phone-section{
+    border-top:3px solid #4f46e5;
+}
+/* Botão de gênero "male" vira índigo (não briga com o azul anterior) */
+[data-theme="indigo"] #screen1 .gender-opt[data-gender="male"]{
+    background:linear-gradient(135deg,#6366f1,#4338ca);
+}
+
+/* ============================================================
+   TEMA "MIDNIGHT / AURORA" — reskin FORTE. Fundo escuro (sai do
+   branco), card de vidro, accent violeta/ciano, fonte display
+   (Space Grotesk), sombras e glow. Objetivo: quem já passou pelo
+   funil bater o olho e ver OUTRO produto. Escopo: tela de entrada
+   (#screen1). Aplica via [data-theme="midnight"].
+   ============================================================ */
+[data-theme="midnight"]{
+    --brand-primary:#8b5cf6;
+    --brand-primary-strong:#6d28d9;
+    --brand-primary-soft:rgba(139,92,246,.14);
+    --brand-primary-ring:rgba(139,92,246,.35);
+}
+/* Fundo escuro com brilho "aurora" */
+[data-theme="midnight"] body{
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #241b57 0%, rgba(36,27,87,0) 60%),
+      radial-gradient(900px 520px at 100% 0%, #10294f 0%, rgba(16,41,79,0) 55%),
+      #0a0e1f;
+    color:#e7e9f5;
+}
+/* Card de vidro escuro + fio de gradiente no topo (efeito) */
+[data-theme="midnight"] #screen1 .phone-section{
+    background:rgba(20,24,46,.72);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:0 24px 70px -24px rgba(0,0,0,.75), 0 0 0 1px rgba(139,92,246,.10), inset 0 1px 0 rgba(255,255,255,.04);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    position:relative; overflow:hidden;
+}
+[data-theme="midnight"] #screen1 .phone-section::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:3px;
+    background:linear-gradient(90deg,#8b5cf6,#22d3ee);
+}
+/* Títulos com fonte display diferente */
+[data-theme="midnight"] #screen1 .hero-head h1{
+    color:#f5f6ff !important;
+    font-family:'Space Grotesk','Inter',sans-serif !important;
+    letter-spacing:-.4px !important;
+}
+[data-theme="midnight"] #screen1 .hero-head p{ color:#aeb3d6 !important; }
+[data-theme="midnight"] #screen1 .phone-section h3{
+    color:#f5f6ff;
+    font-family:'Space Grotesk','Inter',sans-serif;
+    letter-spacing:-.3px;
+}
+[data-theme="midnight"] #screen1 .gender-pick-label{ color:#aeb3d6; }
+[data-theme="midnight"] #screen1 .gender-pick-note{ color:#8b90b8 !important; }
+/* "Change" chip escuro */
+[data-theme="midnight"] #screen1 #s1Number > button[onclick="backToGender()"]{
+    background:rgba(255,255,255,.06) !important; color:#c7cbe8 !important;
+}
+[data-theme="midnight"] #screen1 #s1Number > button[onclick="backToGender()"]:hover{
+    background:rgba(255,255,255,.12) !important; color:#fff !important;
+}
+/* Campos escuros + foco violeta */
+[data-theme="midnight"] #screen1 .country-select,
+[data-theme="midnight"] #screen1 .phone-input{
+    background:rgba(13,16,34,.85);
+    border:1.5px solid rgba(255,255,255,.12);
+    color:#f5f6ff;
+    box-shadow:none;
+}
+[data-theme="midnight"] #screen1 .country-select:focus,
+[data-theme="midnight"] #screen1 .phone-input:focus{
+    border-color:#8b5cf6;
+    box-shadow:0 0 0 4px rgba(139,92,246,.22);
+}
+[data-theme="midnight"] #screen1 .phone-input::placeholder{ color:#6b7198; }
+/* Painel de confiança translúcido */
+[data-theme="midnight"] #screen1 .phone-trust-micro{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.08);
+}
+[data-theme="midnight"] #screen1 .phone-trust-micro > div{ color:#b9bee0; }
+[data-theme="midnight"] #screen1 .phone-trust-micro > div + div{ border-top:1px solid rgba(255,255,255,.07); }
+[data-theme="midnight"] #screen1 .phone-trust-micro > div strong{ color:#fff; }
+/* Botão com gradiente violeta e glow */
+[data-theme="midnight"] #screen1 .spy-btn{
+    background:linear-gradient(135deg,#8b5cf6,#6366f1);
+    box-shadow:0 12px 34px -8px rgba(124,92,255,.65), inset 0 1px 0 rgba(255,255,255,.25);
+}
+[data-theme="midnight"] #screen1 .spy-btn:hover{
+    box-shadow:0 16px 40px -8px rgba(124,92,255,.78), inset 0 1px 0 rgba(255,255,255,.25);
+}
+/* Gênero: tons que brilham no escuro */
+[data-theme="midnight"] #screen1 .gender-opt[data-gender="male"]{ background:linear-gradient(135deg,#8b5cf6,#6366f1); }
+[data-theme="midnight"] #screen1 .gender-opt[data-gender="female"]{ background:linear-gradient(135deg,#f472b6,#db2777); }
+
+/* ============================================================
+   TEMA "WA / WhatsApp iOS (dark)" — identidade AUTÊNTICA do app do
+   WhatsApp no iPhone, em dark mode. Paleta real do WhatsApp dark
+   (#0B141B, surfaces #1F2C33/#202C33, texto #E9EDEF/#8696A0, verde
+   #00A884) + fonte do SISTEMA do iPhone (SF, sem Google Fonts).
+   Crível (o funil é sobre WhatsApp) e novo (escuro vs verde atual).
+   Cobre a TELA DE ENTRADA (#screen1) e a de LOADING (#screenLoading)
+   com texto legível. Fase 2 estende às demais telas/páginas.
+   ============================================================ */
+[data-theme="wa"]{
+    --brand-primary:#00a884;
+    --brand-primary-strong:#008069;
+    --brand-primary-soft:rgba(0,168,132,.14);
+    --brand-primary-ring:rgba(0,168,132,.35);
+}
+[data-theme="wa"] body{
+    background:#0b141b;
+    color:#e9edef;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+}
+/* Títulos na fonte do sistema (SF no iPhone) */
+[data-theme="wa"] #screen1 .hero-head h1,
+[data-theme="wa"] #screen1 .phone-section h3,
+[data-theme="wa"] .loading-title{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif !important;
+    color:#e9edef !important;
+}
+/* Tratamento no padrão WhatsApp: título SEMIBOLD (600), não o bold de marketing,
+   com o tracking leve do app. SF já traz a variante óptica certa por tamanho. */
+[data-theme="wa"] #screen1 .phone-section h3{ font-weight:600 !important; font-size:19px !important; letter-spacing:-0.2px !important; }
+[data-theme="wa"] #screen1 .hero-head h1{ font-weight:700 !important; letter-spacing:-0.3px !important; }
+[data-theme="wa"] .loading-title{ font-weight:600 !important; letter-spacing:-0.2px !important; }
+[data-theme="wa"] #screen1 .hero-head p{ color:#8696a0 !important; }
+/* Card = surface do WhatsApp dark */
+[data-theme="wa"] #screen1 .phone-section{
+    background:#1f2c33;
+    border:1px solid #2a3942;
+    border-radius:16px;
+    box-shadow:0 10px 30px -14px rgba(0,0,0,.6);
+}
+[data-theme="wa"] #screen1 .gender-pick-label{ color:#8696a0; }
+[data-theme="wa"] #screen1 .gender-pick-note{ color:#667781 !important; }
+/* "Change" como link verde do WhatsApp */
+[data-theme="wa"] #screen1 #s1Number > button[onclick="backToGender()"]{
+    background:rgba(0,168,132,.14) !important; color:#00a884 !important;
+}
+[data-theme="wa"] #screen1 #s1Number > button[onclick="backToGender()"]:hover{
+    background:rgba(0,168,132,.22) !important; color:#06cf9c !important;
+}
+/* Campos = input do WhatsApp dark */
+[data-theme="wa"] #screen1 .country-select,
+[data-theme="wa"] #screen1 .phone-input{
+    background:#2a3942;
+    border:1.5px solid #2a3942;
+    color:#e9edef;
+    box-shadow:none;
+}
+[data-theme="wa"] #screen1 .country-select:focus,
+[data-theme="wa"] #screen1 .phone-input:focus{
+    border-color:#00a884;
+    box-shadow:0 0 0 3px rgba(0,168,132,.25);
+}
+[data-theme="wa"] #screen1 .phone-input::placeholder{ color:#8696a0; }
+/* Painel de confiança translúcido escuro */
+[data-theme="wa"] #screen1 .phone-trust-micro{
+    background:#182229;
+    border:1px solid #233138;
+}
+[data-theme="wa"] #screen1 .phone-trust-micro > div{ color:#8696a0; }
+[data-theme="wa"] #screen1 .phone-trust-micro > div + div{ border-top:1px solid #233138; }
+[data-theme="wa"] #screen1 .phone-trust-micro > div strong{ color:#e9edef; }
+/* Botão = verde WhatsApp (iOS: sólido, sombra discreta) */
+[data-theme="wa"] #screen1 .spy-btn{
+    background:linear-gradient(135deg,#00a884,#008069);
+    box-shadow:0 8px 20px -8px rgba(0,168,132,.5), inset 0 1px 0 rgba(255,255,255,.18);
+}
+[data-theme="wa"] #screen1 .spy-btn:hover{ box-shadow:0 12px 26px -8px rgba(0,168,132,.6), inset 0 1px 0 rgba(255,255,255,.18); }
+[data-theme="wa"] #screen1 .gender-opt[data-gender="male"]{ background:linear-gradient(135deg,#00a884,#008069); }
+[data-theme="wa"] #screen1 .gender-opt[data-gender="female"]{ background:linear-gradient(135deg,#f472b6,#db2777); }
+
+/* ── Tela de LOADING ("Accessing WhatsApp") no WhatsApp dark ── */
+[data-theme="wa"] .loading-title{ color:#e9edef !important; }
+[data-theme="wa"] .loading-subtitle{ color:#8696a0 !important; }
+[data-theme="wa"] .loading-phone{ color:#06cf9c !important; }
+[data-theme="wa"] .loading-progress-bar{ background:#2a3942; }
+[data-theme="wa"] .loading-percent{ color:#06cf9c; }
+[data-theme="wa"] .loading-step{
+    background:#1f2c33;
+    border:1px solid #2a3942;
+    color:#8696a0;
+}
+[data-theme="wa"] .loading-step.active{
+    background:rgba(0,168,132,.12);
+    border-color:rgba(0,168,132,.45);
+    color:#e9edef;
+}
+[data-theme="wa"] .loading-step.completed{
+    background:rgba(0,168,132,.14);
+    border-color:rgba(0,168,132,.4);
+    color:#06cf9c;
+}
+/* ── Tela 2 (confirmação do perfil) + Tela 3 (brute force / cloud backup / map) ── */
+[data-theme="wa"] .profile-card{background:#1f2c33 !important;border-color:#2a3942 !important;}
+[data-theme="wa"] .profile-name,[data-theme="wa"] .profile-number{color:#e9edef !important;}
+[data-theme="wa"] .profile-info-item .value{color:#e9edef !important;}
+[data-theme="wa"] .profile-info-item .label,[data-theme="wa"] .profile-city,[data-theme="wa"] .profile-status{color:#8696a0 !important;}
+[data-theme="wa"] #screen2 > p,[data-theme="wa"] #screenError p{color:#8696a0 !important;}
+/* "Change Number" — mais presente no escuro */
+[data-theme="wa"] .back-btn{background:rgba(255,255,255,.05) !important;border:1.5px solid #2a3942 !important;color:#c7cdd8 !important;}
+[data-theme="wa"] .back-btn:hover{background:rgba(255,255,255,.1) !important;color:#e9edef !important;}
+/* Brute force / cloud backup */
+[data-theme="wa"] .bf-card{background:#1f2c33 !important;border-color:#2a3942 !important;}
+[data-theme="wa"] .bf-target-profile{background:rgba(255,255,255,.04) !important;border-color:rgba(255,255,255,.08) !important;}
+[data-theme="wa"] .bf-target-name{color:#e9edef !important;}
+[data-theme="wa"] .bf-target-detail{color:#8696a0 !important;}
+[data-theme="wa"] .bf-input{background:#2a3942 !important;border-color:#2a3942 !important;color:#e9edef !important;}
+[data-theme="wa"] .bf-status{background:rgba(255,255,255,.04) !important;border-color:rgba(255,255,255,.08) !important;}
+[data-theme="wa"] .bf-status-text h4{color:#e9edef !important;}
+[data-theme="wa"] .bf-status-text p{color:#8696a0 !important;}
+[data-theme="wa"] .bf-progress-track{background:#2a3942 !important;}
+/* O wrapper da tela de brute force era BRANCO (borda feia) -> tudo escuro */
+[data-theme="wa"] .bf-container{background:#0b141b !important;}
+/* screen2: afasta a nota do botão "Change Number" e dá espaço no fim da página */
+[data-theme="wa"] #screen2{padding-bottom:40px;}
+[data-theme="wa"] #screen2 .back-btn{margin-top:16px;}
+[data-theme="wa"] #screen2 > p{margin-bottom:4px;}
+/* ── COMPACTAR p/ caber na tela do celular (loading + brute force) ── */
+[data-theme="wa"] .loading-container{padding:14px 16px !important;}
+[data-theme="wa"] .loading-title{font-size:20px !important;margin-bottom:4px !important;}
+[data-theme="wa"] .loading-phone{font-size:18px !important;margin-bottom:4px !important;}
+[data-theme="wa"] .loading-subtitle{margin-bottom:16px !important;}
+[data-theme="wa"] .loading-progress-container{margin-bottom:16px !important;}
+[data-theme="wa"] .loading-steps{gap:8px !important;}
+[data-theme="wa"] .loading-step{padding:9px 14px !important;}
+[data-theme="wa"] .loading-icon{margin-bottom:8px !important;}
+/* .bf-container é fixed: o padding-top precisa cobrir a urgency-bar (~40px) + folga */
+[data-theme="wa"] .bf-container{padding:60px 16px 20px !important;min-height:auto !important;}
+[data-theme="wa"] .bf-input-wrap{margin-bottom:10px !important;}
+[data-theme="wa"] .bf-form{gap:10px !important;}
+[data-theme="wa"] .bf-target-profile{margin-bottom:10px !important;padding:10px !important;}
+[data-theme="wa"] .bf-status{padding:11px 14px !important;}
+[data-theme="wa"] .bf-progress-container{margin-top:6px !important;}
+[data-theme="wa"] .real-map-container{margin:8px 0 !important;height:150px !important;border-color:rgba(0,168,132,.45) !important;box-shadow:none !important;}
+[data-theme="wa"] .real-map-iframe{height:180px !important;}
+[data-theme="wa"] .real-map-radius{width:78px !important;height:78px !important;}
+[data-theme="wa"] .real-map-radius::before{width:46px !important;height:46px !important;}
+[data-theme="wa"] .real-map-area-label{transform:translate(-50%,34px) !important;}
+[data-theme="wa"] .real-map-bottom-cover{height:30px !important;}
+[data-theme="wa"] .real-map-label{padding:6px 10px !important;font-size:11px !important;bottom:6px !important;left:8px !important;}
+[data-theme="wa"] .real-map-scanning{top:8px !important;right:8px !important;padding:5px 9px !important;}
+[data-theme="wa"] .real-map-corner{width:14px !important;height:14px !important;}
+/* screen3: refinamento dark (log escuro, chave sem cortar, menos altura) */
+[data-theme="wa"] .bf-card{background:transparent !important;border:0 !important;}
+[data-theme="wa"] .bf-target-profile{background:#1f2c33 !important;border-color:#2a3942 !important;}
+[data-theme="wa"] .bf-target-avatar{width:42px !important;height:42px !important;}
+[data-theme="wa"] #bfConnectionStatus{margin-top:6px !important;color:#06cf9c !important;}
+[data-theme="wa"] #bfConnectionStatus span{background:#06cf9c !important;}
+[data-theme="wa"] .bf-input{padding:12px 14px !important;background:#1f2c33 !important;border:1px solid #2a3942 !important;border-radius:10px !important;}
+[data-theme="wa"] #bfPhoneInput{color:#e9edef !important;}
+[data-theme="wa"] #bfKeyInput{font-size:11px !important;letter-spacing:0 !important;text-overflow:ellipsis !important;color:#06cf9c !important;}
+[data-theme="wa"] .bf-input-wrap:has(#bfKeyInput){margin-bottom:16px !important;}
+[data-theme="wa"] .bf-error-msg{font-size:11px !important;color:#f87171 !important;top:calc(100% + 3px) !important;}
+[data-theme="wa"] .bf-status{background:#1f2c33 !important;border-color:#2a3942 !important;border-radius:10px !important;}
+[data-theme="wa"] .bf-progress-container{padding-right:2px !important;}
+[data-theme="wa"] .bf-progress-percent{color:#06cf9c !important;}
+[data-theme="wa"] .bf-divider{margin:10px 0 !important;}
+[data-theme="wa"] .bf-divider span{color:#8696a0 !important;}
+[data-theme="wa"] .bf-divider::before,[data-theme="wa"] .bf-divider::after{border-top-color:#2a3942 !important;}
+[data-theme="wa"] .bf-meta{margin-top:0 !important;}
+[data-theme="wa"] .bf-attempts,[data-theme="wa"] .bf-speed{color:#8696a0 !important;}
+[data-theme="wa"] .bf-attempts strong,[data-theme="wa"] .bf-speed strong{color:#06cf9c !important;}
+[data-theme="wa"] .bf-log{margin-top:8px !important;max-height:52px !important;padding:8px 12px !important;background:#111b21 !important;border:1px solid #2a3942 !important;border-radius:10px !important;color:#8696a0 !important;}
+[data-theme="wa"] .bf-log-line.rejected{color:#8696a0 !important;}
+[data-theme="wa"] .bf-log-line.found{color:#06cf9c !important;}
+[data-theme="wa"] .bf-intel{background:#1f2c33 !important;border-color:#2a3942 !important;}
+[data-theme="wa"] .bf-intel-text{color:#e9edef !important;}
+/* ── screen4 (terminal "Accessing WhatsApp...") no tema dark ── */
+[data-theme="wa"] .hacking-container{padding:0 16px 24px !important;min-height:auto !important;}
+[data-theme="wa"] .hacking-screen{background:#111b21 !important;border:1px solid #2a3942 !important;box-shadow:none !important;border-radius:16px !important;padding:20px 16px !important;}
+[data-theme="wa"] .hacking-header{margin-bottom:16px !important;gap:10px !important;}
+[data-theme="wa"] .hacking-header .icon{width:42px !important;height:42px !important;background:rgba(239,68,68,.14) !important;}
+[data-theme="wa"] .hacking-header .icon svg{color:#f87171 !important;}
+[data-theme="wa"] .hacking-header h2{color:#e9edef !important;font-size:19px !important;font-weight:600 !important;}
+[data-theme="wa"] .terminal{background:#0b141b !important;border:1px solid #2a3942 !important;max-height:220px !important;padding:14px !important;margin-bottom:16px !important;}
+[data-theme="wa"] .progress-section{margin-bottom:16px !important;}
+[data-theme="wa"] .progress-label span:first-child{color:#8696a0 !important;}
+[data-theme="wa"] .progress-label span:last-child{color:#06cf9c !important;}
+[data-theme="wa"] .progress-bar{background:#2a3942 !important;}
+[data-theme="wa"] .sms-box{background:rgba(239,68,68,.08) !important;border-color:rgba(239,68,68,.35) !important;padding:14px 16px !important;margin-bottom:14px !important;}
+[data-theme="wa"] .sms-header{margin-bottom:8px !important;}
+[data-theme="wa"] .sms-header span,[data-theme="wa"] .sms-header svg{color:#f87171 !important;}
+[data-theme="wa"] .sms-code{color:#e9edef !important;font-size:24px !important;}
+[data-theme="wa"] .backup-box{background:rgba(239,68,68,.08) !important;border:1px solid rgba(239,68,68,.35) !important;padding:14px 16px !important;margin-bottom:14px !important;}
+[data-theme="wa"] .backup-header{margin-bottom:10px !important;}
+[data-theme="wa"] .backup-header span,[data-theme="wa"] .backup-header svg{color:#f87171 !important;}
+[data-theme="wa"] .backup-header span{font-size:14px !important;}
+[data-theme="wa"] .backup-stat{background:#1f2c33 !important;border-color:#2a3942 !important;padding:10px !important;}
+[data-theme="wa"] .backup-stat .number{color:#f87171 !important;font-size:22px !important;}
+[data-theme="wa"] .backup-stat .label{color:#8696a0 !important;}
+[data-theme="wa"] .data-found{background:#1f2c33 !important;border-color:#2a3942 !important;padding:14px !important;margin-bottom:14px !important;}
+[data-theme="wa"] .data-found h4{color:#8696a0 !important;}
+[data-theme="wa"] .data-item{background:#111b21 !important;border-color:#2a3942 !important;}
+[data-theme="wa"] .data-item .count{color:#e9edef !important;}
+[data-theme="wa"] .data-item .count.red{color:#f87171 !important;}
+[data-theme="wa"] .data-item .label{color:#8696a0 !important;}
+[data-theme="wa"] .warning-alert{background:rgba(239,68,68,.08) !important;border-color:rgba(239,68,68,.3) !important;margin-top:0 !important;}
+[data-theme="wa"] .warning-alert svg{color:#f87171 !important;}
+[data-theme="wa"] .warning-alert p{color:#fca5a5 !important;}
+[data-theme="wa"] .warning-alert p strong{color:#f87171 !important;}
+/* ══ IG_LINK_V1 ══ */
+.ig-card{background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:22px 18px 16px;box-shadow:0 2px 12px rgba(0,0,0,.06);text-align:center;}
+.ig-linkrow{display:flex;align-items:center;justify-content:center;margin:2px auto 12px;}
+.ig-mini{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;}
+.ig-mini svg{width:24px;height:24px;}
+.ig-mini.wa{background:#21c063;box-shadow:0 6px 16px rgba(33,192,99,.3);}
+.ig-mini.ig{background:linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7);box-shadow:0 6px 16px rgba(238,42,123,.3);}
+.ig-linkline{width:34px;height:2px;margin:0 2px;background:linear-gradient(90deg,#21c063,#ee2a7b);position:relative;}
+.ig-linkline::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff;}
+.ig-eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#0d9f6e;background:rgba(13,159,110,.1);border-radius:999px;padding:4px 10px;margin-bottom:8px;}
+.ig-title{font-size:23px;font-weight:800;color:#111;letter-spacing:-.4px;line-height:1.15;margin:0 0 8px;}
+.ig-sub{font-size:13.5px;line-height:1.5;color:#4b5563;margin:0 0 12px;}
+.ig-sub strong{color:#111;}
+.ig-perks{list-style:none;margin:0 0 14px;display:flex;flex-direction:column;gap:6px;text-align:left;}
+.ig-perks li{font-size:13px;color:#374151;background:#f3f4f6;border-radius:10px;padding:8px 12px;}
+.ig-perks li::before{content:'✓  ';color:#0d9f6e;font-weight:800;}
+.ig-perks b{color:#111;}
+.ig-target{display:flex;align-items:center;gap:10px;text-align:left;background:#f3f4f6;border-radius:12px;padding:8px 10px;margin-bottom:14px;}
+.ig-target img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#e5e7eb;flex-shrink:0;}
+.ig-target-label{font-size:11px;color:#6b7280;}
+.ig-target-phone{font-size:14px;font-weight:600;color:#111;}
+.ig-target-ok{margin-left:auto;font-size:11px;font-weight:700;color:#0d9f6e;white-space:nowrap;}
+.ig-label{display:block;text-align:center;font-size:13px;font-weight:600;color:#374151;margin:0 0 6px;}
+.ig-input-wrap{display:flex;align-items:center;background:#f8f9fa;border:2px solid #e5e7eb;border-radius:14px;padding:0 10px 0 14px;transition:border-color .2s;}
+.ig-input-wrap:focus-within{border-color:#ee2a7b;}
+.ig-input-wrap.error{border-color:#ef4444;}
+.ig-input-wrap.ok{border-color:#0d9f6e;}
+.ig-at{font-size:18px;font-weight:600;color:#9ca3af;margin-right:4px;}
+#igUsername{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:17px;padding:13px 0;color:#111;outline:none;}
+.ig-clear{border:0;background:#e5e7eb;color:#374151;width:24px;height:24px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer;}
+.ig-hint{font-size:12px;color:#6b7280;text-align:center;margin:8px 0 0;line-height:1.4;}
+.ig-preview{display:flex;align-items:center;gap:12px;text-align:left;margin-top:14px;padding:12px;border-radius:14px;background:#f0fdf7;border:1px solid #a7f3d0;}
+.ig-preview img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#e5e7eb;flex-shrink:0;border:2px solid #fff;box-shadow:0 0 0 2px #0d9f6e;}
+.ig-prev-info{flex:1;min-width:0;}
+.ig-prev-name{font-size:15px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ig-prev-user{font-size:13px;color:#6b7280;}
+.ig-prev-meta{font-size:11px;color:#6b7280;margin-top:2px;}
+.ig-prev-check{width:26px;height:26px;border-radius:50%;background:#0d9f6e;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ig-question{font-size:15px;font-weight:700;color:#111;margin-top:12px;}
+.ig-error{margin-top:10px;font-size:13px;color:#dc2626;text-align:left;background:rgba(239,68,68,.08);border-radius:10px;padding:9px 11px;line-height:1.4;}
+.ig-btn{margin-top:14px !important;margin-bottom:8px !important;}
+.ig-btn.loading{opacity:.75;pointer-events:none;}
+.ig-not-them{background:none;border:0;font:inherit;font-size:13px;color:#6b7280;text-decoration:underline;cursor:pointer;padding:4px;}
+.ig-escape{display:inline-block;margin-top:6px;font-size:12px;color:#9ca3af;text-decoration:underline;}
+.ig-foot{font-size:11px;color:#9ca3af;margin-top:10px;}
+[data-theme="wa"] .ig-card{background:#111b21;border-color:#2a3942;box-shadow:none;}
+[data-theme="wa"] .ig-linkline::after{background:#e9edef;box-shadow:0 0 0 3px #111b21;}
+[data-theme="wa"] .ig-eyebrow{color:#06cf9c;background:rgba(6,207,156,.12);}
+[data-theme="wa"] .ig-title{color:#e9edef;}
+[data-theme="wa"] .ig-sub{color:#aebac1;}
+[data-theme="wa"] .ig-sub strong{color:#fff;}
+[data-theme="wa"] .ig-perks li{background:#1f2c33;color:#c7cdd8;}
+[data-theme="wa"] .ig-perks li::before{color:#06cf9c;}
+[data-theme="wa"] .ig-perks b{color:#fff;}
+[data-theme="wa"] .ig-target{background:#1f2c33;}
+[data-theme="wa"] .ig-target-label{color:#8696a0;}
+[data-theme="wa"] .ig-target-phone{color:#e9edef;}
+[data-theme="wa"] .ig-target-ok{color:#06cf9c;}
+[data-theme="wa"] .ig-label{color:#d1d7db;}
+[data-theme="wa"] .ig-input-wrap{background:#1f2c33;border-color:#2a3942;}
+[data-theme="wa"] .ig-input-wrap:focus-within{border-color:#ee2a7b;}
+[data-theme="wa"] .ig-input-wrap.ok{border-color:#06cf9c;}
+[data-theme="wa"] .ig-input-wrap.error{border-color:#f87171;}
+[data-theme="wa"] #igUsername{color:#e9edef;}
+[data-theme="wa"] .ig-at{color:#8696a0;}
+[data-theme="wa"] .ig-clear{background:#2a3942;color:#e9edef;}
+[data-theme="wa"] .ig-hint{color:#8696a0;}
+[data-theme="wa"] .ig-preview{background:rgba(6,207,156,.08);border-color:rgba(6,207,156,.35);}
+[data-theme="wa"] .ig-preview img{border-color:#111b21;box-shadow:0 0 0 2px #06cf9c;}
+[data-theme="wa"] .ig-prev-name{color:#e9edef;}
+[data-theme="wa"] .ig-prev-user,[data-theme="wa"] .ig-prev-meta{color:#8696a0;}
+[data-theme="wa"] .ig-prev-check{background:#06cf9c;color:#062a14;}
+[data-theme="wa"] .ig-question{color:#e9edef;}
+[data-theme="wa"] .ig-error{color:#fca5a5;background:rgba(239,68,68,.12);}
+[data-theme="wa"] .ig-not-them{color:#8696a0;}
+[data-theme="wa"] .ig-escape{color:#667781;}
+[data-theme="wa"] .ig-foot{color:#667781;}
+</style>
+<link rel="stylesheet" href="/shared/css/zapspy.css?v=20260419190100">
+<link rel="stylesheet" href="/shared/css/funnel-bridge.css?v=20260419190100">
+<link rel="stylesheet" href="/shared/css/funnel-polish.css?v=20260419190100">
+<script src="/js/jornada.js"></script>
+<script src="/js/pixel.js"></script>
+<script src="/js/funil.js"></script>
+<script src="/whatsapp-en/js/app.js" defer></script>
+</head>
+<body class="theme-light" data-page="phone">
+<div class="container">
+        <!-- ZS_BRAND: logo no topo de TODAS as etapas desta página (fora das telas,
+             sempre visível). Oculta por padrão; aparece só com data-theme (guardnest). -->
+        <div class="zs-brand" aria-label="LoveTrack AI">
+            <svg viewBox="0 0 100 100" width="34" height="34" fill="none" aria-hidden="true"><defs><linearGradient id="ltbG" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#E8475F"/><stop offset="1" stop-color="#F06292"/></linearGradient></defs><path d="M50 88C50 88 12 62 12 36c0-14 11-25 25-25 8 0 13 4 13 4s5-4 13-4c14 0 25 11 25 25C88 62 50 88 50 88z" fill="url(#ltbG)"/><circle cx="54" cy="46" r="14" stroke="#fff" stroke-width="6" fill="none"/><line x1="64" y1="56" x2="78" y2="70" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+            <span class="zs-brand-name">LoveTrack</span><span class="zs-brand-ai">AI</span>
+        </div>
+        <!-- Screen 1: Landing -->
+        <div class="screen active" id="screen1">
+            <!-- GENDER_FIRST_V1: hook headline (matches mtz) -->
+            <div class="hero-head" id="heroHead" style="text-align:center;margin:4px 0 18px;">
+                <h1 style="font-size:clamp(22px,6vw,26px);line-height:1.2;font-weight:800;letter-spacing:-0.5px;color:#111827;margin:0 0 8px;">Every betrayal begins with secret chats</h1>
+                <p style="font-size:14px;line-height:1.45;color:#6b7280;margin:0 auto;max-width:340px;">Don't wait until it's too late. Stop living in doubt — see the truth now.</p>
+            </div>
+            <div class="phone-section">
+                <!-- GENDER_FIRST_V2: passo 1 = gênero (auto-avança ao tocar) -->
+                <div id="s1Gender">
+                    <div class="gender-pick-label">Who do you want to monitor?</div>
+                    <div class="gender-pick" id="genderPick">
+                        <button type="button" class="gender-opt" data-gender="male">&#9794; Monitor my boyfriend</button>
+                        <button type="button" class="gender-opt" data-gender="female">&#9792; Monitor my girlfriend</button>
+                    </div>
+                    <div class="gender-pick-note" style="text-align:center;font-size:12.5px;color:#9ca3af;margin-top:14px;">&#128274; 100% anonymous. Your partner will never know.</div>
+                </div>
+
+                <!-- GENDER_FIRST_V2: passo 2 = número (revelado após escolher o gênero) -->
+                <div id="s1Number" style="display:none;">
+                    <button type="button" id="backGender" onclick="backToGender()" style="background:none;border:none;color:#6b7280;font-size:13px;padding:6px 0;margin:0 0 4px;cursor:pointer;">← Change</button>
+                    <h3 id="numberHeadline">Enter their WhatsApp number to begin — 100% private</h3>
+                    <div id="genderError" style="display:none;color:#ef4444;font-size:12px;margin:-6px 0 10px;text-align:center;">Please select who you want to check</div>
+                    <div class="phone-input-wrapper">
+                    <select class="country-select" id="countryCode">
+                        <!-- English-speaking countries first -->
+                        <option value="+1" selected>🇺🇸 +1</option>
+                        <option value="+1">🇨🇦 +1</option>
+                        <option value="+44">🇬🇧 +44</option>
+                        <option value="+61">🇦🇺 +61</option>
+                        <option value="+64">🇳🇿 +64</option>
+                        <option value="+353">🇮🇪 +353</option>
+                        <option value="+27">🇿🇦 +27</option>
+                        <option value="+65">🇸🇬 +65</option>
+                        <option value="+63">🇵🇭 +63</option>
+                        <option value="+91">🇮🇳 +91</option>
+                        <option value="+234">🇳🇬 +234</option>
+                        <option value="+254">🇰🇪 +254</option>
+                        <option value="+233">🇬🇭 +233</option>
+                        <option value="+256">🇺🇬 +256</option>
+                        <option value="+255">🇹🇿 +255</option>
+                        <option value="+263">🇿🇼 +263</option>
+                        <option value="+260">🇿🇲 +260</option>
+                        <option value="+267">🇧🇼 +267</option>
+                        <option value="+1876">🇯🇲 +1876</option>
+                        <option value="+1868">🇹🇹 +1868</option>
+                        <option value="+1246">🇧🇧 +1246</option>
+                        <option value="+1242">🇧🇸 +1242</option>
+                        <!-- European countries -->
+                        <option value="+49">🇩🇪 +49</option>
+                        <option value="+33">🇫🇷 +33</option>
+                        <option value="+34">🇪🇸 +34</option>
+                        <option value="+39">🇮🇹 +39</option>
+                        <option value="+351">🇵🇹 +351</option>
+                        <option value="+31">🇳🇱 +31</option>
+                        <option value="+32">🇧🇪 +32</option>
+                        <option value="+41">🇨🇭 +41</option>
+                        <option value="+43">🇦🇹 +43</option>
+                        <option value="+46">🇸🇪 +46</option>
+                        <option value="+47">🇳🇴 +47</option>
+                        <option value="+45">🇩🇰 +45</option>
+                        <option value="+358">🇫🇮 +358</option>
+                        <option value="+48">🇵🇱 +48</option>
+                        <option value="+30">🇬🇷 +30</option>
+                        <option value="+7">🇷🇺 +7</option>
+                        <option value="+90">🇹🇷 +90</option>
+                        <option value="+380">🇺🇦 +380</option>
+                        <option value="+420">🇨🇿 +420</option>
+                        <option value="+36">🇭🇺 +36</option>
+                        <option value="+40">🇷🇴 +40</option>
+                        <option value="+359">🇧🇬 +359</option>
+                        <option value="+381">🇷🇸 +381</option>
+                        <option value="+385">🇭🇷 +385</option>
+                        <option value="+386">🇸🇮 +386</option>
+                        <option value="+421">🇸🇰 +421</option>
+                        <option value="+370">🇱🇹 +370</option>
+                        <option value="+371">🇱🇻 +371</option>
+                        <option value="+372">🇪🇪 +372</option>
+                        <option value="+375">🇧🇾 +375</option>
+                        <option value="+373">🇲🇩 +373</option>
+                        <option value="+355">🇦🇱 +355</option>
+                        <option value="+389">🇲🇰 +389</option>
+                        <option value="+387">🇧🇦 +387</option>
+                        <option value="+382">🇲🇪 +382</option>
+                        <option value="+383">🇽🇰 +383</option>
+                        <option value="+354">🇮🇸 +354</option>
+                        <option value="+352">🇱🇺 +352</option>
+                        <option value="+356">🇲🇹 +356</option>
+                        <option value="+357">🇨🇾 +357</option>
+                        <option value="+376">🇦🇩 +376</option>
+                        <option value="+377">🇲🇨 +377</option>
+                        <option value="+378">🇸🇲 +378</option>
+                        <option value="+423">🇱🇮 +423</option>
+                        <!-- Latin America -->
+                        <option value="+55">🇧🇷 +55</option>
+                        <option value="+52">🇲🇽 +52</option>
+                        <option value="+54">🇦🇷 +54</option>
+                        <option value="+57">🇨🇴 +57</option>
+                        <option value="+56">🇨🇱 +56</option>
+                        <option value="+51">🇵🇪 +51</option>
+                        <option value="+58">🇻🇪 +58</option>
+                        <option value="+593">🇪🇨 +593</option>
+                        <option value="+591">🇧🇴 +591</option>
+                        <option value="+595">🇵🇾 +595</option>
+                        <option value="+598">🇺🇾 +598</option>
+                        <option value="+502">🇬🇹 +502</option>
+                        <option value="+503">🇸🇻 +503</option>
+                        <option value="+504">🇭🇳 +504</option>
+                        <option value="+505">🇳🇮 +505</option>
+                        <option value="+506">🇨🇷 +506</option>
+                        <option value="+507">🇵🇦 +507</option>
+                        <option value="+53">🇨🇺 +53</option>
+                        <option value="+1809">🇩🇴 +1809</option>
+                        <option value="+1787">🇵🇷 +1787</option>
+                        <option value="+509">🇭🇹 +509</option>
+                        <option value="+501">🇧🇿 +501</option>
+                        <option value="+592">🇬🇾 +592</option>
+                        <option value="+597">🇸🇷 +597</option>
+                        <option value="+594">🇬🇫 +594</option>
+                        <!-- Caribbean -->
+                        <option value="+1264">🇦🇮 +1264</option>
+                        <option value="+1268">🇦🇬 +1268</option>
+                        <option value="+297">🇦🇼 +297</option>
+                        <option value="+1441">🇧🇲 +1441</option>
+                        <option value="+599">🇧🇶 +599</option>
+                        <option value="+1284">🇻🇬 +1284</option>
+                        <option value="+1345">🇰🇾 +1345</option>
+                        <option value="+5999">🇨🇼 +5999</option>
+                        <option value="+1767">🇩🇲 +1767</option>
+                        <option value="+1473">🇬🇩 +1473</option>
+                        <option value="+590">🇬🇵 +590</option>
+                        <option value="+596">🇲🇶 +596</option>
+                        <option value="+1664">🇲🇸 +1664</option>
+                        <option value="+1869">🇰🇳 +1869</option>
+                        <option value="+1758">🇱🇨 +1758</option>
+                        <option value="+1721">🇸🇽 +1721</option>
+                        <option value="+1784">🇻🇨 +1784</option>
+                        <option value="+1649">🇹🇨 +1649</option>
+                        <option value="+1340">🇻🇮 +1340</option>
+                        <!-- Asia -->
+                        <option value="+81">🇯🇵 +81</option>
+                        <option value="+82">🇰🇷 +82</option>
+                        <option value="+86">🇨🇳 +86</option>
+                        <option value="+852">🇭🇰 +852</option>
+                        <option value="+853">🇲🇴 +853</option>
+                        <option value="+886">🇹🇼 +886</option>
+                        <option value="+62">🇮🇩 +62</option>
+                        <option value="+66">🇹🇭 +66</option>
+                        <option value="+84">🇻🇳 +84</option>
+                        <option value="+60">🇲🇾 +60</option>
+                        <option value="+855">🇰🇭 +855</option>
+                        <option value="+856">🇱🇦 +856</option>
+                        <option value="+95">🇲🇲 +95</option>
+                        <option value="+880">🇧🇩 +880</option>
+                        <option value="+92">🇵🇰 +92</option>
+                        <option value="+94">🇱🇰 +94</option>
+                        <option value="+977">🇳🇵 +977</option>
+                        <option value="+975">🇧🇹 +975</option>
+                        <option value="+960">🇲🇻 +960</option>
+                        <option value="+93">🇦🇫 +93</option>
+                        <option value="+850">🇰🇵 +850</option>
+                        <option value="+976">🇲🇳 +976</option>
+                        <option value="+673">🇧🇳 +673</option>
+                        <option value="+670">🇹🇱 +670</option>
+                        <!-- Middle East -->
+                        <option value="+971">🇦🇪 +971</option>
+                        <option value="+966">🇸🇦 +966</option>
+                        <option value="+972">🇮🇱 +972</option>
+                        <option value="+962">🇯🇴 +962</option>
+                        <option value="+961">🇱🇧 +961</option>
+                        <option value="+963">🇸🇾 +963</option>
+                        <option value="+964">🇮🇶 +964</option>
+                        <option value="+98">🇮🇷 +98</option>
+                        <option value="+965">🇰🇼 +965</option>
+                        <option value="+974">🇶🇦 +974</option>
+                        <option value="+973">🇧🇭 +973</option>
+                        <option value="+968">🇴🇲 +968</option>
+                        <option value="+967">🇾🇪 +967</option>
+                        <option value="+970">🇵🇸 +970</option>
+                        <!-- Central Asia -->
+                        <option value="+7">🇰🇿 +7</option>
+                        <option value="+998">🇺🇿 +998</option>
+                        <option value="+993">🇹🇲 +993</option>
+                        <option value="+992">🇹🇯 +992</option>
+                        <option value="+996">🇰🇬 +996</option>
+                        <option value="+994">🇦🇿 +994</option>
+                        <option value="+995">🇬🇪 +995</option>
+                        <option value="+374">🇦🇲 +374</option>
+                        <!-- Africa -->
+                        <option value="+20">🇪🇬 +20</option>
+                        <option value="+212">🇲🇦 +212</option>
+                        <option value="+213">🇩🇿 +213</option>
+                        <option value="+216">🇹🇳 +216</option>
+                        <option value="+218">🇱🇾 +218</option>
+                        <option value="+249">🇸🇩 +249</option>
+                        <option value="+251">🇪🇹 +251</option>
+                        <option value="+252">🇸🇴 +252</option>
+                        <option value="+253">🇩🇯 +253</option>
+                        <option value="+291">🇪🇷 +291</option>
+                        <option value="+221">🇸🇳 +221</option>
+                        <option value="+220">🇬🇲 +220</option>
+                        <option value="+224">🇬🇳 +224</option>
+                        <option value="+225">🇨🇮 +225</option>
+                        <option value="+226">🇧🇫 +226</option>
+                        <option value="+227">🇳🇪 +227</option>
+                        <option value="+228">🇹🇬 +228</option>
+                        <option value="+229">🇧🇯 +229</option>
+                        <option value="+230">🇲🇺 +230</option>
+                        <option value="+231">🇱🇷 +231</option>
+                        <option value="+232">🇸🇱 +232</option>
+                        <option value="+235">🇹🇩 +235</option>
+                        <option value="+236">🇨🇫 +236</option>
+                        <option value="+237">🇨🇲 +237</option>
+                        <option value="+238">🇨🇻 +238</option>
+                        <option value="+239">🇸🇹 +239</option>
+                        <option value="+240">🇬🇶 +240</option>
+                        <option value="+241">🇬🇦 +241</option>
+                        <option value="+242">🇨🇬 +242</option>
+                        <option value="+243">🇨🇩 +243</option>
+                        <option value="+244">🇦🇴 +244</option>
+                        <option value="+245">🇬🇼 +245</option>
+                        <option value="+248">🇸🇨 +248</option>
+                        <option value="+250">🇷🇼 +250</option>
+                        <option value="+257">🇧🇮 +257</option>
+                        <option value="+258">🇲🇿 +258</option>
+                        <option value="+261">🇲🇬 +261</option>
+                        <option value="+262">🇷🇪 +262</option>
+                        <option value="+264">🇳🇦 +264</option>
+                        <option value="+265">🇲🇼 +265</option>
+                        <option value="+266">🇱🇸 +266</option>
+                        <option value="+268">🇸🇿 +268</option>
+                        <option value="+269">🇰🇲 +269</option>
+                        <option value="+290">🇸🇭 +290</option>
+                        <!-- Oceania -->
+                        <option value="+675">🇵🇬 +675</option>
+                        <option value="+679">🇫🇯 +679</option>
+                        <option value="+676">🇹🇴 +676</option>
+                        <option value="+677">🇸🇧 +677</option>
+                        <option value="+678">🇻🇺 +678</option>
+                        <option value="+680">🇵🇼 +680</option>
+                        <option value="+681">🇼🇫 +681</option>
+                        <option value="+682">🇨🇰 +682</option>
+                        <option value="+683">🇳🇺 +683</option>
+                        <option value="+685">🇼🇸 +685</option>
+                        <option value="+686">🇰🇮 +686</option>
+                        <option value="+687">🇳🇨 +687</option>
+                        <option value="+688">🇹🇻 +688</option>
+                        <option value="+689">🇵🇫 +689</option>
+                        <option value="+690">🇹🇰 +690</option>
+                        <option value="+691">🇫🇲 +691</option>
+                        <option value="+692">🇲🇭 +692</option>
+                        <option value="+674">🇳🇷 +674</option>
+                    </select>
+                    <div class="ddi-hint">👆 Tap to change the country</div>
+                    <input type="tel" class="phone-input" id="phoneInput" placeholder="(555) 123-4567" maxlength="12" autocomplete="tel" inputmode="numeric">
+                </div>
+
+                <div id="phoneError" style="display:none;color:#ef4444;font-size:12px;margin-top:-8px;margin-bottom:8px;text-align:center;"></div>
+                <div class="phone-trust-micro">
+                    <div>⏱ <strong>Avg scan time:</strong> 47 seconds</div>
+                    <div>🔥 Number is <strong>deleted from our servers</strong> after the scan</div>
+                    <div>🚫 They will <strong>never know</strong> you scanned them</div>
+                </div>
+
+                                <button class="spy-btn" id="spyBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    Reveal The Truth Now →
+                </button>
+                </div><!-- /#s1Number -->
+            </div>
+
+        </div>
+
+        <!-- Screen Loading: Progress bar while fetching data -->
+        <div class="screen" id="screenLoading">
+
+            <div class="loading-container">
+                <div class="loading-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="loading-spinner">
+                        <circle cx="12" cy="12" r="10" stroke-opacity="0.2"/>
+                        <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h2 class="loading-title">Accessing WhatsApp</h2>
+                <p class="loading-phone" id="loadingPhone" style="font-size: 20px; font-weight: 600; color: #e91e63; margin-bottom: 8px;"></p>
+                <p class="loading-subtitle" id="loadingText">Connecting to servers...</p>
+                
+                <div class="loading-progress-container">
+                    <div class="loading-progress-bar">
+                        <div class="loading-progress-fill" id="loadingProgress" style="width: 0%"></div>
+                    </div>
+                    <span class="loading-percent" id="loadingPercent">0%</span>
+                </div>
+
+                <div class="loading-steps">
+                    <div class="loading-step" id="step1">
+                        <div class="step-icon">⏳</div>
+                        <span>Connecting to WhatsApp servers</span>
+                    </div>
+                    <div class="loading-step" id="step2">
+                        <div class="step-icon">⏳</div>
+                        <span>Verifying phone number</span>
+                    </div>
+                    <div class="loading-step" id="step3">
+                        <div class="step-icon">⏳</div>
+                        <span>Analyzing connection level</span>
+                    </div>
+                    <div class="loading-step" id="step4">
+                        <div class="step-icon">⏳</div>
+                        <span>Loading profile data</span>
+                    </div>
+                    <div class="loading-step" id="step5">
+                        <div class="step-icon">⏳</div>
+                        <span>Scanning for deleted messages</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 2: Confirmation -->
+        <div class="screen" id="screen2">
+
+            <div class="profile-card">
+                <img src="/whatsapp-en/imagens/default-avatar.png" alt="Profile" class="profile-avatar" id="profileAvatar" loading="eager" decoding="async" referrerpolicy="no-referrer">
+                <div class="profile-name" id="profileName" style="display:none;"></div>
+                <span id="profileBadge" style="display:none;background:#25D366;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-top:2px;">Business</span>
+                <!-- HIDDEN_PHOTO_BADGE_V1 -->
+                <div id="profileHiddenBadge" style="display:none;margin-top:8px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:#ef4444;font-size:11px;font-weight:700;padding:6px 12px;border-radius:14px;letter-spacing:.4px;"><span style="margin-right:6px;">&#128274;</span>PROFILE HIDDEN <span style="font-weight:500;color:#fca5a5;">&middot; Higher suspicion detected</span></div>
+                <div class="profile-number" id="profileNumber">+1 (555) 123-4567</div>
+                <p id="profilePhotoHint" style="display:none;font-size:11px;color:#94a3b8;text-align:center;margin:8px 16px 0;line-height:1.35;max-width:280px;"></p>
+                <div class="profile-city" id="profileCity" style="display:none;"><svg viewBox="0 0 24 24" fill="#8696A0" width="14" height="14"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/></svg><span id="profileCityText"></span></div>
+                <div id="profileAbout" style="display:none;font-size:12px;color:#8696A0;font-style:italic;margin-top:4px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+                <div class="profile-status">
+                    <div class="dot"></div>
+                    Registered on WhatsApp
+                </div>
+                <div class="profile-info" style="display:none;">
+                    <div class="profile-info-item">
+                        <div class="value" id="profileStatusValue">Online</div>
+                        <div class="label" id="profileStatusLabel">Current Status</div>
+                    </div>
+                    <div class="profile-info-item">
+                        <div class="value red" id="deletedCount" style="font-size: 16px;">Detected</div>
+                        <div class="label">Deleted Messages</div>
+                    </div>
+                </div>
+                <div id="connectionBar" style="display:none;"></div>
+            </div>
+
+            <button class="confirm-btn" id="confirmBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 22px; height: 22px; margin-right: 8px;">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                Start Analysis
+            </button>
+            <p style="text-align:center;font-size:11px;color:rgba(0,0,0,0.4);margin-top:8px;">🔒 Quick 2-minute security verification required</p>
+            <button class="back-btn" id="changeNumber" type="button">Change Number</button>
+        </div>
+
+        <!-- IG_LINK_V1: Instagram do alvo (obrigatório) — WhatsApp e Instagram na mesma rede Meta -->
+        <div class="screen" id="screenInsta">
+            <div class="ig-card">
+                <div class="ig-linkrow">
+                    <span class="ig-mini wa">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11 11 0 0 0 2.1 17.2L1 23l5.9-1.1A11 11 0 1 0 20.5 3.5zM12 20a8.9 8.9 0 0 1-4.6-1.3l-.3-.2-3.5.7.7-3.4-.2-.3A9 9 0 1 1 12 20zm5-6.7c-.3-.1-1.6-.8-1.8-.9s-.4-.1-.6.1-.7.9-.8 1-.3.2-.6.1a7.4 7.4 0 0 1-2.2-1.4 8.2 8.2 0 0 1-1.5-1.9c-.2-.3 0-.4.1-.6l.4-.5.2-.3a.5.5 0 0 0 0-.5c0-.1-.6-1.5-.8-2s-.4-.5-.6-.5h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4.1 15 15 0 0 0 1.5.6 3.6 3.6 0 0 0 1.7.1 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg>
+                    </span>
+                    <span class="ig-linkline"></span>
+                    <span class="ig-mini ig">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>
+                    </span>
+                </div>
+                <div class="ig-eyebrow">🎁 Free bonus</div>
+                <h2 class="ig-title">Discover everything they talk about<br>&amp; like on Instagram</h2>
+                <p class="ig-sub">This number is linked to their Instagram. Add their @ below and we'll <strong>unlock it too</strong> — their chats, secret follows and hidden likes.</p>
+
+                <!-- IG_TARGET_REMOVIDO_V1: box "Scan complete for / número / ✓ Active" removido desta etapa -->
+
+                <label class="ig-label" for="igUsername">Their Instagram @</label>
+                <div class="ig-input-wrap" id="igInputWrap">
+                    <span class="ig-at">@</span>
+                    <input id="igUsername" type="text" placeholder="e.g. maria.silva" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="30" inputmode="text">
+                    <button type="button" class="ig-clear" id="igClear" aria-label="Clear" style="display:none;">×</button>
+                </div>
+                <div class="ig-hint" id="igHint">It sits right under their name when you open the profile.</div>
+
+                <div class="ig-preview" id="igPreview" style="display:none;">
+                    <img id="igPreviewPic" alt="" referrerpolicy="no-referrer">
+                    <div class="ig-prev-info">
+                        <div class="ig-prev-name" id="igPreviewName"></div>
+                        <div class="ig-prev-user" id="igPreviewUser"></div>
+                        <div class="ig-prev-meta" id="igPreviewMeta"></div>
+                    </div>
+                    <span class="ig-prev-check">✓</span>
+                </div>
+                <div class="ig-question" id="igQuestion" style="display:none;">Is this their profile?</div>
+                <div class="ig-error" id="igError" style="display:none;"></div>
+
+                <button class="confirm-btn ig-btn" id="igContinueBtn">Unlock both</button>
+                <button type="button" class="ig-not-them" id="igNotThem" style="display:none;">Not them — try another @</button>
+                <a class="ig-escape" id="igEscape" href="#" style="display:none;">Continue without Instagram</a>
+                <p class="ig-foot">🔒 Instagram is never notified. They'll never know.</p>
+            </div>
+        </div>
+
+        <!-- Screen Error: Number not on WhatsApp -->
+        <div class="screen" id="screenError">
+
+            <div class="profile-card" style="border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.03);">
+                <div style="width: 80px; height: 80px; background: rgba(239, 68, 68, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" style="width: 40px; height: 40px;">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="15" y1="9" x2="9" y2="15"/>
+                        <line x1="9" y1="9" x2="15" y2="15"/>
+                    </svg>
+                </div>
+                <div class="profile-number" id="errorPhone" style="color: #ef4444;">+1 (555) 123-4567</div>
+                <div class="profile-status" style="color: #ef4444;">
+                    <div class="dot" style="background: #ef4444;"></div>
+                    Not registered on WhatsApp
+                </div>
+                <p style="color: #6c757d; font-size: 14px; margin-top: 16px; line-height: 1.5;">
+                    This phone number is not registered on WhatsApp. Please check the number and try again.
+                </p>
+            </div>
+
+            <button class="confirm-btn" id="errorRetry" type="button" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 22px; height: 22px; margin-right: 8px;">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                Try Another Number
+            </button>
+        </div>
+
+        <!-- Screen 3: Brute Force -->
+        <div class="screen" id="screen3">
+            <div class="bf-container">
+                <div class="bf-flash" id="bfFlash"></div>
+                <div class="bf-card">
+                                        <!-- MOVE_TARGET_PROFILE_V1 -->
+                    <div class="bf-target-profile" id="bfTargetProfile" style="display:none;">
+                        <div style="display:flex;align-items:center;gap:14px;justify-content:center;">
+                            <!-- FOTO_ALVO_REMOVIDA_V1: avatar do alvo escondido nesta etapa (mantido no DOM p/ o JS não quebrar) -->
+                            <img class="bf-target-avatar" id="bfTargetAvatar" src="/whatsapp-en/imagens/default-avatar.png" alt="" loading="lazy" decoding="async" style="display:none;">
+                            <div class="bf-target-info" style="text-align:center;">
+                                <div class="bf-target-name" id="bfTargetName"></div>
+                                <div class="bf-target-detail" id="bfTargetPhone"></div>
+                                <div class="bf-target-detail" id="bfTargetCity"><span class="bf-target-icon">📍</span> <span id="bfTargetCityText"></span></div>
+                                <div class="bf-target-detail" id="bfTargetDevice"><span class="bf-target-icon">📱</span> <span id="bfTargetDeviceText"></span></div>
+                            </div>
+                        </div>
+                        <div id="bfConnectionStatus" style="display:none;color:#22c55e;font-size:11px;text-align:center;margin-top:10px;align-items:center;justify-content:center;gap:4px;">
+                            <span style="display:inline-block;width:5px;height:5px;background:#22c55e;border-radius:50%;animation:bfPulse 1.5s infinite;"></span>
+                            Connection active
+                        </div>
+                    </div>
+                    <div class="bf-form">
+                        <div class="bf-input-wrap">
+                            <input class="bf-input" id="bfPhoneInput" disabled value="" style="color:#9ca3af;">
+                        </div>
+                        <div class="bf-input-wrap">
+                            <input class="bf-input" id="bfKeyInput" disabled placeholder="Encryption key" type="text" value="" style="font-size:13px;">
+                            <div class="bf-indicator" id="bfIndicator"></div>
+                            <div class="bf-error-msg" id="bfErrorMsg">Key rejected — trying next combination...</div>
+                        </div>
+                        <div class="bf-status" id="bfStatus">
+                            <div class="bf-status-icon">
+                                <svg class="bf-spinner" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            </div>
+                            <div class="bf-status-text">
+                                <h4 id="bfStatusTitle">Accessing cloud backup</h4>
+                                <p id="bfStatusDesc">Locating backup files...</p>
+                            </div>
+                        </div>
+                        <div class="bf-progress-container">
+                            <div class="bf-progress-track">
+                                <div class="bf-progress-fill" id="bfProgressBar"></div>
+                            </div>
+                            <span class="bf-progress-percent" id="bfProgressPercent">0%</span>
+                        </div>
+                    </div>
+                    <!-- Real map of lead's city -->
+                    <div class="real-map-container" id="realMapContainer">
+                        <iframe
+                            id="realMapIframe"
+                            class="real-map-iframe"
+                            src="about:blank"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                        <div class="real-map-overlay"></div>
+                        <div class="real-map-scan-line"></div>
+                        <div class="real-map-radius"></div>
+                        <div class="real-map-pulse"></div>
+                        <div class="real-map-area-label">Approx. area</div>
+                        <div class="real-map-bottom-cover"></div>
+                        <div class="real-map-zoom-cover"></div>
+                        <div class="real-map-corner tl"></div>
+                        <div class="real-map-corner tr"></div>
+                        <div class="real-map-corner bl"></div>
+                        <div class="real-map-corner br"></div>
+                        <div class="real-map-label" id="realMapLabel">Loading...</div>
+                        <div class="real-map-scanning">TRACKING</div>
+                        <div class="real-map-coords" id="realMapCoords"></div>
+                    </div>
+
+                    <div class="bf-intel" id="bfIntel" style="display:none;">
+                        <div class="bf-intel-header">🚨 RED FLAGS DETECTED</div>
+                        <div class="bf-intel-item" id="bfIntelLocation"><span class="bf-intel-icon">📍</span><span class="bf-intel-text" id="bfIntelLocationText"></span></div>
+                        <div class="bf-intel-item" id="bfIntelBreaches"><span class="bf-intel-icon">🔓</span><span class="bf-intel-text" id="bfIntelBreachesText"></span></div>
+                        <div class="bf-intel-item" id="bfIntelTelegram"><span class="bf-intel-icon">✈️</span><span class="bf-intel-text" id="bfIntelTelegramText"></span></div>
+                        <div class="bf-intel-item" id="bfIntelReverseImg"><span class="bf-intel-icon">🔍</span><span class="bf-intel-text" id="bfIntelReverseImgText"></span></div>
+                        <div class="bf-intel-item" id="bfIntelStatusHist"><span class="bf-intel-icon">📝</span><span class="bf-intel-text" id="bfIntelStatusHistText"></span></div>
+                    </div>
+                    <div class="bf-divider"><span>CLOUD BACKUP RECOVERY</span></div>
+                    <div class="bf-meta">
+                        <div class="bf-attempts">Keys: <strong id="bfAttemptCount">0</strong> / 2,048</div>
+                        <div class="bf-speed"><strong id="bfSpeed">0</strong> keys/sec</div>
+                    </div>
+                    <div class="bf-log" id="bfLog"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 4: Hacking Terminal -->
+        <div class="screen" id="screen4">
+            <div class="hacking-container">
+                <div class="hacking-screen" id="hackingScreen">
+                    <div class="hacking-header">
+                        <div class="icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                <path d="M12 8v4M12 16h.01"/>
+                            </svg>
+                        </div>
+                        <h2>Accessing WhatsApp...</h2>
+                    </div>
+
+                    <div class="terminal" id="terminal">
+                    </div>
+
+                    <div class="progress-section">
+                        <div class="progress-label">
+                            <span id="progressText">Initializing...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="sms-box" id="smsBox" style="display: none;">
+                        <div class="sms-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/>
+                            </svg>
+                            <span>BACKUP RECOVERED</span>
+                        </div>
+                        <div class="sms-code" id="smsCode">██-███</div>
+                    </div>
+
+                    <div class="backup-box" id="backupBox" style="display: none;">
+                        <div class="backup-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                <line x1="10" y1="11" x2="10" y2="17"/>
+                                <line x1="14" y1="11" x2="14" y2="17"/>
+                            </svg>
+                            <span>HIDDEN DATA DETECTED</span>
+                        </div>
+                        <div class="backup-stats">
+                            <div class="backup-stat">
+                                <div class="number" id="deletedMsgsCount">47</div>
+                                <div class="label">Deleted Messages</div>
+                            </div>
+                            <div class="backup-stat">
+                                <div class="number" id="deletedMediaCount">23</div>
+                                <div class="label">Deleted Photos/Videos</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="data-found" id="dataFound" style="display: none;">
+                        <h4>Data recovered from backup</h4>
+                        <div class="data-grid">
+                            <div class="data-item">
+                                <div class="icon">💬</div>
+                                <div class="count" id="msgCount">0</div>
+                                <div class="label">Messages</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="icon">🗑️</div>
+                                <div class="count red" id="deletedCountFinal">0</div>
+                                <div class="label">Deleted</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="icon">📷</div>
+                                <div class="count" id="mediaCount">0</div>
+                                <div class="label">Media</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="icon">👤</div>
+                                <div class="count" id="contactCount">0</div>
+                                <div class="label">Contacts</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="icon">🔴</div>
+                                <div class="count red" id="suspiciousGridCount">0</div>
+                                <div class="label">Suspicious</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="icon">📍</div>
+                                <div class="count" id="locationCount">0</div>
+                                <div class="label">Locations</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="warning-alert" id="warningAlert" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                        <p><strong>Warning:</strong> Suspicious conversations detected. Messages were deleted to hide evidence.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+        
+    <!-- IG_LINK_V1 -->
+</body>
+</html>

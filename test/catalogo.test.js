@@ -1,0 +1,123 @@
+'use strict';
+
+const { describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const { codigoValido, codigoNorm } = require('../src/afiliados/store');
+const { catalogoBase } = require('../src/catalogo/seed');
+const { tokensValidos } = require('../src/perfectpay/webhook');
+const { senhaValida, hashSenha, conferirSenha } = require('../src/auth/senha');
+const { cifrar, decifrar, mascaraToken } = require('../src/auth/cifra');
+const { perfilWhatsapp, perfilInstagram } = require('../src/funis/consulta');
+const { registrarEvento } = require('../src/funis/eventos');
+const memoria = require('../src/catalogo/memoria');
+
+describe('catalogo', () => {
+  it('aceita codigo PPA e recusa outro formato', () => {
+    assert.equal(codigoValido('PPA123ABC'), true);
+    assert.equal(codigoNorm(' ppa123abc '), 'PPA123ABC');
+    assert.equal(codigoValido('AFF123'), false);
+  });
+
+  it('separa checkout de WhatsApp e Instagram', () => {
+    const { produtos } = catalogoBase();
+    const wa = produtos.filter((p) => p.funil_id === 'whatsapp-en').map((p) => p.checkout_codigo);
+    const ig = produtos.filter((p) => p.funil_id === 'instagram-en').map((p) => p.checkout_codigo);
+    assert.ok(wa.includes('PPU38CQIJ6Q'));
+    assert.ok(wa.includes('PPU38CQIJ6R'));
+    assert.ok(wa.includes('PPU38CQIE95'));
+    assert.ok(ig.includes('PPU38CQIJ6L'));
+    assert.ok(ig.includes('PPU38CQIEBA'));
+    assert.ok(ig.includes('PPU38CQIEBD'));
+    assert.equal(wa.includes('PPU38CQIJ6L'), false);
+  });
+
+  it('cadastra Vireon e Cash Club com checkout proprio', () => {
+    const { funis, produtos } = catalogoBase();
+    assert.ok(funis.some((f) => f.id === 'vireon-en'));
+    assert.ok(funis.some((f) => f.id === 'cash-club-en'));
+    const vr = produtos.filter((p) => p.funil_id === 'vireon-en').map((p) => p.checkout_codigo);
+    const cc = produtos.filter((p) => p.funil_id === 'cash-club-en').map((p) => p.checkout_codigo);
+    assert.ok(vr.includes('PPU38CQHQEA'));
+    assert.ok(vr.includes('PPU38CQHQEG'));
+    assert.ok(vr.includes('PPU38CQHH9E'));
+    assert.ok(cc.includes('PPU38CQIEA9'));
+    assert.ok(cc.includes('PPU38CQIFIM'));
+    const ids = produtos.map((p) => p.id);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const funilId of ['whatsapp-en', 'instagram-en', 'vireon-en', 'cash-club-en', 'lovetrack-gram-en', 'lovetrack-zap-en']) {
+      const codigos = produtos.filter((p) => p.funil_id === funilId).map((p) => p.checkout_codigo);
+      assert.equal(new Set(codigos).size, codigos.length);
+    }
+  });
+
+  it('cadastra LoveTrack Gram e Zap como funis proprios', () => {
+    const { funis, produtos } = catalogoBase();
+    assert.ok(funis.some((f) => f.id === 'lovetrack-gram-en' && f.nome === 'LoveTrack Gram Inglês'));
+    assert.ok(funis.some((f) => f.id === 'lovetrack-zap-en' && f.nome === 'LoveTrack Zap Inglês'));
+    const gram = produtos.filter((p) => p.funil_id === 'lovetrack-gram-en').map((p) => p.checkout_codigo);
+    const zap = produtos.filter((p) => p.funil_id === 'lovetrack-zap-en').map((p) => p.checkout_codigo);
+    assert.ok(gram.includes('PPU38CQIJ6L'));
+    assert.ok(gram.includes('PPU38CQIEBA'));
+    assert.ok(zap.includes('PPU38CQIJ6R'));
+    assert.ok(zap.includes('PPU38CQIJ6Q'));
+  });
+
+  it('le lista de tokens do webhook', () => {
+    process.env.PERFECTPAY_WEBHOOK_TOKEN = 'aaa';
+    process.env.PERFECTPAY_WEBHOOK_TOKEN_EXTRA = 'bbb, ccc';
+    assert.deepEqual(tokensValidos(), ['aaa', 'bbb', 'ccc']);
+  });
+
+  it('gera hash de senha e confere', async () => {
+    assert.equal(senhaValida('1234567'), false);
+    assert.equal(senhaValida('12345678'), true);
+    const hash = await hashSenha('CatalogoAdmin1');
+    assert.equal(await conferirSenha('CatalogoAdmin1', hash), true);
+    assert.equal(await conferirSenha('outra', hash), false);
+    assert.equal(hash.includes('CatalogoAdmin1'), false);
+  });
+
+  it('cifra token CAPI e mascara', () => {
+    process.env.CAPI_CIFRA_CHAVE = 'teste-cifra';
+    const blob = cifrar('EAAGTOKENEXEMPLO1234');
+    assert.equal(blob.includes('EAAGTOKENEXEMPLO1234'), false);
+    assert.equal(decifrar(blob), 'EAAGTOKENEXEMPLO1234');
+    assert.equal(mascaraToken('EAAGTOKENEXEMPLO1234'), '••••1234');
+  });
+
+  it('grava evento uma vez pelo event_id', async () => {
+    const eventId = 'ic_teste_' + Date.now();
+    await registrarEvento({
+      visitor_id: 'v_teste',
+      funil_id: 'cash-club-en',
+      nome: 'InitiateCheckout',
+      page_url: 'http://localhost:3080/cash-club-en/pv11/vsl.html',
+      event_id: eventId,
+      payload: { custom_data: { value: 29.9, currency: 'USD', content_ids: ['PPU38CQIEA9'] } },
+    });
+    const segundo = await registrarEvento({
+      visitor_id: 'v_teste',
+      funil_id: 'cash-club-en',
+      nome: 'InitiateCheckout',
+      event_id: eventId,
+      payload: {},
+    });
+    assert.equal(segundo.dedup, true);
+    assert.equal(memoria.eventos.filter((e) => e.event_id === eventId).length, 1);
+  });
+
+  it('consulta de WhatsApp e Instagram aponta foto do alvo e conversas distintas', () => {
+    const wa = perfilWhatsapp('5511987654321', 'female');
+    const ig = perfilInstagram('teste.perfil', 'male');
+    assert.equal(wa.avatar.startsWith('/api/consulta/foto/whatsapp?'), true);
+    assert.equal(ig.avatar.startsWith('/api/consulta/foto/instagram?'), true);
+    const waFotos = wa.conversas.map((c) => c.avatar);
+    const igFotos = ig.conversas.map((c) => c.avatar);
+    assert.ok(wa.conversas.length >= 5);
+    assert.equal(new Set(waFotos).size, waFotos.length);
+    assert.equal(new Set(igFotos).size, igFotos.length);
+    assert.ok(wa.galeria.length >= 6);
+    assert.ok(ig.galeria.length >= 6);
+    assert.equal(wa.avatar.includes('perfil-espionado.jpeg'), false);
+  });
+});

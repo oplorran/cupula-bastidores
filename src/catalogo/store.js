@@ -1,0 +1,168 @@
+'use strict';
+
+const { temBanco, query } = require('../db/pool');
+const memoria = require('./memoria');
+const { catalogoBase } = require('./seed');
+
+function hostLimpo(host) {
+  return String(host || '')
+    .split(':')[0]
+    .replace(/^www\./, '')
+    .toLowerCase();
+}
+
+async function listarFunis() {
+  if (!temBanco()) return [...memoria.funis.values()].filter((f) => f.ativo !== false);
+  const r = await query('SELECT * FROM funis WHERE ativo = TRUE ORDER BY nome');
+  return r.rows;
+}
+
+async function listarFunisAdmin() {
+  if (!temBanco()) return [...memoria.funis.values()].sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
+  const r = await query('SELECT * FROM funis ORDER BY nome');
+  return r.rows;
+}
+
+async function funilPorId(id) {
+  if (!temBanco()) return memoria.funis.get(id) || null;
+  const r = await query('SELECT * FROM funis WHERE id = $1', [id]);
+  return r.rows[0] || null;
+}
+
+async function funilPorHost(host) {
+  const h = hostLimpo(host);
+  const funis = await listarFunis();
+  return funis.find((f) => f.dominio && hostLimpo(f.dominio) === h) || null;
+}
+
+async function funilPorCaminho(pathname) {
+  const p = String(pathname || '');
+  if (p === '/lovetrack-gram-en' || p.startsWith('/lovetrack-gram-en/') || p === '/instagram-en/gram' || p.startsWith('/instagram-en/gram/')) {
+    return funilPorId('lovetrack-gram-en');
+  }
+  if (p === '/lovetrack-zap-en' || p.startsWith('/lovetrack-zap-en/') || p === '/whatsapp-en/zap' || p.startsWith('/whatsapp-en/zap/')) {
+    return funilPorId('lovetrack-zap-en');
+  }
+  if (p === '/whatsapp-en' || p.startsWith('/whatsapp-en/')) return funilPorId('whatsapp-en');
+  if (p === '/instagram-en' || p.startsWith('/instagram-en/')) return funilPorId('instagram-en');
+  if (p === '/vireon-en' || p.startsWith('/vireon-en/')) return funilPorId('vireon-en');
+  if (p === '/cash-club-en' || p.startsWith('/cash-club-en/')) return funilPorId('cash-club-en');
+  return null;
+}
+
+function prefixoDoFunil(funil) {
+  if (!funil) return '';
+  return '/' + String(funil.slug || funil.id || '').replace(/^\//, '');
+}
+
+async function produtosDoFunil(funilId) {
+  if (!temBanco()) {
+    return [...memoria.produtos.values()].filter((p) => p.funil_id === funilId && p.ativo !== false);
+  }
+  const r = await query('SELECT * FROM produtos WHERE funil_id = $1 AND ativo = TRUE', [funilId]);
+  return r.rows;
+}
+
+async function produtosDoFunilAdmin(funilId) {
+  if (!temBanco()) {
+    return [...memoria.produtos.values()].filter((p) => p.funil_id === funilId);
+  }
+  const r = await query('SELECT * FROM produtos WHERE funil_id = $1 ORDER BY tipo, plano, nome', [funilId]);
+  return r.rows;
+}
+
+async function atualizarFunil(id, dados) {
+  const atual = await funilPorId(id);
+  if (!atual) return null;
+  const dominio = dados.dominio !== undefined ? String(dados.dominio || '').replace(/^https?:\/\//, '').replace(/\/$/, '') : atual.dominio;
+  const pixel = dados.pixel_id !== undefined ? String(dados.pixel_id || '').trim() : atual.pixel_id;
+  const nome = dados.nome !== undefined ? String(dados.nome || atual.nome) : atual.nome;
+  const ativo = dados.ativo !== undefined ? Boolean(dados.ativo) : atual.ativo !== false;
+  if (!temBanco()) {
+    const row = {
+      ...atual,
+      nome,
+      dominio: dominio || '',
+      pixel_id: pixel || '',
+      ativo,
+      editado_admin: true,
+    };
+    memoria.funis.set(id, row);
+    return row;
+  }
+  await query(
+    `UPDATE funis SET nome = $2, dominio = $3, pixel_id = $4, ativo = $5, editado_admin = TRUE, atualizado_em = NOW()
+     WHERE id = $1`,
+    [id, nome, dominio || null, pixel || null, ativo]
+  );
+  return funilPorId(id);
+}
+
+async function produtoPorCheckout(codigo, funilId) {
+  const c = String(codigo || '').toUpperCase();
+  const funil = String(funilId || '').trim();
+  if (!temBanco()) {
+    const lista = [...memoria.produtos.values()].filter((p) => String(p.checkout_codigo).toUpperCase() === c);
+    if (funil) {
+      const doFunil = lista.find((p) => p.funil_id === funil);
+      if (doFunil) return doFunil;
+    }
+    return lista[0] || null;
+  }
+  if (funil) {
+    const doFunil = await query(
+      'SELECT * FROM produtos WHERE (UPPER(checkout_codigo) = $1 OR UPPER(codigo_perfectpay) = $1) AND funil_id = $2 LIMIT 1',
+      [c, funil]
+    );
+    if (doFunil.rows[0]) return doFunil.rows[0];
+  }
+  const r = await query(
+    'SELECT * FROM produtos WHERE UPPER(checkout_codigo) = $1 OR UPPER(codigo_perfectpay) = $1 LIMIT 1',
+    [c]
+  );
+  return r.rows[0] || null;
+}
+
+async function frontsAtivos() {
+  if (!temBanco()) {
+    return [...memoria.produtos.values()].filter((p) => p.tipo === 'front');
+  }
+  const r = await query(`SELECT p.*, f.nome AS funil_nome, f.canal, f.idioma, f.dominio, f.caminho_entrada, f.slug
+    FROM produtos p JOIN funis f ON f.id = p.funil_id
+    WHERE p.tipo = 'front' AND p.ativo = TRUE AND f.ativo = TRUE
+    ORDER BY f.nome, p.plano`);
+  return r.rows;
+}
+
+function urlPublicaFunil(funil) {
+  const base = (process.env.PUBLIC_CATALOG_HOST || 'http://localhost:3080').replace(/\/$/, '');
+  if (funil.dominio) {
+    const host = String(funil.dominio).replace(/^https?:\/\//, '').replace(/\/$/, '');
+    return `https://${host}/`;
+  }
+  return `${base}${funil.caminho_entrada}`;
+}
+
+function linkAfiliado(funil, codigo) {
+  const url = new URL(urlPublicaFunil(funil));
+  url.searchParams.set('ref', codigo);
+  return url.toString();
+}
+
+module.exports = {
+  hostLimpo,
+  listarFunis,
+  listarFunisAdmin,
+  funilPorId,
+  funilPorHost,
+  funilPorCaminho,
+  prefixoDoFunil,
+  produtosDoFunil,
+  produtosDoFunilAdmin,
+  produtoPorCheckout,
+  frontsAtivos,
+  urlPublicaFunil,
+  linkAfiliado,
+  atualizarFunil,
+  catalogoBase,
+};

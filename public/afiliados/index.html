@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Meus links — Catálogo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem("afl_tema");
+    if (t !== "claro" && t !== "escuro") {
+      t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "claro" : "escuro";
+    }
+    document.documentElement.setAttribute("data-tema", t);
+  } catch (e) { document.documentElement.setAttribute("data-tema", "escuro"); }
+})();
+</script>
+<style>
+  :root{
+    --bg:#0D1E37; --panel:#132540; --panel2:#1A314B; --field:#1A314B;
+    --line:#223651; --line-hover:#2C4664;
+    --txt:#F9FAFB; --muted:#94A3B8;
+    --accent:#79C7C5; --accent2:#62b5b2; --ok:#20D890; --erro:#f7a8b3;
+    --insta:#E83EBA; --wa:#20D890;
+    --hover:#1A314B; --btn-txt:#0D1E37;
+    --wa-bg:rgba(32,216,144,.12); --wa-line:rgba(32,216,144,.30); --wa-txt:#8ee8c6;
+    --insta-bg:rgba(232,62,186,.12); --insta-line:rgba(232,62,186,.32); --insta-txt:#f3a4dc;
+    color-scheme:dark;
+  }
+  [data-tema="claro"]{
+    --bg:#F2F4F8; --panel:#ffffff; --panel2:#F9FAFB; --field:#F2F4F8;
+    --line:#DDE5EC; --txt:#132540; --muted:#526070;
+    --ok:#16a34a; --erro:#b42318; --hover:#F9FAFB; --line-hover:#CBD5E1;
+    --wa-bg:rgba(21,128,61,.10); --wa-line:rgba(21,128,61,.3); --wa-txt:#166534;
+    --insta-bg:rgba(190,24,159,.10); --insta-line:rgba(190,24,159,.3); --insta-txt:#a21caf;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 16px 64px}
+  .topo{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+  .topo h1{font-size:28px;margin:0;letter-spacing:-.4px}
+  .tema,.sair{margin-left:auto;width:36px;height:36px;border-radius:10px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--muted);cursor:pointer}
+  .sair{width:auto;padding:0 12px;margin-left:8px;font-weight:600}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;margin-bottom:20px}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+  input[type=text],input[type=email],input[type=search],input[type=password]{
+    width:100%;background:var(--field);border:1px solid var(--line);color:var(--txt);
+    border-radius:12px;padding:13px 14px;font-size:16px;outline:none}
+  input:focus{border-color:#79C7C5}
+  #code{letter-spacing:.5px;text-transform:uppercase}
+  #code::placeholder{text-transform:none}
+  .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;
+    padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--btn-txt)}
+  .btn.block{width:100%;margin-top:14px}
+  .btn:hover,.copybtn:hover{background:var(--accent2)}
+  .tema:hover,.sair:hover{background:var(--hover);color:var(--txt)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .erro{color:var(--erro);font-size:14px;margin:10px 0 0}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .busca{margin:0 0 16px}
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px}
+  .item-topo{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .ico{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-weight:700}
+  .ico.whatsapp{background:var(--wa-bg);color:var(--wa-txt);border:1px solid var(--wa-line)}
+  .ico.instagram{background:var(--insta-bg);color:var(--insta-txt);border:1px solid var(--insta-line)}
+  .ico.vireon,.ico.cashclub{background:rgba(121,199,197,.12);color:#79C7C5;border:1px solid rgba(121,199,197,.32)}
+  .nome{font-weight:700}
+  .meta{color:var(--muted);font-size:13px}
+  .linkbox{display:flex;gap:8px;align-items:center}
+  .linkbox input{flex:1}
+  .copybtn{border:0;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--btn-txt);white-space:nowrap}
+  .copybtn.done{background:var(--ok);color:#062016}
+  .vazio{color:var(--muted);padding:18px 4px}
+  .nota{color:var(--muted);font-size:13px;margin-top:10px}
+  @media (max-width:640px){
+    .linkbox{flex-direction:column;align-items:stretch}
+    .copybtn{width:100%}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topo">
+      <h1>Meus links</h1>
+      <button class="tema" id="tema" type="button" aria-label="Alternar tema">◐</button>
+      <button class="sair" id="sair" type="button" hidden>Sair</button>
+    </div>
+
+    <section class="card" id="entrada">
+      <p class="sub" id="sub-login">Entre com o e-mail e a senha cadastrados no catálogo.</p>
+      <form id="form-login">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username" placeholder="seu@email.com">
+        <label for="senha" style="margin-top:12px">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+        <button class="btn block" id="entrar" type="submit">Entrar</button>
+      </form>
+      <form id="form-primeiro" hidden>
+        <label for="code">Código PPA</label>
+        <input id="code" type="text" autocomplete="off" placeholder="Cole o código PPA">
+        <label for="email-primeiro" style="margin-top:12px">E-mail da PerfectPay</label>
+        <input id="email-primeiro" type="email" autocomplete="username" placeholder="seu@email.com">
+        <label for="senha-nova" style="margin-top:12px">Crie sua senha</label>
+        <input id="senha-nova" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+        <button class="btn block" id="criar-senha" type="submit">Salvar e entrar</button>
+      </form>
+      <p class="nota"><button class="sair" id="alternar-acesso" type="button" style="margin:12px 0 0">Primeiro acesso</button></p>
+      <p class="erro" id="erro" hidden role="alert"></p>
+    </section>
+
+    <section id="lista" hidden>
+      <p class="sub" id="ola"></p>
+      <div class="busca">
+        <label for="busca">Buscar produto ou idioma</label>
+        <input id="busca" type="search" placeholder="Buscar produto ou idioma">
+      </div>
+      <div id="cards"></div>
+      <p class="vazio" id="vazio" hidden></p>
+    </section>
+  </div>
+<script>
+(function(){
+  var entrada = document.getElementById('entrada');
+  var lista = document.getElementById('lista');
+  var erro = document.getElementById('erro');
+  var cards = document.getElementById('cards');
+  var vazio = document.getElementById('vazio');
+  var sair = document.getElementById('sair');
+  var links = [];
+
+  function mostrarErro(msg){
+    erro.hidden = !msg;
+    erro.textContent = msg || '';
+  }
+
+  function tema(){
+    var atual = document.documentElement.getAttribute('data-tema') === 'claro' ? 'escuro' : 'claro';
+    document.documentElement.setAttribute('data-tema', atual);
+    try { localStorage.setItem('afl_tema', atual); } catch(e) {}
+  }
+
+  function render(){
+    var termo = (document.getElementById('busca').value || '').toLowerCase();
+    cards.innerHTML = '';
+    var filtrados = links.filter(function(item){
+      var blob = [item.nome, item.canal, item.idioma, item.codigo, item.link].join(' ').toLowerCase();
+      return !termo || blob.indexOf(termo) >= 0;
+    });
+    if (!links.length) {
+      vazio.hidden = false;
+      vazio.textContent = 'Você ainda não tem oferta neste catálogo.';
+      return;
+    }
+    if (!filtrados.length) {
+      vazio.hidden = false;
+      vazio.textContent = 'Nenhum link com esse termo.';
+      return;
+    }
+    vazio.hidden = true;
+    filtrados.forEach(function(item){
+      var el = document.createElement('article');
+      el.className = 'item';
+      el.innerHTML = '<div class="item-topo"><div class="ico ' + item.canal + '">' +
+        (item.canal === 'whatsapp' ? 'WA' : item.canal === 'instagram' ? 'IG' : item.canal === 'vireon' ? 'VR' : 'CC') + '</div><div><div class="nome"></div><div class="meta"></div></div></div>' +
+        '<div class="linkbox"><input type="text" readonly><button class="copybtn" type="button">Copiar</button></div>' +
+        '<p class="nota">Anuncie este link. Os upsells vendem dentro do funil.</p>';
+      el.querySelector('.nome').textContent = item.nome;
+      el.querySelector('.meta').textContent = item.idioma.toUpperCase() + ' · ' + item.codigo;
+      el.querySelector('input').value = item.link;
+      el.querySelector('.copybtn').addEventListener('click', function(){
+        var btn = this;
+        var valor = item.link;
+        function ok(){ btn.textContent = 'Copiado'; btn.classList.add('done'); setTimeout(function(){ btn.textContent = 'Copiar'; btn.classList.remove('done'); }, 1600); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(valor).then(ok).catch(function(){ el.querySelector('input').select(); });
+        } else {
+          el.querySelector('input').select();
+        }
+      });
+      cards.appendChild(el);
+    });
+  }
+
+  function mostrarLista(dados){
+    entrada.hidden = true;
+    lista.hidden = false;
+    sair.hidden = false;
+    document.getElementById('ola').textContent = dados.nome ? ('Olá, ' + dados.nome) : 'Olá';
+    links = dados.links || [];
+    render();
+  }
+
+  async function carregar(){
+    var r = await fetch('/afiliados/api/links');
+    if (!r.ok) return false;
+    mostrarLista(await r.json());
+    return true;
+  }
+
+  document.getElementById('tema').addEventListener('click', tema);
+  document.getElementById('busca').addEventListener('input', render);
+
+  var primeiro = false;
+  document.getElementById('alternar-acesso').addEventListener('click', function(){
+    primeiro = !primeiro;
+    document.getElementById('form-login').hidden = primeiro;
+    document.getElementById('form-primeiro').hidden = !primeiro;
+    document.getElementById('sub-login').textContent = primeiro
+      ? 'No primeiro acesso, confirme o código PPA e o e-mail da PerfectPay e crie sua senha.'
+      : 'Entre com o e-mail e a senha cadastrados no catálogo.';
+    this.textContent = primeiro ? 'Já tenho senha' : 'Primeiro acesso';
+    mostrarErro('');
+  });
+
+  document.getElementById('form-login').addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    var btn = document.getElementById('entrar');
+    mostrarErro('');
+    var email = document.getElementById('email').value.trim();
+    var senha = document.getElementById('senha').value;
+    if (!email) return mostrarErro('Informe o e-mail.');
+    if (!senha) return mostrarErro('Informe a senha.');
+    btn.disabled = true;
+    btn.textContent = 'Entrando…';
+    try {
+      var r = await fetch('/afiliados/api/sessao', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, senha: senha })
+      });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Não consegui entrar.');
+      await carregar();
+    } catch (e) {
+      mostrarErro(e.message || 'Não consegui entrar. Tente de novo.');
+    }
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+  });
+
+  document.getElementById('form-primeiro').addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    var btn = document.getElementById('criar-senha');
+    mostrarErro('');
+    var codigo = document.getElementById('code').value.trim();
+    var email = document.getElementById('email-primeiro').value.trim();
+    var senha = document.getElementById('senha-nova').value;
+    if (!codigo) return mostrarErro('Cole o código PPA.');
+    if (!email) return mostrarErro('Informe o e-mail da PerfectPay.');
+    if (!senha || senha.length < 8) return mostrarErro('A senha precisa ter pelo menos 8 caracteres.');
+    btn.disabled = true;
+    btn.textContent = 'Salvando…';
+    try {
+      var r = await fetch('/afiliados/api/primeiro-acesso', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo: codigo, email: email, senha: senha })
+      });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Não consegui criar a senha.');
+      await carregar();
+    } catch (e) {
+      mostrarErro(e.message || 'Não consegui criar a senha. Tente de novo.');
+    }
+    btn.disabled = false;
+    btn.textContent = 'Salvar e entrar';
+  });
+
+  sair.addEventListener('click', async function(){
+    await fetch('/afiliados/api/sair', { method: 'POST' });
+    location.reload();
+  });
+
+  try {
+    localStorage.removeItem('cc_codigo');
+    localStorage.removeItem('cc_email');
+  } catch (err) {}
+
+  carregar();
+})();
+</script>
+</body>
+</html>

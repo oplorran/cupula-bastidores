@@ -1,0 +1,28 @@
+{
+  "name": "cupula-catalogo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Catálogo de funis com domínio, pixel e checkout padronizados",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "migrate": "node src/db/migrate.js",
+    "reescrever-funis": "node scripts/reescrever-funis.js",
+    "restaurar-layout-whatsapp": "node scripts/restaurar-layout-whatsapp.js",
+    "restaurar-layout-zap": "node scripts/restaurar-layout-zap.js",
+    "restaurar-layout-gram": "node scripts/restaurar-layout-gram.js",
+    "restaurar-layout-vireon": "node scripts/restaurar-layout-vireon.js",
+    "extrair-conteudo-vireon": "node scripts/extrair-conteudo-vireon.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "pg": "^8.13.1"
+  }
+}

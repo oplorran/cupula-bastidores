@@ -1,0 +1,94 @@
+'use strict';
+
+require('dotenv').config();
+const path = require('path');
+const express = require('express');
+const cookieParser = require('cookie-parser');
+const { migrate } = require('./src/db/migrate');
+const { semearCatalogo } = require('./src/catalogo/seed');
+const { funilPorHost, prefixoDoFunil } = require('./src/catalogo/store');
+const { montarRotas } = require('./src/http/rotas');
+const { montarRotasAdmin } = require('./src/http/rotas-admin');
+const { catchUpPurchases } = require('./src/perfectpay/webhook');
+
+const app = express();
+const PORT = Number(process.env.PORT || 3080);
+const PUBLIC = path.join(__dirname, 'public');
+
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser(process.env.SESSION_SECRET || 'cupula-catalogo'));
+
+montarRotas(app);
+montarRotasAdmin(app);
+
+app.use(async (req, res, next) => {
+  try {
+    const funil = await funilPorHost(req.headers.host);
+    if (!funil) return next();
+    if (req.path.startsWith('/api/') || req.path.startsWith('/afiliados') || req.path.startsWith('/admin') || req.path.startsWith('/js/') || req.path.startsWith('/shared/') || req.path.startsWith('/css/')) {
+      return next();
+    }
+    const prefix = prefixoDoFunil(funil);
+    if (req.path === '/' || req.path === '') {
+      const dest = funil.caminho_entrada + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '');
+      return res.redirect(dest);
+    }
+    req.url = prefix + req.url;
+    return next();
+  } catch (err) {
+    return next(err);
+  }
+});
+
+app.use('/js', express.static(path.join(PUBLIC, 'js')));
+app.use('/shared', express.static(path.join(PUBLIC, 'shared')));
+app.use('/afiliados', express.static(path.join(PUBLIC, 'afiliados')));
+app.use('/admin', express.static(path.join(PUBLIC, 'admin')));
+app.use('/css', express.static(path.join(PUBLIC, 'css')));
+app.use('/whatsapp-en', express.static(path.join(PUBLIC, 'funis/whatsapp-en')));
+app.use('/instagram-en', express.static(path.join(PUBLIC, 'funis/instagram-en')));
+app.use('/vireon-en', express.static(path.join(PUBLIC, 'funis/vireon-en')));
+app.get(['/cash-club-en', '/cash-club-en/'], (req, res) => {
+  const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  res.redirect('/cash-club-en/pv11/index.html' + q);
+});
+app.get(['/cash-club-en/hotwt/:step', '/cash-club-en/hotwt/:step/'], (req, res) => {
+  const passo = String(req.params.step || '').toLowerCase();
+  const arquivo = ['up1', 'up2', 'up3', 'up3a'].includes(passo) ? passo : 'up1';
+  const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  if (!req.path.endsWith('/')) {
+    return res.redirect('/cash-club-en/hotwt/' + arquivo + '/' + q);
+  }
+  res.sendFile(path.join(PUBLIC, 'funis/cash-club-en/hotwt', arquivo, 'index.html'));
+});
+app.use('/cash-club-en', express.static(path.join(PUBLIC, 'funis/cash-club-en')));
+
+app.get('/', (_req, res) => {
+  res.redirect('/afiliados');
+});
+
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  res.status(500).json({ error: 'erro_interno' });
+});
+
+async function iniciar() {
+  await migrate();
+  await semearCatalogo();
+  setInterval(() => {
+    catchUpPurchases().catch((err) => console.error('catch-up', err.message));
+  }, 5 * 60 * 1000);
+  app.listen(PORT, () => {
+    console.log(`cupula-catalogo em http://localhost:${PORT}`);
+  });
+}
+
+if (require.main === module) {
+  iniciar().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
+
+module.exports = { app, iniciar };

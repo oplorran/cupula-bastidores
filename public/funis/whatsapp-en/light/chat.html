@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>WhatsApp</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="shortcut icon" href="/whatsapp-en/imagens/icon-site.png">
+<link rel="stylesheet" href="/whatsapp-en/css/global.css">
+<style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f5f0eb;
+            --text-primary: #111b21;
+            --text-secondary: #667781;
+            --green-primary: #00a884;
+            --blue-check: #53bdeb;
+            --red-alert: #ef4444;
+            --msg-out: #d9fdd3;
+            --msg-in: #ffffff;
+            --safe-area-top: env(safe-area-inset-top, 0px);
+            --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(239, 234, 226, 0.4);
+            pointer-events: none;
+            z-index: 0;
+        }
+        body > * {
+            position: relative;
+            z-index: 1;
+        }
+        .chat-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            padding: 10px 12px;
+            padding-top: calc(10px + var(--safe-area-top));
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .back-btn svg { width: 24px; height: 24px; color: var(--text-secondary); }
+        .chat-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            filter: blur(8px);
+        }
+        .chat-info { flex: 1; }
+        .chat-name { font-size: 17px; font-weight: 600; color: var(--text-primary); filter: blur(7px); }
+        .chat-status { font-size: 13px; color: var(--green-primary); }
+        .header-actions { display: flex; gap: 8px; }
+        .header-actions button {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+        }
+        .header-actions svg { width: 22px; height: 22px; color: var(--text-secondary); }
+        .messages-container {
+            padding: 80px 12px 180px;
+            padding-top: calc(80px + var(--safe-area-top));
+        }
+        .date-separator {
+            text-align: center;
+            margin: 16px 0;
+        }
+        .date-separator span {
+            background: rgba(255,255,255,0.9);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+        }
+        .message {
+            max-width: 80%;
+            margin-bottom: 4px;
+        }
+        .message.incoming { margin-right: auto; }
+        .message.outgoing { margin-left: auto; }
+        .message-bubble {
+            padding: 8px 12px;
+            border-radius: 12px;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+        }
+        .message.incoming .message-bubble { background: var(--msg-in); border-top-left-radius: 4px; }
+        .message.outgoing .message-bubble { background: var(--msg-out); border-top-right-radius: 4px; }
+        .message-text { font-size: 15px; line-height: 1.4; color: var(--text-primary); }
+        .message-text.blurred { filter: blur(12px); }
+        .message-meta {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .message-time { font-size: 11px; color: var(--text-secondary); }
+        .message-check svg { width: 16px; height: 16px; color: var(--blue-check); }
+        .message.locked .message-bubble {
+            background: rgba(239, 68, 68, 0.06);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        .locked-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--red-alert);
+            margin-bottom: 6px;
+        }
+        .locked-badge svg { width: 12px; height: 12px; }
+        .media-wrapper {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        .media-image {
+            width: 100%;
+            max-width: 280px;
+            height: auto;
+            display: block;
+            filter: blur(28px);
+        }
+        .media-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .media-overlay svg { width: 40px; height: 40px; color: white; }
+        .media-overlay span { font-size: 12px; color: white; font-weight: 600; }
+        .audio-message {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            min-width: 220px;
+        }
+        .audio-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            filter: blur(8px);
+        }
+        .audio-waveform {
+            flex: 1;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+        .audio-bar {
+            width: 3px;
+            background: var(--text-secondary);
+            border-radius: 2px;
+            animation: audioWave 1s ease-in-out infinite;
+        }
+        @keyframes audioWave {
+            0%, 100% { height: 8px; }
+            50% { height: 20px; }
+        }
+        .audio-duration { font-size: 12px; color: var(--text-secondary); }
+        .evidence-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(239, 68, 68, 0.12);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--red-alert);
+            margin-top: 6px;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .deleted-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--red-alert);
+            margin-top: 6px;
+        }
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 16px;
+            background: var(--msg-in);
+            border-radius: 12px;
+            max-width: 80px;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-6px); }
+        }
+        .unlock-banner {
+            position: fixed;
+            bottom: 80px;
+            bottom: calc(80px + var(--safe-area-bottom));
+            left: 12px;
+            right: 12px;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 99;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+        }
+        .unlock-banner-left { display: flex; align-items: center; gap: 12px; }
+        .unlock-banner-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .unlock-banner-icon svg { width: 24px; height: 24px; color: var(--red-alert); }
+        .unlock-banner-text strong { font-size: 14px; color: var(--text-primary); display: block; }
+        .unlock-banner-text span { font-size: 12px; color: var(--text-secondary); }
+        .unlock-banner-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--green-primary), var(--brand-primary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 168, 132, 0.3);
+        }
+        .input-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-tertiary);
+            padding: 10px 12px;
+            padding-bottom: calc(10px + var(--safe-area-bottom));
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+        }
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 10px 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+        }
+        .input-wrapper svg { width: 24px; height: 24px; color: #667781; }
+        .input-wrapper input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 16px;
+            outline: none;
+        }
+        .input-wrapper input::placeholder { color: #667781; }
+        .mic-btn {
+            width: 48px;
+            height: 48px;
+            background: var(--green-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+        }
+        .mic-btn svg { width: 24px; height: 24px; color: white; }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            backdrop-filter: blur(12px);
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 32px 24px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        }
+        .modal-icon {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, var(--red-alert), #dc2626);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .modal-icon svg { width: 36px; height: 36px; color: white; }
+        .modal-title { font-size: 22px; font-weight: 700; margin-bottom: 12px; color: var(--text-primary); }
+        .modal-text { font-size: 15px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 24px; }
+        .modal-text strong { color: var(--red-alert); }
+        .modal-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--green-primary), var(--brand-primary));
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 168, 132, 0.3);
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: #667781;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 380px) {
+            .chat-header {
+                padding: 10px 12px;
+            }
+            .contact-name {
+                font-size: 15px;
+            }
+            .message-bubble {
+                max-width: 85%;
+                padding: 8px 10px;
+                font-size: 14px;
+            }
+            .messages-container {
+                padding: 10px 12px;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .chat-header {
+                padding: 8px 12px;
+            }
+            .contact-avatar {
+                width: 36px;
+                height: 36px;
+            }
+            .message-bubble {
+                padding: 6px 10px;
+                font-size: 14px;
+            }
+        }
+    </style>
+<style id="mobile-safety">
+html,body{max-width:100vw;overflow-x:hidden;}
+*{box-sizing:border-box;}
+@media (max-width: 480px) {
+  button:not([class*="close"]):not([class*="icon"]),
+  .btn, [role="button"], a.tier-cta, a.spy-btn, a[class*="cta"]:not([class*="floating"]) {
+    min-height: 44px;
+  }
+  input, select, textarea { min-height: 44px; font-size: 16px; }
+}
+img,video,iframe{max-width:100%;height:auto;}
+</style>
+<link rel="stylesheet" href="/shared/css/zapspy.css?v=20260419190100">
+<link rel="stylesheet" href="/shared/css/funnel-bridge.css?v=20260419190100">
+<link rel="stylesheet" href="/shared/css/funnel-polish.css?v=20260419190100">
+<script src="/js/jornada.js"></script>
+<script src="/js/pixel.js"></script>
+<script src="/js/funil.js"></script>
+<script src="/whatsapp-en/js/app.js" defer></script>
+</head>
+<body class="theme-light" data-page="chat">
+<div class="chat-header">
+        <button class="back-btn" id="backChat" type="button" aria-label="Go back to conversations">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <img src="/whatsapp-en/imagens/default-avatar.png" alt="Contact avatar" class="chat-avatar" id="chatAvatar" loading="lazy">
+        <div class="chat-info">
+            <div class="chat-name" id="chatName">Contact</div>
+            <div class="chat-status">online</div>
+        </div>
+        <div class="header-actions">
+            <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/></svg></button>
+            <button><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+        </div>
+    </div>
+
+    <div class="messages-container" id="messagesContainer"></div>
+
+    <div class="unlock-banner">
+        <div class="unlock-banner-left">
+            <div class="unlock-banner-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="unlock-banner-text">
+                <strong id="lockedCount">23 locked messages</strong>
+                <span>Including <span id="evidenceCount">5</span> flagged items</span>
+            </div>
+        </div>
+        <button class="unlock-banner-btn" id="unlockChat" type="button" aria-label="Unlock hidden messages">Unlock</button>
+    </div>
+
+    <div class="input-bar">
+        <div class="input-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            <input type="text" placeholder="Message" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </div>
+        <button class="mic-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        </button>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3 class="modal-title">Locked Content</h3>
+            <p class="modal-text" id="modalText">This message was flagged as <strong>high-risk</strong>.</p>
+            <button class="modal-btn" aria-label="Unlock this content now">Unlock Now</button>
+            <button class="modal-close" aria-label="Close modal">Maybe later</button>
+        </div>
+    </div>
+</body>
+</html>

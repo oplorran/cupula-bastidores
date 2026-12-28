@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — Catálogo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem("adm_tema");
+    if (t !== "claro" && t !== "escuro") {
+      t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "claro" : "escuro";
+    }
+    document.documentElement.setAttribute("data-tema", t);
+  } catch (e) { document.documentElement.setAttribute("data-tema", "escuro"); }
+})();
+</script>
+<style>
+  :root{
+    --bg:#0D1E37; --panel:#132540; --panel2:#1A314B; --field:#1A314B;
+    --line:#223651; --line-hover:#2C4664;
+    --txt:#F9FAFB; --muted:#94A3B8;
+    --accent:#79C7C5; --accent2:#62b5b2; --ok:#20D890; --erro:#f7a8b3;
+    --hover:#1A314B; --btn-txt:#0D1E37;
+    --wa-bg:rgba(32,216,144,.12); --wa-line:rgba(32,216,144,.30); --wa-txt:#8ee8c6;
+    --insta-bg:rgba(232,62,186,.12); --insta-line:rgba(232,62,186,.32); --insta-txt:#f3a4dc;
+    color-scheme:dark;
+  }
+  [data-tema="claro"]{
+    --bg:#F2F4F8; --panel:#ffffff; --panel2:#F9FAFB; --field:#F2F4F8;
+    --line:#DDE5EC; --txt:#132540; --muted:#526070;
+    --ok:#16a34a; --erro:#b42318; --hover:#F9FAFB; --line-hover:#CBD5E1;
+    --wa-bg:rgba(21,128,61,.10); --wa-line:rgba(21,128,61,.3); --wa-txt:#166534;
+    --insta-bg:rgba(190,24,159,.10); --insta-line:rgba(190,24,159,.3); --insta-txt:#a21caf;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased}
+  .login-wrap{max-width:480px;margin:0 auto;padding:48px 16px}
+  .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+  .side{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:8px}
+  .brand{font-weight:700;font-size:18px;padding:8px 10px 16px}
+  .navbtn{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);
+    padding:10px 12px;border-radius:12px;cursor:pointer;font:inherit}
+  .navbtn.ativo,.navbtn:hover{background:var(--panel2);color:var(--txt)}
+  .navbtn.ativo{box-shadow:inset 3px 0 0 var(--accent)}
+  .grupo{color:var(--muted);font-size:12px;padding:12px 12px 4px;text-transform:uppercase;letter-spacing:.04em}
+  .main{padding:24px}
+  .topo{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .topo h1{font-size:24px;margin:0;letter-spacing:-.4px}
+  .tema,.sair,.btn2{border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+    border-radius:10px;height:36px;padding:0 12px;cursor:pointer;font:inherit}
+  .tema{width:36px;padding:0;margin-left:auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:16px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .kpi .rotulo{color:var(--muted);font-size:13px}
+  .kpi .num{font-size:28px;font-weight:700;letter-spacing:-.4px}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+  input,select{width:100%;background:var(--field);border:1px solid var(--line);color:var(--txt);
+    border-radius:12px;padding:12px 14px;font-size:16px;outline:none}
+  input:focus,select:focus{border-color:#79C7C5}
+  .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;
+    padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--btn-txt)}
+  .btn.block{width:100%;margin-top:14px}
+  .btn:hover{background:var(--accent2)}
+  .erro{color:var(--erro);font-size:14px;margin:10px 0 0}
+  .sub,.muted{color:var(--muted)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+  .chip{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;
+    padding:6px 12px;cursor:pointer;font:inherit}
+  .chip.ativo{border-color:var(--accent);color:var(--txt)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .selo{display:inline-flex;border-radius:999px;padding:2px 8px;font-size:12px;border:1px solid var(--line)}
+  .selo.ok{color:var(--ok);border-color:var(--ok)}
+  .selo.erro{color:var(--erro);border-color:var(--erro)}
+  .selo.ic{color:var(--accent);border-color:var(--accent)}
+  tr.destaque td{font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .aviso{border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--muted);margin-bottom:12px}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr}
+    .side{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}
+    .kpis,.grid2{grid-template-columns:1fr 1fr}
+    table,thead,tbody,tr,th,td{display:block}
+    th{display:none}
+    td{border:0;padding:4px 0}
+    tr{border-bottom:1px solid var(--line);padding:10px 0}
+  }
+  @media (max-width:640px){
+    .kpis,.grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+  <div class="login-wrap" id="login">
+    <div class="card">
+      <p class="muted" style="margin:0 0 6px">Admin</p>
+      <h1 style="margin:0 0 8px;font-size:28px">Painel do catálogo</h1>
+      <p class="sub">Entre com o e-mail e a senha de administrador.</p>
+      <form id="form-admin">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username">
+        <label for="senha" style="margin-top:12px">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password">
+        <button class="btn block" type="submit">Entrar no painel</button>
+      </form>
+      <p class="erro" id="erro-login" hidden role="alert"></p>
+    </div>
+  </div>
+
+  <div class="app" id="app" hidden>
+    <aside class="side">
+      <div class="brand">Catálogo</div>
+      <button class="navbtn ativo" data-view="resumo" type="button">Visão geral</button>
+      <div class="grupo">Funis</div>
+      <div id="nav-funis"></div>
+      <button class="navbtn" data-view="afiliados" type="button">Afiliados</button>
+      <button class="navbtn" data-view="vendas" type="button">Vendas</button>
+      <button class="navbtn" data-view="eventos" type="button">Eventos</button>
+    </aside>
+    <main class="main">
+      <div class="topo">
+        <h1 id="titulo">Visão geral</h1>
+        <button class="tema" id="tema" type="button" aria-label="Alternar tema">◐</button>
+        <button class="sair" id="sair" type="button">Sair</button>
+      </div>
+      <div class="chips" id="periodos">
+        <button class="chip" data-periodo="hoje" type="button">Hoje</button>
+        <button class="chip ativo" data-periodo="7d" type="button">7 dias</button>
+        <button class="chip" data-periodo="30d" type="button">30 dias</button>
+        <button class="chip" data-periodo="tudo" type="button">Tudo</button>
+      </div>
+      <div id="aviso-memoria" class="aviso" hidden>Catálogo em memória: os números zeram ao reiniciar.</div>
+      <section id="view"></section>
+    </main>
+  </div>
+<script>
+(function(){
+  var periodo = '7d';
+  var view = 'resumo';
+  var funilAtual = '';
+  var eventoNome = '';
+  var eventoFunil = '';
+  var funis = [];
+
+  function $(id){ return document.getElementById(id); }
+  function tema(){
+    var atual = document.documentElement.getAttribute('data-tema') === 'claro' ? 'escuro' : 'claro';
+    document.documentElement.setAttribute('data-tema', atual);
+    try { localStorage.setItem('adm_tema', atual); } catch(e) {}
+  }
+  function dinheiro(n, moeda){
+    var v = Number(n || 0);
+    try { return v.toLocaleString('pt-BR', { style:'currency', currency: moeda || 'USD' }); }
+    catch(e) { return (moeda || 'USD') + ' ' + v.toFixed(2); }
+  }
+  function receitaTxt(mapa){
+    var keys = Object.keys(mapa || {});
+    if (!keys.length) return dinheiro(0, 'USD');
+    return keys.map(function(m){ return dinheiro(mapa[m], m); }).join(' · ');
+  }
+  function dataTxt(v){
+    if (!v) return '—';
+    try { return new Date(v).toLocaleString('pt-BR'); } catch(e) { return String(v); }
+  }
+  async function api(url, opts){
+    var r = await fetch(url, opts);
+    var d = {};
+    try { d = await r.json(); } catch(e) {}
+    if (r.status === 401) { mostrarLogin(d.error || 'Sessão expirada. Entre de novo.'); throw new Error('auth'); }
+    if (!r.ok) throw new Error(d.error || 'Falha ao carregar.');
+    return d;
+  }
+  function mostrarLogin(msg){
+    $('app').hidden = true;
+    $('login').hidden = false;
+    $('erro-login').hidden = !msg;
+    $('erro-login').textContent = msg || '';
+  }
+  function marcarNav(){
+    document.querySelectorAll('.navbtn').forEach(function(b){
+      var alvo = b.getAttribute('data-view');
+      var fid = b.getAttribute('data-funil') || '';
+      b.classList.toggle('ativo', alvo === view && fid === funilAtual);
+    });
+  }
+  function kpis(m){
+    return '<div class="kpis">' +
+      '<div class="card kpi"><div class="rotulo">Vendas aprovadas</div><div class="num">' + (m.aprovadas || 0) + '</div></div>' +
+      '<div class="card kpi"><div class="rotulo">Receita</div><div class="num" style="font-size:22px">' + receitaTxt(m.receita_por_moeda) + '</div></div>' +
+      '<div class="card kpi"><div class="rotulo">Reembolsos + chargebacks</div><div class="num">' + ((m.reembolsos || 0) + (m.chargebacks || 0)) + '</div></div>' +
+      '<div class="card kpi"><div class="rotulo">Checkouts</div><div class="num">' + (m.checkouts || 0) + '</div></div>' +
+      '</div>';
+  }
+  function tabelaVendas(lista){
+    if (!lista || !lista.length) return '<p class="muted">Nenhuma venda neste período.</p>';
+    var rows = lista.map(function(v){
+      return '<tr><td>' + dataTxt(v.criado_em) + '</td><td>' + (v.transaction_id || '') + '</td><td>' +
+        (v.funil_id || 'sem funil') + '</td><td>' + dinheiro(v.valor, v.moeda) + '</td><td>' +
+        (v.affiliate_code || '—') + '</td><td>' + (v.email_comprador || '—') + '</td><td>' +
+        (v.status || '') + '</td></tr>';
+    }).join('');
+    return '<table><thead><tr><th>Data</th><th>Transação</th><th>Funil</th><th>Valor</th><th>Afiliado</th><th>Comprador</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  async function carregarFunisNav(){
+    var d = await api('/admin/api/funis');
+    funis = d.funis || [];
+    $('nav-funis').innerHTML = funis.map(function(f){
+      return '<button class="navbtn" data-view="funil" data-funil="' + f.id + '" type="button">' + f.nome + '</button>';
+    }).join('');
+    document.querySelectorAll('.navbtn').forEach(bindNav);
+  }
+  function bindNav(b){
+    b.onclick = function(){
+      view = b.getAttribute('data-view');
+      funilAtual = b.getAttribute('data-funil') || '';
+      render();
+    };
+  }
+
+  async function renderResumo(){
+    $('titulo').textContent = 'Visão geral';
+    var d = await api('/admin/api/resumo?periodo=' + encodeURIComponent(periodo));
+    $('aviso-memoria').hidden = !d.memoria;
+    var html = kpis(d.metricas || {});
+    html += '<div class="card"><p class="muted">Afiliados ativos: ' + (d.afiliados_ativos || 0) +
+      ' · Sem senha: ' + (d.afiliados_sem_senha || 0) +
+      ' · Webhook PerfectPay: ' + (d.webhook_perfectpay_configurado ? 'configurado' : 'ausente') + '</p></div>';
+    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Por funil</h2><table><thead><tr><th>Funil</th><th>Pixel</th><th>Token CAPI</th><th>Aprovadas</th><th>Receita</th></tr></thead><tbody>';
+    (d.funis || []).forEach(function(f){
+      html += '<tr><td>' + f.nome + '</td><td>' + (f.pixel_id || 'pendente') + '</td><td>' +
+        (f.capi_configurado ? ('configurado ' + (f.capi_mascara || '')) : 'ausente') + '</td><td>' +
+        (f.aprovadas || 0) + '</td><td>' + receitaTxt(f.receita_por_moeda) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Últimas vendas</h2>' + tabelaVendas(d.ultimas_vendas) + '</div>';
+    $('view').innerHTML = html;
+  }
+
+  async function renderFunil(){
+    var d = await api('/admin/api/funis/' + encodeURIComponent(funilAtual) + '?periodo=' + encodeURIComponent(periodo));
+    var f = d.funil;
+    $('titulo').textContent = f.nome;
+    var html = kpis(d.metricas || {});
+    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Cadastro, pixel e token</h2>';
+    html += '<p class="muted">' + (f.url_canonica || '') + ' · ' + (f.ativo ? 'Ativo' : 'Inativo') + '</p>';
+    html += '<form id="form-funil"><div class="grid2">';
+    html += '<div><label>Nome</label><input name="nome" value=""></div>';
+    html += '<div><label>Domínio</label><input name="dominio" placeholder="lovetrackzap.com"></div>';
+    html += '<div><label>Pixel ID</label><input name="pixel_id"></div>';
+    html += '<div><label>Token CAPI</label><input name="capi_token" type="password" autocomplete="new-password" placeholder="' +
+      (f.capi_configurado ? ('Manter atual ' + (f.capi_mascara || '')) : 'Colar token') + '"></div>';
+    html += '</div><p class="muted">Token atual: ' + (f.capi_configurado ? ('configurado ' + (f.capi_mascara || '') + ' · origem ' + f.capi_origem) : 'ausente') +
+      '. Deixe em branco para manter.</p>';
+    html += '<label style="margin-top:12px"><input type="checkbox" name="ativo" ' + (f.ativo ? 'checked' : '') + '> Funil ativo</label>';
+    html += '<div class="acoes"><button class="btn" type="submit">Salvar funil</button></div><p class="erro" id="erro-funil" hidden></p></form></div>';
+    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Produtos</h2><table><thead><tr><th>Nome</th><th>Tipo</th><th>Plano</th><th>Preço</th><th>Checkout</th></tr></thead><tbody>';
+    (f.produtos || []).forEach(function(p){
+      html += '<tr><td>' + p.nome + '</td><td>' + p.tipo + '</td><td>' + (p.plano || '—') + '</td><td>' +
+        dinheiro(p.preco, p.moeda) + '</td><td>' + p.checkout_codigo + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Vendas do funil</h2>' + tabelaVendas(d.vendas) + '</div>';
+    $('view').innerHTML = html;
+    var form = $('form-funil');
+    form.nome.value = f.nome || '';
+    form.dominio.value = f.dominio || '';
+    form.pixel_id.value = f.pixel_id || '';
+    form.addEventListener('submit', async function(ev){
+      ev.preventDefault();
+      $('erro-funil').hidden = true;
+      try {
+        await api('/admin/api/funis/' + encodeURIComponent(f.id), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nome: form.nome.value.trim(),
+            dominio: form.dominio.value.trim(),
+            pixel_id: form.pixel_id.value.trim(),
+            ativo: form.ativo.checked,
+            capi_token: form.capi_token.value.trim()
+          })
+        });
+        await carregarFunisNav();
+        await renderFunil();
+      } catch (e) {
+        if (e.message === 'auth') return;
+        $('erro-funil').hidden = false;
+        $('erro-funil').textContent = e.message;
+      }
+    });
+  }
+
+  async function renderAfiliados(){
+    $('titulo').textContent = 'Afiliados';
+    var d = await api('/admin/api/afiliados');
+    var produtos = [];
+    funis.forEach(function(f){ (f.produtos || []).forEach(function(p){ if (p.tipo === 'front') produtos.push(p); }); });
+    var html = '<div class="card"><h2 style="margin-top:0;font-size:18px">Novo afiliado</h2><form id="form-afl"><div class="grid2">';
+    html += '<div><label>Nome</label><input name="nome"></div><div><label>E-mail</label><input name="email" type="email"></div>';
+    html += '<div><label>Senha inicial</label><input name="senha" type="password" placeholder="Opcional, mínimo 8"></div>';
+    html += '<div><label>PPA WhatsApp EN</label><input name="ppa_wa" placeholder="PPA..."></div>';
+    html += '<div><label>PPA Instagram EN</label><input name="ppa_ig" placeholder="PPA..."></div>';
+    html += '<div><label>PPA Vireon EN</label><input name="ppa_vr" placeholder="PPA..."></div>';
+    html += '<div><label>PPA Cash Club EN</label><input name="ppa_cc" placeholder="PPA..."></div></div>';
+    html += '<div class="acoes"><button class="btn" type="submit">Cadastrar</button></div><p class="erro" id="erro-afl" hidden></p></form></div>';
+    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Cadastro</h2>';
+    if (!(d.afiliados || []).length) html += '<p class="muted">Nenhum afiliado cadastrado.</p>';
+    else {
+      html += '<table><thead><tr><th>Nome</th><th>E-mail</th><th>PPA</th><th>Senha</th><th>Status</th><th></th></tr></thead><tbody>';
+      d.afiliados.forEach(function(a){
+        html += '<tr><td>' + (a.nome || '—') + '</td><td>' + a.email + '</td><td>' +
+          ((a.codigos || []).map(function(c){ return c.codigo; }).join(', ') || '—') + '</td><td>' +
+          (a.tem_senha ? 'definida' : 'pendente') + '</td><td>' + (a.removido ? 'encerrado' : 'ativo') +
+          '</td><td><button class="btn2" data-reset="' + a.email + '" type="button">Redefinir senha</button> ' +
+          '<button class="btn2" data-toggle="' + a.email + '" data-removido="' + (a.removido ? '0' : '1') + '" type="button">' +
+          (a.removido ? 'Reativar' : 'Encerrar') + '</button></td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+    $('view').innerHTML = html;
+    $('form-afl').addEventListener('submit', async function(ev){
+      ev.preventDefault();
+      var form = ev.target;
+      var codigos = [];
+      if (form.ppa_wa.value.trim()) codigos.push({ codigo: form.ppa_wa.value.trim(), produto_id: 'whatsapp-en-complete' });
+      if (form.ppa_ig.value.trim()) codigos.push({ codigo: form.ppa_ig.value.trim(), produto_id: 'instagram-en-complete' });
+      if (form.ppa_vr.value.trim()) codigos.push({ codigo: form.ppa_vr.value.trim(), produto_id: 'vireon-en-complete' });
+      if (form.ppa_cc.value.trim()) codigos.push({ codigo: form.ppa_cc.value.trim(), produto_id: 'cash-club-en-front' });
+      try {
+        await api('/admin/api/afiliados', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nome: form.nome.value.trim(),
+            email: form.email.value.trim(),
+            senha: form.senha.value,
+            codigos: codigos
+          })
+        });
+        await renderAfiliados();
+      } catch (e) {
+        if (e.message === 'auth') return;
+        $('erro-afl').hidden = false;
+        $('erro-afl').textContent = e.message;
+      }
+    });
+    document.querySelectorAll('[data-reset]').forEach(function(btn){
+      btn.onclick = async function(){
+        var senha = prompt('Nova senha para ' + btn.getAttribute('data-reset') + ' (mínimo 8 caracteres)');
+        if (!senha) return;
+        try {
+          await api('/admin/api/afiliados/' + encodeURIComponent(btn.getAttribute('data-reset')), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ senha: senha })
+          });
+          await renderAfiliados();
+        } catch (e) { if (e.message !== 'auth') alert(e.message); }
+      };
+    });
+    document.querySelectorAll('[data-toggle]').forEach(function(btn){
+      btn.onclick = async function(){
+        try {
+          await api('/admin/api/afiliados/' + encodeURIComponent(btn.getAttribute('data-toggle')), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ removido: btn.getAttribute('data-removido') === '1' })
+          });
+          await renderAfiliados();
+        } catch (e) { if (e.message !== 'auth') alert(e.message); }
+      };
+    });
+  }
+
+  async function renderVendas(){
+    $('titulo').textContent = 'Vendas';
+    var d = await api('/admin/api/vendas?periodo=' + encodeURIComponent(periodo));
+    $('view').innerHTML = '<div class="card">' + tabelaVendas(d.vendas) + '</div>';
+  }
+
+  function seloEvento(nome){
+    var cls = nome === 'Purchase' ? 'ok' : (nome === 'InitiateCheckout' ? 'ic' : (nome === 'Refund' ? 'erro' : ''));
+    return '<span class="selo ' + cls + '">' + (nome || '') + '</span>';
+  }
+  function tabelaEventos(lista){
+    if (!lista || !lista.length) return '<p class="muted">Nenhum evento neste período.</p>';
+    var rows = lista.map(function(e){
+      var destaque = e.nome === 'InitiateCheckout' || e.nome === 'Purchase' ? ' class="destaque"' : '';
+      var valor = e.valor != null && e.valor !== '' ? dinheiro(e.valor, e.moeda || 'USD') : '—';
+      return '<tr' + destaque + '><td>' + dataTxt(e.criado_em) + '</td><td>' + seloEvento(e.nome) + '</td><td>' +
+        (e.funil_id || 'sem funil') + '</td><td>' + (e.visitor_id || '—') + '</td><td>' +
+        (e.checkout_codigo || '—') + '</td><td>' + valor + '</td><td>' +
+        (e.email || e.transaction_id || '—') + '</td><td>' + (e.page_url || '—') + '</td></tr>';
+    }).join('');
+    return '<table><thead><tr><th>Data</th><th>Evento</th><th>Funil</th><th>Visitante</th><th>Checkout</th><th>Valor</th><th>Compra</th><th>Página</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  async function renderEventos(){
+    $('titulo').textContent = 'Eventos';
+    var url = '/admin/api/eventos?periodo=' + encodeURIComponent(periodo);
+    if (eventoFunil) url += '&funil=' + encodeURIComponent(eventoFunil);
+    if (eventoNome) url += '&nome=' + encodeURIComponent(eventoNome);
+    var d = await api(url);
+    var t = d.totais || {};
+    var html = '<div class="kpis">' +
+      '<div class="card kpi"><div class="rotulo">PageView</div><div class="num">' + (t.PageView || 0) + '</div></div>' +
+      '<div class="card kpi"><div class="rotulo">Lead</div><div class="num">' + (t.Lead || 0) + '</div></div>' +
+      '<div class="card kpi"><div class="rotulo">Início de checkout</div><div class="num">' + (t.InitiateCheckout || 0) + '</div></div>' +
+      '<div class="card kpi"><div class="rotulo">Compra</div><div class="num">' + (t.Purchase || 0) + '</div></div>' +
+      '</div>';
+    html += '<div class="chips" id="filtro-eventos">';
+    [['', 'Todos'], ['PageView', 'PageView'], ['Lead', 'Lead'], ['InitiateCheckout', 'Início de checkout'], ['Purchase', 'Compra'], ['Refund', 'Reembolso']].forEach(function(par){
+      html += '<button class="chip' + (eventoNome === par[0] ? ' ativo' : '') + '" data-nome="' + par[0] + '" type="button">' + par[1] + '</button>';
+    });
+    html += '</div><div class="card"><label for="filtro-funil-evento">Funil</label><select id="filtro-funil-evento"><option value="">Todos os funis</option>';
+    funis.forEach(function(f){
+      html += '<option value="' + f.id + '"' + (eventoFunil === f.id ? ' selected' : '') + '>' + f.nome + '</option>';
+    });
+    html += '</select></div>';
+    html += '<div class="card">' + tabelaEventos(d.eventos) + '</div>';
+    $('view').innerHTML = html;
+    document.querySelectorAll('#filtro-eventos .chip').forEach(function(chip){
+      chip.onclick = function(){
+        eventoNome = chip.getAttribute('data-nome') || '';
+        renderEventos();
+      };
+    });
+    $('filtro-funil-evento').onchange = function(){
+      eventoFunil = $('filtro-funil-evento').value;
+      renderEventos();
+    };
+  }
+
+  async function render(){
+    marcarNav();
+    try {
+      if (view === 'funil') await renderFunil();
+      else if (view === 'afiliados') await renderAfiliados();
+      else if (view === 'vendas') await renderVendas();
+      else if (view === 'eventos') await renderEventos();
+      else await renderResumo();
+    } catch (e) {
+      if (e.message !== 'auth') $('view').innerHTML = '<p class="erro">' + e.message + '</p>';
+    }
+  }
+
+  async function abrirApp(){
+    $('login').hidden = true;
+    $('app').hidden = false;
+    var eu = await api('/admin/api/eu');
+    $('aviso-memoria').hidden = !eu.memoria;
+    await carregarFunisNav();
+    document.querySelectorAll('.navbtn').forEach(bindNav);
+    await render();
+  }
+
+  $('form-admin').addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    $('erro-login').hidden = true;
+    try {
+      var r = await fetch('/admin/api/sessao', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: $('email').value.trim(), senha: $('senha').value })
+      });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Não consegui entrar.');
+      await abrirApp();
+    } catch (e) {
+      $('erro-login').hidden = false;
+      $('erro-login').textContent = e.message;
+    }
+  });
+  $('sair').addEventListener('click', async function(){
+    await fetch('/admin/api/sair', { method: 'POST' });
+    location.reload();
+  });
+  $('tema').addEventListener('click', tema);
+  document.querySelectorAll('#periodos .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      periodo = chip.getAttribute('data-periodo');
+      document.querySelectorAll('#periodos .chip').forEach(function(c){ c.classList.toggle('ativo', c === chip); });
+      render();
+    });
+  });
+  document.querySelectorAll('.navbtn').forEach(bindNav);
+
+  api('/admin/api/eu').then(abrirApp).catch(function(){ mostrarLogin(''); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+'use strict';
+
+const { temBanco, query } = require('../db/pool');
+const memoria = require('./memoria');
+const { gravarAfiliado, gravarSenha, emailNorm } = require('../afiliados/store');
+const { hashSenha } = require('../auth/senha');
+
+function catalogoBase() {
+  const funis = [
+    {
+      id: 'whatsapp-en',
+      slug: 'whatsapp-en',
+      nome: 'WhatsApp Inglês',
+      canal: 'whatsapp',
+      idioma: 'en',
+      dominio: process.env.DOMINIO_WHATSAPP_EN || '',
+      caminho_entrada: '/whatsapp-en/light/phone.html',
+      pixel_id: process.env.PIXEL_WHATSAPP_EN || '',
+      capi_token_env: 'CAPI_TOKEN_WHATSAPP_EN',
+      ativo: true,
+    },
+    {
+      id: 'instagram-en',
+      slug: 'instagram-en',
+      nome: 'Instagram Inglês',
+      canal: 'instagram',
+      idioma: 'en',
+      dominio: process.env.DOMINIO_INSTAGRAM_EN || '',
+      caminho_entrada: '/instagram-en/index.html',
+      pixel_id: process.env.PIXEL_INSTAGRAM_EN || '',
+      capi_token_env: 'CAPI_TOKEN_INSTAGRAM_EN',
+      ativo: true,
+    },
+    {
+      id: 'vireon-en',
+      slug: 'vireon-en',
+      nome: 'Vireon Inglês',
+      canal: 'vireon',
+      idioma: 'en',
+      dominio: process.env.DOMINIO_VIREON_EN || '',
+      caminho_entrada: '/vireon-en/index.html',
+      pixel_id: process.env.PIXEL_VIREON_EN || '',
+      capi_token_env: 'CAPI_TOKEN_VIREON_EN',
+      ativo: true,
+    },
+    {
+      id: 'cash-club-en',
+      slug: 'cash-club-en',
+      nome: 'Cash Club Inglês',
+      canal: 'cashclub',
+      idioma: 'en',
+      dominio: process.env.DOMINIO_CASH_CLUB_EN || '',
+      caminho_entrada: '/cash-club-en/pv11/index.html',
+      pixel_id: process.env.PIXEL_CASH_CLUB_EN || '',
+      capi_token_env: 'CAPI_TOKEN_CASH_CLUB_EN',
+      ativo: true,
+    },
+    {
+      id: 'lovetrack-gram-en',
+      slug: 'instagram-en/gram',
+      nome: 'LoveTrack Gram Inglês',
+      canal: 'instagram',
+      idioma: 'en',
+      dominio: process.env.DOMINIO_LOVETRACK_GRAM_EN || '',
+      caminho_entrada: '/instagram-en/gram/index.html',
+      pixel_id: process.env.PIXEL_LOVETRACK_GRAM_EN || '',
+      capi_token_env: 'CAPI_TOKEN_LOVETRACK_GRAM_EN',
+      ativo: true,
+    },
+    {
+      id: 'lovetrack-zap-en',
+      slug: 'whatsapp-en/zap',
+      nome: 'LoveTrack Zap Inglês',
+      canal: 'whatsapp',
+      idioma: 'en',
+      dominio: process.env.DOMINIO_LOVETRACK_ZAP_EN || '',
+      caminho_entrada: '/whatsapp-en/zap/index.html',
+      pixel_id: process.env.PIXEL_LOVETRACK_ZAP_EN || '',
+      capi_token_env: 'CAPI_TOKEN_LOVETRACK_ZAP_EN',
+      ativo: true,
+    },
+  ];
+
+  const produtos = [
+    {
+      id: 'whatsapp-en-basic',
+      funil_id: 'whatsapp-en',
+      codigo_perfectpay: 'PPU38CQIJ6Q',
+      checkout_codigo: 'PPU38CQIJ6Q',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6Q?upsell=true',
+      tipo: 'front',
+      plano: 'basic',
+      nome: 'WhatsApp EN Basic',
+      preco: 47,
+      moeda: 'USD',
+    },
+    {
+      id: 'whatsapp-en-complete',
+      funil_id: 'whatsapp-en',
+      codigo_perfectpay: 'PPU38CQIJ6R',
+      checkout_codigo: 'PPU38CQIJ6R',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6R?upsell=true',
+      tipo: 'front',
+      plano: 'complete',
+      nome: 'WhatsApp EN Complete',
+      preco: 67,
+      moeda: 'USD',
+    },
+    {
+      id: 'instagram-en-basic',
+      funil_id: 'instagram-en',
+      codigo_perfectpay: 'PPU38CQIJ6L',
+      checkout_codigo: 'PPU38CQIJ6L',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6L?upsell=true',
+      tipo: 'front',
+      plano: 'basic',
+      nome: 'Instagram EN Basic',
+      preco: 47,
+      moeda: 'USD',
+    },
+    {
+      id: 'instagram-en-complete',
+      funil_id: 'instagram-en',
+      codigo_perfectpay: 'PPU38CQIKC2',
+      checkout_codigo: 'PPU38CQIKC2',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIKC2?upsell=true',
+      tipo: 'front',
+      plano: 'complete',
+      nome: 'Instagram EN Complete',
+      preco: 67,
+      moeda: 'USD',
+    },
+    {
+      id: 'whatsapp-en-up1',
+      funil_id: 'whatsapp-en',
+      codigo_perfectpay: 'PPU38CQIE95',
+      checkout_codigo: 'PPU38CQIE95',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIE95?upsell=true',
+      tipo: 'upsell',
+      plano: 'up1',
+      nome: 'WhatsApp EN Upsell 1',
+      preco: 47,
+      moeda: 'USD',
+    },
+    {
+      id: 'instagram-en-backredirect',
+      funil_id: 'instagram-en',
+      codigo_perfectpay: 'PPU38CQIEBA',
+      checkout_codigo: 'PPU38CQIEBA',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIEBA?upsell=true',
+      tipo: 'front',
+      plano: 'backredirect',
+      nome: 'Instagram EN Backredirect',
+      preco: 39,
+      moeda: 'USD',
+    },
+    {
+      id: 'instagram-en-up1',
+      funil_id: 'instagram-en',
+      codigo_perfectpay: 'PPU38CQIEBD',
+      checkout_codigo: 'PPU38CQIEBD',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIEBD?upsell=true',
+      tipo: 'upsell',
+      plano: 'up1',
+      nome: 'Instagram EN Upsell 1',
+      preco: 85.25,
+      moeda: 'USD',
+    },
+    {
+      id: 'vireon-en-complete',
+      funil_id: 'vireon-en',
+      codigo_perfectpay: 'PPU38CQHQEA',
+      checkout_codigo: 'PPU38CQHQEA',
+      checkout_url: 'https://go.centerpag.com/PPU38CQHQEA?upsell=true',
+      tipo: 'front',
+      plano: 'complete',
+      nome: 'Vireon EN Complete',
+      preco: 23,
+      moeda: 'USD',
+    },
+    {
+      id: 'vireon-en-essential',
+      funil_id: 'vireon-en',
+      codigo_perfectpay: 'PPU38CQHQEG',
+      checkout_codigo: 'PPU38CQHQEG',
+      checkout_url: 'https://go.centerpag.com/PPU38CQHQEG?upsell=true',
+      tipo: 'front',
+      plano: 'essential',
+      nome: 'Vireon EN Essential',
+      preco: 14.9,
+      moeda: 'USD',
+    },
+    {
+      id: 'vireon-en-discount',
+      funil_id: 'vireon-en',
+      codigo_perfectpay: 'PPU38CQHH9E',
+      checkout_codigo: 'PPU38CQHH9E',
+      checkout_url: 'https://go.centerpag.com/PPU38CQHH9E?upsell=true',
+      tipo: 'front',
+      plano: 'discount',
+      nome: 'Vireon EN Discount',
+      preco: 11.9,
+      moeda: 'USD',
+    },
+    {
+      id: 'vireon-en-up1',
+      funil_id: 'vireon-en',
+      codigo_perfectpay: 'PPU38CQHQE6',
+      checkout_codigo: 'PPU38CQHQE6',
+      checkout_url: 'https://go.centerpag.com/PPU38CQHQE6?upsell=true',
+      tipo: 'upsell',
+      plano: 'up1',
+      nome: 'Vireon EN Upsell 1',
+      preco: 50.53,
+      moeda: 'USD',
+    },
+    {
+      id: 'vireon-en-up2',
+      funil_id: 'vireon-en',
+      codigo_perfectpay: 'PPU38CQHQE4',
+      checkout_codigo: 'PPU38CQHQE4',
+      checkout_url: 'https://go.centerpag.com/PPU38CQHQE4?upsell=true',
+      tipo: 'upsell',
+      plano: 'up2',
+      nome: 'Vireon EN Upsell 2',
+      preco: 55.18,
+      moeda: 'USD',
+    },
+    {
+      id: 'vireon-en-up3',
+      funil_id: 'vireon-en',
+      codigo_perfectpay: 'PPU38CQHQEL',
+      checkout_codigo: 'PPU38CQHQEL',
+      checkout_url: 'https://go.centerpag.com/PPU38CQHQEL?upsell=true',
+      tipo: 'upsell',
+      plano: 'up3',
+      nome: 'Vireon EN Upsell 3',
+      preco: 64.83,
+      moeda: 'USD',
+    },
+    {
+      id: 'cash-club-en-front',
+      funil_id: 'cash-club-en',
+      codigo_perfectpay: 'PPU38CQIEA9',
+      checkout_codigo: 'PPU38CQIEA9',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIEA9?upsell=true',
+      tipo: 'front',
+      plano: 'complete',
+      nome: 'Cash Club EN Front',
+      preco: 29.9,
+      moeda: 'USD',
+    },
+    {
+      id: 'cash-club-en-up1',
+      funil_id: 'cash-club-en',
+      codigo_perfectpay: 'PPU38CQIEAL',
+      checkout_codigo: 'PPU38CQIEAL',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIEAL?upsell=true',
+      tipo: 'upsell',
+      plano: 'up1',
+      nome: 'Cash Club EN Upsell 1',
+      preco: 37,
+      moeda: 'USD',
+    },
+    {
+      id: 'cash-club-en-up2',
+      funil_id: 'cash-club-en',
+      codigo_perfectpay: 'PPU38CQIEAP',
+      checkout_codigo: 'PPU38CQIEAP',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIEAP?upsell=true',
+      tipo: 'upsell',
+      plano: 'up2',
+      nome: 'Cash Club EN Upsell 2',
+      preco: 24.9,
+      moeda: 'USD',
+    },
+    {
+      id: 'cash-club-en-up3',
+      funil_id: 'cash-club-en',
+      codigo_perfectpay: 'PPU38CQIEAS',
+      checkout_codigo: 'PPU38CQIEAS',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIEAS?upsell=true',
+      tipo: 'upsell',
+      plano: 'up3',
+      nome: 'Cash Club EN Upsell 3',
+      preco: 27,
+      moeda: 'USD',
+    },
+    {
+      id: 'cash-club-en-vip',
+      funil_id: 'cash-club-en',
+      codigo_perfectpay: 'PPU38CQIFIM',
+      checkout_codigo: 'PPU38CQIFIM',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIFIM?upsell=true',
+      tipo: 'upsell',
+      plano: 'vip',
+      nome: 'Cash Club EN VIP',
+      preco: 67,
+      moeda: 'USD',
+    },
+    {
+      id: 'lovetrack-gram-en-basic',
+      funil_id: 'lovetrack-gram-en',
+      codigo_perfectpay: 'PPU38CQIJ6L',
+      checkout_codigo: 'PPU38CQIJ6L',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6L?upsell=true',
+      tipo: 'front',
+      plano: 'basic',
+      nome: 'LoveTrack Gram EN',
+      preco: 47,
+      moeda: 'USD',
+    },
+    {
+      id: 'lovetrack-gram-en-backredirect',
+      funil_id: 'lovetrack-gram-en',
+      codigo_perfectpay: 'PPU38CQIEBA',
+      checkout_codigo: 'PPU38CQIEBA',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIEBA?upsell=true',
+      tipo: 'front',
+      plano: 'backredirect',
+      nome: 'LoveTrack Gram EN Backredirect',
+      preco: 39,
+      moeda: 'USD',
+    },
+    {
+      id: 'lovetrack-gram-en-up1',
+      funil_id: 'lovetrack-gram-en',
+      codigo_perfectpay: 'PPU38CQIEBD',
+      checkout_codigo: 'PPU38CQIEBD',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIEBD?upsell=true',
+      tipo: 'upsell',
+      plano: 'up1',
+      nome: 'LoveTrack Gram EN Upsell 1',
+      preco: 85.25,
+      moeda: 'USD',
+    },
+    {
+      id: 'lovetrack-zap-en-complete',
+      funil_id: 'lovetrack-zap-en',
+      codigo_perfectpay: 'PPU38CQIJ6R',
+      checkout_codigo: 'PPU38CQIJ6R',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6R?upsell=true',
+      tipo: 'front',
+      plano: 'complete',
+      nome: 'LoveTrack Zap EN',
+      preco: 67,
+      moeda: 'USD',
+    },
+    {
+      id: 'lovetrack-zap-en-backredirect',
+      funil_id: 'lovetrack-zap-en',
+      codigo_perfectpay: 'PPU38CQIJ6Q',
+      checkout_codigo: 'PPU38CQIJ6Q',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6Q?upsell=true',
+      tipo: 'front',
+      plano: 'backredirect',
+      nome: 'LoveTrack Zap EN Backredirect',
+      preco: 47,
+      moeda: 'USD',
+    },
+    {
+      id: 'lovetrack-zap-en-up1',
+      funil_id: 'lovetrack-zap-en',
+      codigo_perfectpay: 'PPU38CQIE95',
+      checkout_codigo: 'PPU38CQIE95',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIE95?upsell=true',
+      tipo: 'upsell',
+      plano: 'up1',
+      nome: 'LoveTrack Zap EN Upsell 1',
+      preco: 47,
+      moeda: 'USD',
+    },
+  ];
+
+  return { funis, produtos };
+}
+
+async function semearCatalogo() {
+  const { funis, produtos } = catalogoBase();
+  if (!temBanco()) {
+    funis.forEach((f) => {
+      const atual = memoria.funis.get(f.id);
+      if (atual && atual.editado_admin) return;
+      memoria.funis.set(f.id, { ...(atual || {}), ...f, editado_admin: Boolean(atual && atual.editado_admin) });
+    });
+    produtos.forEach((p) => {
+      const atual = memoria.produtos.get(p.id);
+      if (atual && atual.editado_admin) return;
+      memoria.produtos.set(p.id, { ...(atual || {}), ...p, ativo: true, editado_admin: Boolean(atual && atual.editado_admin) });
+    });
+    await semearAfiliadoLocal();
+    await semearAdminLocal();
+    return;
+  }
+
+  for (const f of funis) {
+    await query(
+      `INSERT INTO funis (id, slug, nome, canal, idioma, dominio, caminho_entrada, pixel_id, capi_token_env, ativo)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+       ON CONFLICT (id) DO UPDATE SET
+         nome = CASE WHEN funis.editado_admin THEN funis.nome ELSE EXCLUDED.nome END,
+         dominio = CASE WHEN funis.editado_admin THEN funis.dominio ELSE COALESCE(NULLIF(EXCLUDED.dominio, ''), funis.dominio) END,
+         caminho_entrada = CASE WHEN funis.editado_admin THEN funis.caminho_entrada ELSE EXCLUDED.caminho_entrada END,
+         pixel_id = CASE WHEN funis.editado_admin THEN funis.pixel_id ELSE COALESCE(NULLIF(EXCLUDED.pixel_id, ''), funis.pixel_id) END,
+         capi_token_env = CASE WHEN funis.editado_admin THEN funis.capi_token_env ELSE EXCLUDED.capi_token_env END,
+         ativo = CASE WHEN funis.editado_admin THEN funis.ativo ELSE EXCLUDED.ativo END,
+         atualizado_em = NOW()`,
+      [f.id, f.slug, f.nome, f.canal, f.idioma, f.dominio || null, f.caminho_entrada, f.pixel_id || null, f.capi_token_env, f.ativo]
+    );
+  }
+
+  for (const p of produtos) {
+    await query(
+      `INSERT INTO produtos (id, funil_id, codigo_perfectpay, checkout_codigo, checkout_url, tipo, plano, nome, preco, moeda, ativo)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, TRUE)
+       ON CONFLICT (id) DO UPDATE SET
+         checkout_url = CASE WHEN produtos.editado_admin THEN produtos.checkout_url ELSE EXCLUDED.checkout_url END,
+         preco = CASE WHEN produtos.editado_admin THEN produtos.preco ELSE EXCLUDED.preco END,
+         nome = CASE WHEN produtos.editado_admin THEN produtos.nome ELSE EXCLUDED.nome END,
+         ativo = CASE WHEN produtos.editado_admin THEN produtos.ativo ELSE TRUE END`,
+      [p.id, p.funil_id, p.codigo_perfectpay, p.checkout_codigo, p.checkout_url, p.tipo, p.plano, p.nome, p.preco, p.moeda]
+    );
+  }
+
+  await semearAfiliadoLocal();
+  await semearAdminLocal();
+}
+
+async function semearAfiliadoLocal() {
+  const email = process.env.AFILIADO_LOCAL_EMAIL;
+  const wa = process.env.AFILIADO_LOCAL_PPA_WHATSAPP;
+  const ig = process.env.AFILIADO_LOCAL_PPA_INSTAGRAM;
+  const vr = process.env.AFILIADO_LOCAL_PPA_VIREON;
+  const cc = process.env.AFILIADO_LOCAL_PPA_CASHCLUB;
+  if (!email || (!wa && !ig && !vr && !cc)) return;
+  if (wa) {
+    await gravarAfiliado({
+      email,
+      nome: process.env.AFILIADO_LOCAL_NOME || 'Afiliado',
+      codigo: wa,
+      produtoId: 'whatsapp-en-complete',
+    });
+  }
+  if (ig) {
+    await gravarAfiliado({
+      email,
+      nome: process.env.AFILIADO_LOCAL_NOME || 'Afiliado',
+      codigo: ig,
+      produtoId: 'instagram-en-complete',
+    });
+  }
+  if (vr) {
+    await gravarAfiliado({
+      email,
+      nome: process.env.AFILIADO_LOCAL_NOME || 'Afiliado',
+      codigo: vr,
+      produtoId: 'vireon-en-complete',
+    });
+  }
+  if (cc) {
+    await gravarAfiliado({
+      email,
+      nome: process.env.AFILIADO_LOCAL_NOME || 'Afiliado',
+      codigo: cc,
+      produtoId: 'cash-club-en-front',
+    });
+  }
+  if (process.env.AFILIADO_LOCAL_SENHA) {
+    await gravarSenha(email, await hashSenha(process.env.AFILIADO_LOCAL_SENHA));
+  }
+}
+
+async function semearAdminLocal() {
+  const email = emailNorm(process.env.ADMIN_EMAIL);
+  const senha = process.env.ADMIN_SENHA;
+  if (!email || !senha) return;
+  const hash = await hashSenha(senha);
+  if (!temBanco()) {
+    if (!memoria.admins.has(email)) {
+      memoria.admins.set(email, {
+        email,
+        nome: process.env.ADMIN_NOME || 'Admin',
+        senha_hash: hash,
+        ativo: true,
+        criado_em: new Date().toISOString(),
+      });
+    }
+    return;
+  }
+  await query(
+    `INSERT INTO admins (email, nome, senha_hash, ativo)
+     VALUES ($1, $2, $3, TRUE)
+     ON CONFLICT (email) DO NOTHING`,
+    [email, process.env.ADMIN_NOME || 'Admin', hash]
+  );
+}
+
+module.exports = { catalogoBase, semearCatalogo };

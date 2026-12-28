@@ -1,0 +1,13 @@
+
+:root{--moss:#2a9d6f;--ink:#1a1a1a;--muted:#555}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:#fff;color:var(--ink)}
+.wrap{max-width:440px;margin:0 auto;padding:28px 20px 48px}
+.badge{display:inline-flex;border:1px solid var(--moss);background:#e8f5ee;color:#1f7a56;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800}
+h1{font-size:24px;line-height:1.2} p{color:var(--muted);line-height:1.5}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:16px;background:var(--moss);color:#fff;font-weight:800;cursor:pointer;text-align:center;text-decoration:none}
+.card{border:1px solid #eee;border-radius:20px;padding:18px;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:12px;border:1px solid #ddd;background:#fff;font-weight:600;cursor:pointer}
+.opt.on{border-color:var(--moss);background:#e8f5ee}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.nav a{padding:8px 10px;border-radius:10px;background:#f4f4f4;color:#1a1a1a;text-decoration:none;font-size:13px;font-weight:700}
+input{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px}
