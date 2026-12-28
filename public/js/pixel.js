@@ -81,7 +81,7 @@
     }
   };
 
-  fetch('/api/funil', { cache: 'no-store', credentials: 'same-origin' })
+  fetch('/api/funil?caminho=' + encodeURIComponent(location.pathname), { cache: 'no-store', credentials: 'same-origin' })
     .then(function (r) { return r.json(); })
     .then(function (funil) {
       window.CCFunil = funil;

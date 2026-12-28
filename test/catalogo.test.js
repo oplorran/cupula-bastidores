@@ -3,7 +3,8 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { codigoValido, codigoNorm } = require('../src/afiliados/store');
-const { catalogoBase } = require('../src/catalogo/seed');
+const { catalogoBase, semearCatalogo } = require('../src/catalogo/seed');
+const { funilPorCaminho } = require('../src/catalogo/store');
 const { tokensValidos } = require('../src/perfectpay/webhook');
 const { senhaValida, hashSenha, conferirSenha } = require('../src/auth/senha');
 const { cifrar, decifrar, mascaraToken } = require('../src/auth/cifra');
@@ -48,6 +49,14 @@ describe('catalogo', () => {
       const codigos = produtos.filter((p) => p.funil_id === funilId).map((p) => p.checkout_codigo);
       assert.equal(new Set(codigos).size, codigos.length);
     }
+  });
+
+  it('reconhece Gram e Zap no caminho curto do dominio compartilhado', async () => {
+    await semearCatalogo();
+    const gram = await funilPorCaminho('/gram/index.html');
+    const zap = await funilPorCaminho('/zap/index.html');
+    assert.equal(gram && gram.id, 'lovetrack-gram-en');
+    assert.equal(zap && zap.id, 'lovetrack-zap-en');
   });
 
   it('cadastra LoveTrack Gram e Zap como funis proprios', () => {

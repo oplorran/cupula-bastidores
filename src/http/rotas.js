@@ -43,21 +43,26 @@ const { conteudoVireon } = require('../funis/vireon-conteudo');
 const { conteudoCashClub } = require('../funis/cashclub-conteudo');
 
 async function resolverFunil(req) {
-  const peloHost = await funilPorHost(req.headers.host);
-  if (peloHost) return peloHost;
   const peloCaminho = await funilPorCaminho(req.path);
   if (peloCaminho) return peloCaminho;
-  if (req.query && req.query.funil) {
-    const peloQuery = await funilPorCaminho('/' + String(req.query.funil).replace(/^\//, '') + '/');
+  const caminhoQuery = req.query && (req.query.caminho || req.query.funil);
+  if (caminhoQuery) {
+    const peloQuery = await funilPorCaminho('/' + String(caminhoQuery).replace(/^\//, ''));
     if (peloQuery) return peloQuery;
+  }
+  const pagina = req.body && req.body.page_url;
+  if (pagina) {
+    try {
+      const peloPagina = await funilPorCaminho(new URL(String(pagina), 'http://local').pathname);
+      if (peloPagina) return peloPagina;
+    } catch (e) {}
   }
   const ref = String(req.headers.referer || req.headers.referrer || '');
   try {
-    const u = new URL(ref);
-    return funilPorCaminho(u.pathname);
-  } catch (e) {
-    return null;
-  }
+    const peloRef = await funilPorCaminho(new URL(ref).pathname);
+    if (peloRef) return peloRef;
+  } catch (e) {}
+  return funilPorHost(req.headers.host);
 }
 
 async function autenticarPrimeiroAcesso(email, codigo) {

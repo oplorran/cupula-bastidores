@@ -7,7 +7,7 @@
   function carregarFunil() {
     if (window.CCFunil && window.CCFunil.produtos) return Promise.resolve(window.CCFunil);
     if (funilPronto) return funilPronto;
-    funilPronto = fetch('/api/funil', { cache: 'no-store', credentials: 'same-origin' })
+    funilPronto = fetch('/api/funil?caminho=' + encodeURIComponent(location.pathname), { cache: 'no-store', credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (funil) {
         window.CCFunil = funil;

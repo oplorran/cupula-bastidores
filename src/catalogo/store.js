@@ -32,15 +32,17 @@ async function funilPorId(id) {
 async function funilPorHost(host) {
   const h = hostLimpo(host);
   const funis = await listarFunis();
-  return funis.find((f) => f.dominio && hostLimpo(f.dominio) === h) || null;
+  const matches = funis.filter((f) => f.dominio && hostLimpo(f.dominio) === h);
+  matches.sort((a, b) => String(a.slug || a.id || '').length - String(b.slug || b.id || '').length);
+  return matches[0] || null;
 }
 
 async function funilPorCaminho(pathname) {
   const p = String(pathname || '');
-  if (p === '/lovetrack-gram-en' || p.startsWith('/lovetrack-gram-en/') || p === '/instagram-en/gram' || p.startsWith('/instagram-en/gram/')) {
+  if (p === '/lovetrack-gram-en' || p.startsWith('/lovetrack-gram-en/') || p === '/instagram-en/gram' || p.startsWith('/instagram-en/gram/') || p === '/gram' || p.startsWith('/gram/')) {
     return funilPorId('lovetrack-gram-en');
   }
-  if (p === '/lovetrack-zap-en' || p.startsWith('/lovetrack-zap-en/') || p === '/whatsapp-en/zap' || p.startsWith('/whatsapp-en/zap/')) {
+  if (p === '/lovetrack-zap-en' || p.startsWith('/lovetrack-zap-en/') || p === '/whatsapp-en/zap' || p.startsWith('/whatsapp-en/zap/') || p === '/zap' || p.startsWith('/zap/')) {
     return funilPorId('lovetrack-zap-en');
   }
   if (p === '/whatsapp-en' || p.startsWith('/whatsapp-en/')) return funilPorId('whatsapp-en');

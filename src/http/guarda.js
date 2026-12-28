@@ -72,8 +72,8 @@ async function exigirMembro(req, res, next) {
     if (!membro || membro.status !== 'ativo' || !venda) {
       return res.status(401).json({ error: 'Acesso liberado só depois da compra aprovada.' });
     }
-    let funilPedido = await funilPorHost(req.headers.host);
-    if (!funilPedido && req.query && req.query.funil) {
+    let funilPedido = null;
+    if (req.query && req.query.funil) {
       funilPedido = await funilPorCaminho('/' + String(req.query.funil).replace(/^\//, '') + '/');
     }
     if (!funilPedido) {
@@ -82,6 +82,7 @@ async function exigirMembro(req, res, next) {
         funilPedido = await funilPorCaminho(ref.pathname);
       } catch (e) {}
     }
+    if (!funilPedido) funilPedido = await funilPorHost(req.headers.host);
     if (funilPedido && funilPedido.id !== sessao.funil_id) {
       return res.status(401).json({ error: 'Esta sessão pertence a outro funil.' });
     }
