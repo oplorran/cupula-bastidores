@@ -6,7 +6,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const { migrate } = require('./src/db/migrate');
 const { semearCatalogo } = require('./src/catalogo/seed');
-const { funilPorHost, prefixoDoFunil } = require('./src/catalogo/store');
+const { funilPorHost, prefixoDoFunil, entradaDoHost } = require('./src/catalogo/store');
 const { montarRotas } = require('./src/http/rotas');
 const { montarRotasAdmin } = require('./src/http/rotas-admin');
 const { catchUpPurchases } = require('./src/perfectpay/webhook');
@@ -31,7 +31,7 @@ app.use(async (req, res, next) => {
     }
     const prefix = prefixoDoFunil(funil);
     if (req.path === '/' || req.path === '') {
-      const dest = funil.caminho_entrada + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '');
+      const dest = (await entradaDoHost(funil)) + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '');
       return res.redirect(dest);
     }
     if (req.path === prefix || req.path.startsWith(prefix + '/')) {

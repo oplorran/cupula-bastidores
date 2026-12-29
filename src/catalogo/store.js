@@ -57,6 +57,19 @@ function prefixoDoFunil(funil) {
   return '/' + String(funil.slug || funil.id || '').replace(/^\//, '');
 }
 
+async function entradaDoHost(funil) {
+  if (!funil) return '';
+  if (funil.id === 'instagram-en') {
+    const gram = await funilPorId('lovetrack-gram-en');
+    if (gram && gram.caminho_entrada) return gram.caminho_entrada;
+  }
+  if (funil.id === 'whatsapp-en') {
+    const zap = await funilPorId('lovetrack-zap-en');
+    if (zap && zap.caminho_entrada) return zap.caminho_entrada;
+  }
+  return funil.caminho_entrada;
+}
+
 async function produtosDoFunil(funilId) {
   if (!temBanco()) {
     return [...memoria.produtos.values()].filter((p) => p.funil_id === funilId && p.ativo !== false);
@@ -140,6 +153,9 @@ function urlPublicaFunil(funil) {
   const base = (process.env.PUBLIC_CATALOG_HOST || 'http://localhost:3080').replace(/\/$/, '');
   if (funil.dominio) {
     const host = String(funil.dominio).replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (funil.id === 'instagram-en' || funil.id === 'whatsapp-en') {
+      return `https://${host}${funil.caminho_entrada}`;
+    }
     return `https://${host}/`;
   }
   return `${base}${funil.caminho_entrada}`;
@@ -159,6 +175,7 @@ module.exports = {
   funilPorHost,
   funilPorCaminho,
   prefixoDoFunil,
+  entradaDoHost,
   produtosDoFunil,
   produtosDoFunilAdmin,
   produtoPorCheckout,

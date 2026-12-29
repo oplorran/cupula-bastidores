@@ -4,7 +4,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { codigoValido, codigoNorm } = require('../src/afiliados/store');
 const { catalogoBase, semearCatalogo } = require('../src/catalogo/seed');
-const { funilPorCaminho } = require('../src/catalogo/store');
+const { funilPorCaminho, funilPorId, entradaDoHost, urlPublicaFunil } = require('../src/catalogo/store');
 const { tokensValidos } = require('../src/perfectpay/webhook');
 const { senhaValida, hashSenha, conferirSenha } = require('../src/auth/senha');
 const { cifrar, decifrar, mascaraToken } = require('../src/auth/cifra');
@@ -49,6 +49,18 @@ describe('catalogo', () => {
       const codigos = produtos.filter((p) => p.funil_id === funilId).map((p) => p.checkout_codigo);
       assert.equal(new Set(codigos).size, codigos.length);
     }
+  });
+
+  it('abre Gram e Zap na raiz do dominio compartilhado', async () => {
+    await semearCatalogo();
+    const insta = await funilPorId('instagram-en');
+    const wa = await funilPorId('whatsapp-en');
+    assert.equal(await entradaDoHost(insta), '/instagram-en/gram/index.html');
+    assert.equal(await entradaDoHost(wa), '/whatsapp-en/zap/index.html');
+    insta.dominio = 'lovetrackinsta.com';
+    wa.dominio = 'lovetrackzap.com';
+    assert.equal(urlPublicaFunil(insta), 'https://lovetrackinsta.com/instagram-en/index.html');
+    assert.equal(urlPublicaFunil(wa), 'https://lovetrackzap.com/whatsapp-en/light/phone.html');
   });
 
   it('reconhece Gram e Zap no caminho curto do dominio compartilhado', async () => {
