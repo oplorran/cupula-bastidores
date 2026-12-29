@@ -1552,8 +1552,22 @@
     }
     function applyCustomer() {
       try { localStorage.setItem('cc_zap_upsell_customer', '1'); } catch (e) {}
+      document.documentElement.classList.add('upsell-customer');
+      var produto = '';
+      var marca = document.querySelector('.unlock-sub b');
+      if (marca) produto = String(marca.textContent || '').trim();
+      if (!produto) produto = 'this add-on';
       var mainCta = porId('mainCta');
-      if (mainCta) mainCta.textContent = '✅ Yes — Add Deleted Message Recovery to My Report';
+      if (mainCta) mainCta.textContent = '✅ Yes — Add ' + produto + ' to My Report';
+      var stickyCta = porId('stickyContinue');
+      if (stickyCta) stickyCta.textContent = 'Add ' + produto;
+      var declineEl = porId('declineCta');
+      if (declineEl) declineEl.style.display = 'block';
+      var payEl = porId('payLoading');
+      if (payEl) {
+        var payText = payEl.querySelector('.pay-text');
+        if (payText) payText.textContent = 'Adding ' + produto + ' to your report…';
+      }
     }
     var tm = setInterval(function () {
       n = Math.min(n + (100 * TICK / TOTAL_MS), 100);
@@ -1589,8 +1603,6 @@
       }
     }, TICK);
     (function modoCliente() {
-      var pathUp = String(location.pathname || '');
-      if (pathUp.indexOf('/up1') === -1) { priceReady = true; revelar(); return; }
       var email = P.qs('email') || P.qs('e') || P.ls('cc_lead_email') || '';
       var ppayId = P.qs('ppayId') || P.qs('ppayid') || '';
       if (P.ls('cc_zap_upsell_customer') === '1') { applyCustomer(); priceReady = true; revelar(); return; }
@@ -1663,6 +1675,11 @@
     if (decline) {
       decline.addEventListener('click', function (ev) {
         ev.preventDefault();
+        if (P.ls('cc_zap_upsell_customer') === '1') {
+          var yes = porId('mainCta');
+          if (yes) yes.click();
+          return;
+        }
         var href = decline.getAttribute('href') || '';
         var next = href && href.indexOf('http') !== 0 && href !== '#' ? href : '';
         if (!next) {

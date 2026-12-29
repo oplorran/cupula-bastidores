@@ -628,9 +628,45 @@
     $all('button').forEach(function (btn) {
       var txt = (btn.textContent || '').replace(/\s+/g, ' ');
       if (/No thanks/i.test(txt) || btn.id === 'decline-link' || btn.id === 'declineCta') {
-        btn.addEventListener('click', function () { ir(declineTo); });
+        btn.addEventListener('click', function () {
+          if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_vireon_upsell_customer')) {
+            var yes = document.getElementById('mainCta') || document.getElementById('accept-link') || document.querySelector('[data-checkout]');
+            if (yes) yes.click();
+            return;
+          }
+          ir(declineTo);
+        });
       }
     });
+    if (window.CCUpsellCliente) {
+      window.CCUpsellCliente.iniciar({
+        chave: 'cc_vireon_upsell_customer',
+        aguardar: function () {
+          $all('.up-price, .up3-purchase-price').forEach(function (el) { el.style.visibility = 'hidden'; });
+        },
+        restaurar: function () {
+          $all('.up-price, .up3-purchase-price').forEach(function (el) { el.style.visibility = ''; });
+        },
+        aplicar: function () {
+          $all('.up-price, .up3-purchase-price').forEach(function (el) {
+            el.style.visibility = '';
+            var strong = el.querySelector('strong');
+            var span = el.querySelector('span');
+            if (strong) strong.style.display = 'none';
+            if (span) span.textContent = 'INCLUDED ADD-ON';
+            el.setAttribute('aria-label', 'Included add-on');
+            if (!el.querySelector('[data-customer-note]')) {
+              var note = document.createElement('span');
+              note.setAttribute('data-customer-note', '1');
+              note.textContent = 'Added to your existing order · no extra steps';
+              el.appendChild(note);
+            }
+          });
+          var mainCta = document.getElementById('mainCta') || document.getElementById('accept-link');
+          if (mainCta) mainCta.textContent = '✅ Yes — Add this to my protocol';
+        }
+      });
+    }
     var verifyBtn = $all('button').filter(function (btn) { return /Start Verification/i.test(btn.textContent || ''); })[0];
     if (verifyBtn) {
       verifyBtn.addEventListener('click', function () {

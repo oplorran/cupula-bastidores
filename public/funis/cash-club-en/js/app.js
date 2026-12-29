@@ -414,11 +414,69 @@
     }
   }
 
+  function aplicarCashClub() {
+    var upNow = Number(document.body.getAttribute('data-up') || '0');
+    if (upNow === 1) {
+      var price = document.querySelector('.up-price');
+      if (price) {
+        price.style.visibility = '';
+        price.innerHTML = '<small>INCLUDED ADD-ON</small><strong style="font-size:18px">Added to your existing order</strong>';
+      }
+      var plan = document.querySelector('.up-plan');
+      if (plan) {
+        var intro = plan.querySelector('p');
+        if (intro) intro.textContent = 'Premium is ready to add to the order you just placed.';
+        var save = Array.prototype.filter.call(plan.querySelectorAll('p'), function (p) {
+          return /Save \$60/.test(p.textContent || '');
+        })[0];
+        if (save) save.style.display = 'none';
+      }
+      var mainCta = document.getElementById('mainCta');
+      if (mainCta && mainCta.childNodes[0]) mainCta.childNodes[0].textContent = 'YES — ADD PREMIUM ';
+      var skip1 = document.querySelector('.up-skip');
+      if (skip1) skip1.innerHTML = 'No thanks, I want to stay on the basic plan<strong>Continue with the current order.</strong>';
+    }
+    if (upNow === 2) {
+      Array.prototype.forEach.call(document.querySelectorAll('p, span'), function (el) {
+        if (String(el.textContent || '').trim() === '$24.90') {
+          el.textContent = 'INCLUDED ADD-ON';
+          el.style.fontSize = '22px';
+        }
+        if (/Unlock the multiplier for:/.test(el.textContent || '')) {
+          el.textContent = 'Added to your existing order · no extra steps';
+        }
+      });
+      var buy2 = document.getElementById('mainCta');
+      if (buy2 && buy2.childNodes[0]) buy2.childNodes[0].textContent = 'YES — ADD MULTIPLIER ';
+    }
+    if (upNow === 3) {
+      var price3 = document.querySelector('.u3-price');
+      if (price3) {
+        price3.style.visibility = '';
+        price3.innerHTML = '<span class="mr-0.5 align-baseline text-[18px] font-bold text-[#fbbf24]/90">INCLUDED ADD-ON</span>';
+      }
+      var intro3 = Array.prototype.filter.call(document.querySelectorAll('p'), function (p) {
+        return /Lock in lifetime access with a one-time payment/.test(p.textContent || '');
+      })[0];
+      if (intro3) intro3.textContent = 'Lifetime access is ready to add to the order you just placed.';
+      var buy3cta = document.getElementById('mainCta');
+      var label3 = buy3cta && buy3cta.querySelector('span');
+      if (label3) label3.textContent = 'YES — ADD LIFETIME ACCESS';
+    }
+  }
+
   if (page === 'upsell') {
     var up = Number(document.body.getAttribute('data-up') || '0');
     if (up === 1) {
       var skip1 = document.querySelector('.up-skip');
-      if (skip1) skip1.addEventListener('click', function () { ir('/cash-club-en/pay/up2/'); });
+      if (skip1) skip1.addEventListener('click', function () {
+        if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_cash_upsell_customer')) {
+          var yes = document.getElementById('mainCta');
+          if (yes) yes.click();
+          return;
+        }
+        ir('/cash-club-en/pay/up2/');
+      });
     }
     if (up === 2) {
       var step = 0;
@@ -529,7 +587,15 @@
           '<p class="mb-4 text-center text-[11px] text-[#6f6f6f]">7-day guarantee · One-time payment</p>' +
           '<div class="mb-8 text-center"><button type="button" id="declineCta" class="decline text-[12px] text-[#6b6b6b] underline decoration-[#303030] underline-offset-2">No, I want to continue without multiplying</button></div>' +
           '<div class="flex items-center justify-center gap-2 text-[11px] text-[#5f5f5f]">' + LOCK + '<span>Secure payment · SSL encrypted</span></div></div></main>';
-        document.getElementById('declineCta').addEventListener('click', function () { ir('/cash-club-en/pay/up3/'); });
+        document.getElementById('declineCta').addEventListener('click', function () {
+          if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_cash_upsell_customer')) {
+            var yes = document.getElementById('mainCta');
+            if (yes) yes.click();
+            return;
+          }
+          ir('/cash-club-en/pay/up3/');
+        });
+        if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_cash_upsell_customer')) aplicarCashClub();
       }
 
       ligarSurvey();
@@ -542,7 +608,28 @@
         buy3.setAttribute('data-plan', 'up3');
       }
       var skip3 = botoesPorTexto('without lifetime')[0];
-      if (skip3) skip3.addEventListener('click', function () { ir('/cash-club-en/app/login.html'); });
+      if (skip3) skip3.addEventListener('click', function () {
+        if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_cash_upsell_customer')) {
+          var yes = document.getElementById('mainCta');
+          if (yes) yes.click();
+          return;
+        }
+        ir('/cash-club-en/app/login.html');
+      });
+    }
+    if (window.CCUpsellCliente) {
+      window.CCUpsellCliente.iniciar({
+        chave: 'cc_cash_upsell_customer',
+        aguardar: function () {
+          var price = document.querySelector('.up-price, .u3-price');
+          if (price) price.style.visibility = 'hidden';
+        },
+        restaurar: function () {
+          var price = document.querySelector('.up-price, .u3-price');
+          if (price) price.style.visibility = '';
+        },
+        aplicar: aplicarCashClub
+      });
     }
   }
 

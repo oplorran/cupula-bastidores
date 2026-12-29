@@ -1455,6 +1455,44 @@
     var steps = document.querySelectorAll('.loading-step');
     var n = 0;
     var cur = -1;
+    var loadingMinDone = false, priceReady = false, revealed = false;
+    function revelarUpsell() {
+      if (revealed || !loadingMinDone || !priceReady) return;
+      revealed = true;
+      if (overlayUp) overlayUp.classList.add('fade-out');
+      if (main) { main.classList.remove('hidden-content'); main.classList.add('reveal-content'); }
+      setTimeout(function () { if (overlayUp) overlayUp.style.display = 'none'; }, 400);
+    }
+    function applyCustomer() {
+      var box = porId('price-box');
+      if (box) {
+        var strong = box.querySelector('strong');
+        var span = box.querySelector('span');
+        if (strong) strong.style.display = 'none';
+        if (span) span.textContent = 'INCLUDED ADD-ON';
+        if (!box.querySelector('[data-customer-note]')) {
+          var note = document.createElement('span');
+          note.setAttribute('data-customer-note', '1');
+          note.textContent = 'Added to your existing order · no extra steps';
+          box.appendChild(note);
+        }
+      }
+      var produto = '';
+      var marca = document.querySelector('.unlock-sub b');
+      if (marca) produto = String(marca.textContent || '').trim();
+      if (!produto) produto = 'this add-on';
+      var mainCta = porId('mainCta');
+      if (mainCta) mainCta.textContent = '✅ Yes — Add ' + produto + ' to My Report';
+      var stickyCta = porId('stickyContinue');
+      if (stickyCta) stickyCta.textContent = 'Add ' + produto;
+      var decline = porId('declineCta');
+      if (decline) decline.style.display = 'block';
+      var payEl = porId('payLoading');
+      if (payEl) {
+        var payText = payEl.querySelector('.pay-text');
+        if (payText) payText.textContent = 'Adding ' + produto + ' to your report…';
+      }
+    }
     var tUp = setInterval(function () {
       n = Math.min(n + 2, 100);
       if (bar) bar.style.width = n + '%';
@@ -1473,11 +1511,19 @@
       }
       if (n >= 100) {
         clearInterval(tUp);
-        if (overlayUp) overlayUp.classList.add('fade-out');
-        if (main) { main.classList.remove('hidden-content'); main.classList.add('reveal-content'); }
-        setTimeout(function () { if (overlayUp) overlayUp.style.display = 'none'; }, 400);
+        loadingMinDone = true;
+        revelarUpsell();
       }
     }, 160);
+    if (window.CCUpsellCliente) {
+      window.CCUpsellCliente.iniciar({
+        chave: 'cc_wa_upsell_customer',
+        aplicar: applyCustomer,
+        pronto: function () { priceReady = true; revelarUpsell(); }
+      });
+    } else {
+      priceReady = true;
+    }
     window.addEventListener('click', function (ev) {
       var alvo = ev.target && ev.target.closest && ev.target.closest('#mainCta, #stickyContinue');
       if (!alvo) return;
@@ -1517,6 +1563,24 @@
         }, { threshold: 0.15 }).observe(cta);
       }
     })();
+    var declineWa = porId('declineCta');
+    if (declineWa) {
+      declineWa.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_wa_upsell_customer')) {
+          var yes = porId('mainCta');
+          if (yes) yes.click();
+          return;
+        }
+        var href = declineWa.getAttribute('href') || '';
+        if (!href) {
+          var m = String(location.pathname || '').match(/\/upsell\/up([1-7])\//);
+          var nUp = m ? Number(m[1]) : 1;
+          href = nUp >= 7 ? '/whatsapp-en/upsell/thankyou/' : '/whatsapp-en/upsell/up' + (nUp + 1) + '/';
+        }
+        P.ir(href);
+      });
+    }
     setText('year', String(new Date().getFullYear()));
   }
 

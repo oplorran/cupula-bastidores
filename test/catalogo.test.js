@@ -12,6 +12,8 @@ const { perfilWhatsapp, perfilInstagram } = require('../src/funis/consulta');
 const { generoDoNome } = require('../src/funis/genero-nome');
 const { registrarEvento } = require('../src/funis/eventos');
 const memoria = require('../src/catalogo/memoria');
+const fs = require('fs');
+const path = require('path');
 
 describe('catalogo', () => {
   it('aceita codigo PPA e recusa outro formato', () => {
@@ -169,6 +171,33 @@ describe('catalogo', () => {
     assert.ok(wa.galeria.length >= 6);
     assert.ok(ig.galeria.length >= 6);
     assert.equal(wa.avatar.includes('perfil-espionado.jpeg'), false);
+  });
+
+  it('replica o modo cliente em todos os upsells', () => {
+    const raiz = path.join(__dirname, '..', 'public');
+    const funilJs = fs.readFileSync(path.join(raiz, 'js', 'funil.js'), 'utf8');
+    assert.match(funilJs, /CCUpsellCliente/);
+    assert.match(funilJs, /\/api\/upsell-mode/);
+    assert.match(funilJs, /ehUpsell/);
+    assert.equal(/if \(!ehUp1\(\)\)/.test(funilJs), false);
+    const arquivos = [
+      'funis/instagram-en/js/app.js',
+      'funis/whatsapp-en/js/app.js',
+      'funis/instagram-en/gram/js/app.js',
+      'funis/whatsapp-en/zap/js/app.js',
+      'funis/vireon-en/js/app.js',
+      'funis/cash-club-en/js/app.js',
+    ];
+    arquivos.forEach((rel) => {
+      const src = fs.readFileSync(path.join(raiz, rel), 'utf8');
+      assert.match(src, /upsell_customer/);
+      assert.equal(/indexOf\('\/up1'\) === -1/.test(src), false);
+    });
+    const vireon = fs.readFileSync(path.join(raiz, 'funis/vireon-en/js/app.js'), 'utf8');
+    assert.match(vireon, /up3-purchase-price/);
+    const cash = fs.readFileSync(path.join(raiz, 'funis/cash-club-en/js/app.js'), 'utf8');
+    assert.match(cash, /aplicarCashClub/);
+    assert.match(cash, /\$24\.90/);
   });
 
   it('reconhece genero de nomes reais do Instagram', () => {

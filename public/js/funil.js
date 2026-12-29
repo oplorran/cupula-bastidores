@@ -70,6 +70,116 @@
     }).catch(function () {});
   }
 
+  function emailCliente() {
+    return qs('email') || qs('e') || ls('cc_lead_email') || ls('cc_email') || '';
+  }
+
+  function ppayCliente() {
+    return qs('ppayId') || qs('ppayid') || '';
+  }
+
+  function ehUpsell() {
+    var path = String(location.pathname || '');
+    var dataUp = document.body && document.body.getAttribute('data-up');
+    if (dataUp && /^[1-7]$/.test(String(dataUp))) return true;
+    if (document.body && document.body.getAttribute('data-page') === 'upsell') return true;
+    return /\/(?:upsell\/|pay\/)?up[1-7](?:\.html|\/|$)/i.test(path);
+  }
+
+  function cssCliente() {
+    if (document.getElementById('cc-upsell-customer-css')) return;
+    var style = document.createElement('style');
+    style.id = 'cc-upsell-customer-css';
+    style.textContent = 'html.upsell-customer .decline,html.upsell-customer .up-skip{display:block !important;}';
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function iniciarUpsellCliente(opts) {
+    opts = opts || {};
+    var chave = opts.chave || 'cc_upsell_customer';
+    var aplicar = typeof opts.aplicar === 'function' ? opts.aplicar : function () {};
+    var pronto = typeof opts.pronto === 'function' ? opts.pronto : function () {};
+    var revelado = false;
+    function revelar() {
+      if (revelado) return;
+      revelado = true;
+      pronto();
+    }
+    function marcarCliente() {
+      try { localStorage.setItem(chave, '1'); } catch (e) {}
+      cssCliente();
+      document.documentElement.classList.add('upsell-customer');
+      aplicar();
+      revelar();
+    }
+    if (!ehUpsell()) {
+      revelar();
+      return;
+    }
+    if (ls(chave) === '1') {
+      marcarCliente();
+      return;
+    }
+    var email = emailCliente();
+    var ppayId = ppayCliente();
+    if (!email && !ppayId) {
+      revelar();
+      return;
+    }
+    if (typeof opts.aguardar === 'function') opts.aguardar();
+    var started = Date.now();
+    var settled = false;
+    function consultar() {
+      if (settled) return;
+      fetch('/api/upsell-mode?email=' + encodeURIComponent(email) + '&ppayId=' + encodeURIComponent(ppayId), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (settled) return;
+          if (d && d.mode === 'customer') {
+            settled = true;
+            marcarCliente();
+            return;
+          }
+          if (d && d.mode === 'review' && !d.pending) {
+            settled = true;
+            if (typeof opts.restaurar === 'function') opts.restaurar();
+            revelar();
+            return;
+          }
+          if (Date.now() - started < 90000) setTimeout(consultar, 1500);
+          else {
+            settled = true;
+            if (typeof opts.restaurar === 'function') opts.restaurar();
+            revelar();
+          }
+        })
+        .catch(function () {
+          if (settled) return;
+          if (Date.now() - started < 90000) setTimeout(consultar, 1500);
+          else {
+            settled = true;
+            if (typeof opts.restaurar === 'function') opts.restaurar();
+            revelar();
+          }
+        });
+    }
+    consultar();
+    setTimeout(function () {
+      if (!revelado && typeof opts.restaurar === 'function' && ls(chave) !== '1') opts.restaurar();
+      revelar();
+    }, 15000);
+  }
+
+  function recusaCompra(chave, decline, mainCta) {
+    if (!decline || !mainCta) return;
+    decline.addEventListener('click', function (ev) {
+      if (ls(chave) !== '1') return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      mainCta.click();
+    }, true);
+  }
+
   window.CCPagina = {
     qs: qs,
     ls: ls,
@@ -80,5 +190,13 @@
     organico: organico,
     timer: timer,
     lead: lead
+  };
+
+  window.CCUpsellCliente = {
+    iniciar: iniciarUpsellCliente,
+    recusaCompra: recusaCompra,
+    ehCliente: function (chave) { return ls(chave) === '1'; },
+    ehUpsell: ehUpsell,
+    ehUp1: ehUpsell
   };
 })();

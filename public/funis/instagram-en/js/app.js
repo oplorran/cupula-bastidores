@@ -1156,14 +1156,19 @@
     }
     function applyCustomer() {
       try { localStorage.setItem('cc_ig_upsell_customer', '1'); } catch (e) {}
+      document.documentElement.classList.add('upsell-customer');
       var mp = porId('mainPage');
       var priceEl = mp && mp.querySelector('.zu-price'); if (priceEl) priceEl.style.display = 'none';
       var tmEl = mp && mp.querySelector('.zu-tm'); if (tmEl) tmEl.style.display = 'none';
       var fineEl = mp && mp.querySelector('.zu-fine'); if (fineEl) fineEl.style.display = 'none';
+      var produto = '';
+      var marca = document.querySelector('.unlock-sub b') || document.querySelector('#zuSub b') || document.querySelector('.zu-sub b');
+      if (marca) produto = String(marca.textContent || '').trim();
+      if (!produto) produto = 'this add-on';
       var mainCta = porId('mainCta');
-      if (mainCta) mainCta.textContent = '✅ Yes — Add Deleted Message Recovery to My Report';
+      if (mainCta) mainCta.textContent = '✅ Yes — Add ' + produto + ' to My Report';
       var stickyCta = porId('stickyContinue');
-      if (stickyCta) stickyCta.textContent = 'Add Deleted Message Recovery';
+      if (stickyCta) stickyCta.textContent = 'Add ' + produto;
       var priceSpan = mp && mp.querySelector('.zu-price span');
       if (priceSpan && priceSpan.parentElement) {
         priceSpan.style.display = 'block';
@@ -1177,6 +1182,7 @@
         if (p.textContent.indexOf('$85.25') !== -1) p.textContent = p.textContent.split('$85.25').join('the add-on price');
       });
       var decline = porId('declineCta');
+      if (decline) decline.style.display = 'block';
       if (decline && mainCta) {
         decline.addEventListener('click', function (e) {
           e.preventDefault();
@@ -1186,7 +1192,7 @@
       var guarEl = mp && mp.querySelector('.zu-guar'); if (guarEl) guarEl.style.display = 'none';
       var faqEl = mp && mp.querySelector('.zu-faq'); if (faqEl) faqEl.style.display = 'none';
       var payEl = porId('payLoading');
-      if (payEl) { var pb = payEl.querySelector('b'); if (pb) pb.textContent = 'Adding Deleted Message Recovery to your report…'; }
+      if (payEl) { var pb = payEl.querySelector('b'); if (pb) pb.textContent = 'Adding ' + produto + ' to your report…'; }
     }
     var tm = setInterval(function () {
       n = Math.min(n + (100 * TICK / TOTAL_MS), 100);
@@ -1214,8 +1220,6 @@
       }
     }, TICK);
     (function modoCliente() {
-      var pathUp = String(location.pathname || '');
-      if (pathUp.indexOf('/up1') === -1) { priceReady = true; revelarUpsell(); return; }
       var email = P.qs('email') || P.qs('e') || P.ls('cc_lead_email') || '';
       var ppayId = P.qs('ppayId') || P.qs('ppayid') || '';
       if (P.ls('cc_ig_upsell_customer') === '1') { applyCustomer(); priceReady = true; revelarUpsell(); return; }
