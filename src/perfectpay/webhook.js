@@ -8,6 +8,7 @@ const { jornadaPorVisitor, jornadaPorEmail } = require('../jornada/store');
 const { enviarCapi, userDataDe } = require('../capi/enviar');
 const { sincronizarAcessoDaVenda } = require('../membros/store');
 const { registrarEvento } = require('../funis/eventos');
+const { tratarEmailCashClub } = require('../email/fluxo');
 
 const APROVADOS = new Set(['2', '8', '10']);
 const REEMBOLSO = new Set(['7', '9']);
@@ -172,6 +173,11 @@ async function processarPostback(body) {
   };
   await upsertVenda(venda);
   await sincronizarAcessoDaVenda(venda, produto);
+  try {
+    await tratarEmailCashClub(venda);
+  } catch (err) {
+    console.error('[mailer]', err.message);
+  }
 
   const jornada = jornadaPrevia;
   const visitorId = metadata.sck || jornada.visitor_id || null;

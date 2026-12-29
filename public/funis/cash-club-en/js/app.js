@@ -929,7 +929,12 @@
     var pocket = Array.prototype.find.call(document.querySelectorAll('a'), function (a) {
       return /Go to Pocket/.test(a.textContent || '');
     });
-    if (pocket) pocket.href = pocketUrl(eu.email);
+    if (pocket) {
+      pocket.href = pocketUrl(eu.email);
+      pocket.addEventListener('click', function () {
+        window.CCMembro.progresso('pocket', { clicked: true });
+      });
+    }
 
     var notif = botoesPorTexto('Turn on notifications')[0];
     if (notif) {
@@ -1160,6 +1165,10 @@
           signal = novoSinal();
           cursor = Math.max(0, STOCKS.findIndex(function (s) { return s.ticker === signal.ticker; }));
           active = Math.floor(Math.random() * 3);
+          var sinais = ((eu && eu.progresso && eu.progresso.sinais) || {});
+          var nSinais = Number(sinais.n || 0) + 1;
+          if (eu && eu.progresso) eu.progresso.sinais = { n: nSinais, wins: Number(sinais.wins || 0), losses: Number(sinais.losses || 0) };
+          window.CCMembro.progresso('sinais', { n: nSinais, wins: Number(sinais.wins || 0), losses: Number(sinais.losses || 0) });
           if (barra) barra.className = 'mt-2 h-[3px] overflow-hidden rounded-full bg-[#1b1b1d] transition-opacity opacity-0';
           if (grid) {
             grid.classList.remove('ma-grid-busy');
@@ -1275,6 +1284,7 @@
             var timeOpt = DEDICATIONS[i];
             plan = { goal: goal, months: paceOpt.label, dedicated: timeOpt.label, capital: recommendCapital(goal, paceOpt.weight, timeOpt.weight) };
             P.setLs('cc_accel', JSON.stringify(plan));
+            window.CCMembro.progresso('plano', plan);
             stage = 'result';
             render();
           }

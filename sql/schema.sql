@@ -177,3 +177,36 @@ CREATE TABLE IF NOT EXISTS membro_progresso (
   atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (email, funil_id, chave)
 );
+
+CREATE TABLE IF NOT EXISTS cashclub_access_sent (
+  email TEXT PRIMARY KEY,
+  tx_id TEXT,
+  value NUMERIC,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS cashclub_email_log (
+  email TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (email, kind)
+);
+
+CREATE TABLE IF NOT EXISTS cashclub_recovery (
+  email TEXT NOT NULL,
+  product_code TEXT NOT NULL,
+  status TEXT,
+  tx TEXT,
+  name TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  email1_at TIMESTAMPTZ,
+  email2_at TIMESTAMPTZ,
+  recovered_at TIMESTAMPTZ,
+  PRIMARY KEY (email, product_code)
+);
+
+CREATE TABLE IF NOT EXISTS cashclub_email_suppression (
+  email TEXT PRIMARY KEY,
+  reason TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

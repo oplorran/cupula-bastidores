@@ -41,6 +41,8 @@ const {
 } = require('../membros/store');
 const { conteudoVireon } = require('../funis/vireon-conteudo');
 const { conteudoCashClub } = require('../funis/cashclub-conteudo');
+const { shortHash } = require('../email/uid');
+const { suprimirEmail } = require('../email/store');
 
 async function resolverFunil(req) {
   const peloCaminho = await funilPorCaminho(req.path);
@@ -407,6 +409,14 @@ function montarRotas(app) {
       nome: venda.nome_comprador,
       vendaId: venda.transaction_id,
     });
+    if (funil.id === 'cash-club-en') {
+      const atual = await lerProgresso(email, funil.id);
+      const login = (atual && atual.login) || {};
+      await gravarProgresso(email, funil.id, 'login', {
+        at: new Date().toISOString(),
+        count: Number(login.count || 0) + 1,
+      });
+    }
     const id = await criarSessao('membro', email, { funil_id: funil.id });
     res.cookie(cookieNome('membro'), id, cookieOpts('membro'));
     res.json({ ok: true, email, funil_id: funil.id });
@@ -445,6 +455,21 @@ function montarRotas(app) {
 
   app.get(['/afiliados', '/afiliados/'], (_req, res) => {
     res.sendFile(path.join(__dirname, '../../public/afiliados/index.html'));
+  });
+
+  app.get(['/u', '/cash-club-en/u'], async (req, res) => {
+    const email = String(req.query.e || '').trim().toLowerCase();
+    const k = String(req.query.k || '');
+    const ok = !!email && k === shortHash(email);
+    if (!ok) {
+      return res.status(400).type('html').send('<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;background:#090909;color:#fff;display:grid;place-items:center;height:100vh;margin:0">Invalid link.</body>');
+    }
+    try {
+      await suprimirEmail(email, 'unsubscribe');
+    } catch (e) {
+      console.error('[unsub]', e.message);
+    }
+    res.type('html').send('<!doctype html><meta charset="utf-8"><title>Unsubscribed</title><body style="font-family:system-ui;background:#090909;color:#eaeaea;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center;max-width:360px;padding:24px"><div style="display:inline-block;background:#a8ff16;color:#090909;font-weight:900;padding:8px 14px;border-radius:10px;margin-bottom:18px">Cash Club</div><h1 style="font-size:20px;margin:0 0 8px">You are unsubscribed</h1><p style="color:#888;font-size:14px;line-height:1.6;margin:0">You will not receive any more e-mails from us. You can close this page.</p></div></body>');
   });
 }
 

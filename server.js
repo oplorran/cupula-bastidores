@@ -10,6 +10,7 @@ const { funilPorHost, prefixoDoFunil, entradaDoHost } = require('./src/catalogo/
 const { montarRotas } = require('./src/http/rotas');
 const { montarRotasAdmin } = require('./src/http/rotas-admin');
 const { catchUpPurchases } = require('./src/perfectpay/webhook');
+const emailScheduler = require('./src/email/scheduler');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3080);
@@ -65,6 +66,14 @@ app.get(['/cash-club-en/hotwt/:step', '/cash-club-en/hotwt/:step/'], (req, res) 
   }
   res.sendFile(path.join(PUBLIC, 'funis/cash-club-en/hotwt', arquivo, 'index.html'));
 });
+app.get(['/cash-club-en/r', '/cash-club-en/r/'], (_req, res) => {
+  res.sendFile(path.join(PUBLIC, 'funis/cash-club-en/r/index.html'));
+});
+['login', 'inicio', 'trade', 'perfil', 'ranking', 'accelerator'].forEach((nome) => {
+  app.get(['/cash-club-en/app/' + nome, '/cash-club-en/app/' + nome + '/'], (_req, res) => {
+    res.sendFile(path.join(PUBLIC, 'funis/cash-club-en/app', nome + '.html'));
+  });
+});
 app.use('/cash-club-en', express.static(path.join(PUBLIC, 'funis/cash-club-en')));
 
 app.get('/', (_req, res) => {
@@ -82,6 +91,7 @@ async function iniciar() {
   setInterval(() => {
     catchUpPurchases().catch((err) => console.error('catch-up', err.message));
   }, 5 * 60 * 1000);
+  emailScheduler.start();
   app.listen(PORT, () => {
     console.log(`cupula-catalogo em http://localhost:${PORT}`);
   });

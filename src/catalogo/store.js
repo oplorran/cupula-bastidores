@@ -49,6 +49,7 @@ async function funilPorCaminho(pathname) {
   if (p === '/instagram-en' || p.startsWith('/instagram-en/')) return funilPorId('instagram-en');
   if (p === '/vireon-en' || p.startsWith('/vireon-en/')) return funilPorId('vireon-en');
   if (p === '/cash-club-en' || p.startsWith('/cash-club-en/')) return funilPorId('cash-club-en');
+  if (p === '/r' || p.startsWith('/r/') || p === '/u' || p.startsWith('/u?')) return funilPorId('cash-club-en');
   return null;
 }
 
