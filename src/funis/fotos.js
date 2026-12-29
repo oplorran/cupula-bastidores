@@ -220,6 +220,7 @@ function extrairPerfilInstagram(j) {
     || '';
   const anon = u.has_anonymous_profile_picture === true;
   return {
+    pk: String(u.pk || u.id || u.user_id || ''),
     username: String(u.username || '').replace(/^@/, ''),
     full_name: u.full_name || '',
     posts: Number(u.media_count || (u.edge_owner_to_timeline_media && u.edge_owner_to_timeline_media.count) || 0) || 0,
@@ -228,6 +229,37 @@ function extrairPerfilInstagram(j) {
     is_private: !!u.is_private,
     is_verified: !!u.is_verified,
     pic: anon ? '' : pic,
+  };
+}
+
+function hostRealtime() {
+  return 'real-time-instagram-scraper-api1.p.rapidapi.com';
+}
+
+async function realtimeGet(caminho, params) {
+  const key = chaveInstagram();
+  if (!key) return null;
+  const host = hostRealtime();
+  const qs = new URLSearchParams(params || {}).toString();
+  const r = await fetchTimeout('https://' + host + caminho + (qs ? '?' + qs : ''), 15000, {
+    headers: { 'x-rapidapi-key': key, 'x-rapidapi-host': host },
+  });
+  if (!r || !r.ok) return null;
+  const j = await r.json().catch(() => null);
+  if (!j || j.status === 'error') return null;
+  if (j.data !== undefined && j.data !== null && j.data !== '') return j.data;
+  return j;
+}
+
+async function montarHitPerfil(perfil) {
+  let img = null;
+  if (perfil.pic) img = await baixarImagemHttp(perfil.pic);
+  return {
+    ok: true,
+    fonte: img ? 'real' : 'fallback',
+    buf: img ? img.buf : null,
+    mime: img ? img.mime : null,
+    perfil,
   };
 }
 
@@ -264,21 +296,19 @@ async function buscarPerfilInstagram(username) {
       const j = await r.json().catch(() => null);
       const perfil = extrairPerfilInstagram(j);
       if (perfil && (perfil.username || perfil.full_name || perfil.pic)) {
-        let img = null;
-        if (perfil.pic) img = await baixarImagemHttp(perfil.pic);
-        const hit = {
-          ok: true,
-          fonte: img ? 'real' : 'fallback',
-          buf: img ? img.buf : null,
-          mime: img ? img.mime : null,
-          perfil,
-        };
+        const hit = await montarHitPerfil(perfil);
         gravarCache(chave, hit);
         return hit;
       }
-      const miss = { ok: false, fonte: 'fallback', notFound: true };
-      gravarCache(chave, miss);
-      return miss;
+    }
+  } catch { /* fallback abaixo */ }
+  try {
+    const data = await realtimeGet('/v1/user_info', { username_or_id: u });
+    const perfil = extrairPerfilInstagram(data && (data.user || data));
+    if (perfil && (perfil.username || perfil.full_name || perfil.pic)) {
+      const hit = await montarHitPerfil(perfil);
+      gravarCache(chave, hit);
+      return hit;
     }
   } catch { /* fallback */ }
   const miss = { ok: false, fonte: 'fallback' };
@@ -291,9 +321,71 @@ function listaSeguidores(j) {
   if (Array.isArray(j)) return j;
   if (Array.isArray(j.users)) return j.users;
   if (Array.isArray(j.followers)) return j.followers;
+  if (Array.isArray(j.following)) return j.following;
+  if (Array.isArray(j.items)) return j.items;
   if (j.data && Array.isArray(j.data.users)) return j.data.users;
   if (j.data && Array.isArray(j.data.followers)) return j.data.followers;
+  if (j.data && Array.isArray(j.data.following)) return j.data.following;
+  if (j.data && Array.isArray(j.data.items)) return j.data.items;
+  if (j.edge_follow && Array.isArray(j.edge_follow.edges)) return j.edge_follow.edges.map((e) => (e && e.node) || e);
+  if (j.edge_followed_by && Array.isArray(j.edge_followed_by.edges)) return j.edge_followed_by.edges.map((e) => (e && e.node) || e);
   if (Array.isArray(j.data)) return j.data;
+  return [];
+}
+
+function normalizarPessoas(arr) {
+  return (arr || []).map((item) => {
+    const usernameSeg = String((item && item.username) || '').replace(/^@/, '').toLowerCase();
+    const pic = picDoUsuario(item);
+    if (usernameSeg && pic) gravarCache('igpic:' + usernameSeg, { url: pic });
+    return {
+      username: usernameSeg,
+      full_name: String((item && item.full_name) || '').trim(),
+      pic,
+    };
+  }).filter((item) => item.username);
+}
+
+async function listaRealtime(caminho, id) {
+  if (!id) return [];
+  try {
+    const data = await realtimeGet(caminho, { username_or_id: id, count: '50' });
+    return normalizarPessoas(listaSeguidores(data));
+  } catch {
+    return [];
+  }
+}
+
+async function listaStable(username, data) {
+  const key = chaveInstagram();
+  if (!key || !username) return [];
+  const host = 'instagram-scraper-stable-api.p.rapidapi.com';
+  for (let tentativa = 0; tentativa < 2; tentativa += 1) {
+    try {
+      const body = new URLSearchParams({
+        username_or_url: 'https://www.instagram.com/' + username + '/',
+        data,
+        amount: '50',
+      }).toString();
+      const r = await fetchTimeout('https://' + host + '/get_ig_user_followers_v2.php', 12000, {
+        method: 'POST',
+        headers: {
+          'x-rapidapi-key': key,
+          'x-rapidapi-host': host,
+          'content-type': 'application/x-www-form-urlencoded',
+        },
+        body,
+      });
+      if (!r || !r.ok) continue;
+      const j = await r.json().catch(() => null);
+      if (j && j.error && /try again/i.test(String(j.error))) {
+        await new Promise((ok) => setTimeout(ok, 1200));
+        continue;
+      }
+      const lista = normalizarPessoas(listaSeguidores(j));
+      if (lista.length) return lista;
+    } catch { /* próxima tentativa */ }
+  }
   return [];
 }
 
@@ -306,46 +398,47 @@ function picDoUsuario(u) {
     || '';
 }
 
-async function buscarSeguidoresInstagram(username) {
+async function buscarSeguidoresInstagram(username, pk, privado) {
   const u = String(username || '').replace(/^@/, '').toLowerCase();
   const chave = 'igf:' + u;
   const cached = lerCache(chave);
   if (cached) return cached.lista || [];
   const key = chaveInstagram();
   if (!key || !u) return [];
-  const host = 'instagram-scraper-stable-api.p.rapidapi.com';
-  try {
-    const body = new URLSearchParams({
-      username_or_url: 'https://www.instagram.com/' + u + '/',
-      data: 'followers',
-      amount: '12',
-    }).toString();
-    const r = await fetchTimeout('https://' + host + '/get_ig_user_followers_v2.php', 10000, {
-      method: 'POST',
-      headers: {
-        'x-rapidapi-key': key,
-        'x-rapidapi-host': host,
-        'content-type': 'application/x-www-form-urlencoded',
-      },
-      body,
-    });
-    if (!r || !r.ok) return [];
-    const j = await r.json().catch(() => null);
-    const lista = listaSeguidores(j).map((item) => {
-      const usernameSeg = String((item && item.username) || '').replace(/^@/, '').toLowerCase();
-      const pic = picDoUsuario(item);
-      if (usernameSeg && pic) gravarCache('igpic:' + usernameSeg, { url: pic });
-      return {
-        username: usernameSeg,
-        full_name: String((item && item.full_name) || '').trim(),
-        pic,
-      };
-    }).filter((item) => item.username);
-    if (lista.length) gravarCache(chave, { lista });
-    return lista;
-  } catch {
-    return [];
+  const id = String(pk || u);
+  let lista = [];
+  if (!privado) {
+    lista = await listaRealtime('/v1/user_following', id);
+    if (!lista.length && id !== u) lista = await listaRealtime('/v1/user_following', u);
+    if (!lista.length) lista = await listaStable(u, 'following');
+    if (!lista.length) lista = await listaRealtime('/v1/user_followers', id);
+    if (!lista.length) lista = await listaStable(u, 'followers');
   }
+  if (!lista.length) lista = await listaRealtime('/v1/similar_users_v2', id);
+  if (!lista.length && id !== u) lista = await listaRealtime('/v1/similar_users_v2', u);
+  if (lista.length) gravarCache(chave, { lista });
+  return lista;
+}
+
+const SEMENTE_SIMILAR = {
+  female: ['2730876', '29866126'],
+  male: ['1565065195'],
+};
+
+async function buscarSementeInstagram(wantGender) {
+  const want = wantGender === 'male' ? 'male' : 'female';
+  const chave = 'igseed:' + want;
+  const cached = lerCache(chave);
+  if (cached) return cached.lista || [];
+  const seeds = SEMENTE_SIMILAR[want] || [];
+  let lista = [];
+  for (let i = 0; i < seeds.length; i += 1) {
+    const parte = await listaRealtime('/v1/similar_users_v2', seeds[i]);
+    lista = lista.concat(parte);
+    if (lista.length >= 24) break;
+  }
+  if (lista.length) gravarCache(chave, { lista });
+  return lista;
 }
 
 function enviarArquivo(res, canal, urlPath) {
@@ -423,6 +516,7 @@ module.exports = {
   buscarFotoWhatsapp,
   buscarPerfilInstagram,
   buscarSeguidoresInstagram,
+  buscarSementeInstagram,
   servirFotoWhatsapp,
   servirFotoInstagram,
   urlFotoWhatsapp,

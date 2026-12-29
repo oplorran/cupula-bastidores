@@ -8,9 +8,11 @@ const {
   buscarFotoWhatsapp,
   buscarPerfilInstagram,
   buscarSeguidoresInstagram,
+  buscarSementeInstagram,
   urlFotoWhatsapp,
   urlFotoInstagram,
 } = require('./fotos');
+const { generoDoNome } = require('./genero-nome');
 
 function hash(texto) {
   const s = String(texto || '');
@@ -116,17 +118,6 @@ const CONTATOS_IG_MALE = [
   { name: 'mateus.r', full_name: 'Mateus Rocha' },
 ];
 
-const NOMES_FEMININOS = new Set(['amanda', 'carla', 'sofia', 'nina', 'maya', 'elena', 'chloe', 'laura', 'julia', 'beatriz', 'camila', 'larissa', 'ana', 'maria', 'jessica', 'sarah', 'emma', 'olivia', 'mia', 'sophia']);
-const NOMES_MASCULINOS = new Set(['bruno', 'diego', 'lucas', 'ryan', 'noah', 'pedro', 'rafael', 'gabriel', 'thiago', 'andre', 'felipe', 'mateus', 'joao', 'john', 'james', 'michael', 'david', 'daniel', 'chris', 'mike']);
-
-function generoDoNome(nome, username) {
-  const bruto = String(nome || username || '').toLowerCase().replace(/[^a-zà-ÿ\s.]/g, ' ');
-  const primeiro = bruto.split(/[\s.]+/).filter(Boolean)[0] || '';
-  if (NOMES_FEMININOS.has(primeiro)) return 'female';
-  if (NOMES_MASCULINOS.has(primeiro)) return 'male';
-  return '';
-}
-
 function conversasInstagram(username, gender) {
   const u = String(username || 'perfil').replace(/^@/, '').toLowerCase() || 'perfil';
   const g = generoAlvo(gender);
@@ -143,10 +134,31 @@ function conversasInstagram(username, gender) {
   }));
 }
 
+function escolherPessoasReais(seguidores, gender, alvo) {
+  const g = generoAlvo(gender);
+  const want = g === 'female' ? 'male' : 'female';
+  const alvoUser = String(alvo || '').replace(/^@/, '').toLowerCase();
+  const vistos = new Set();
+  const comFoto = [];
+  (seguidores || []).forEach((p) => {
+    if (!p || !p.username || !p.pic || vistos.has(p.username) || p.username === alvoUser) return;
+    vistos.add(p.username);
+    comFoto.push(p);
+  });
+  const oposto = [];
+  const desconhecido = [];
+  comFoto.forEach((p) => {
+    const gd = generoDoNome(p.full_name, p.username);
+    if (gd === want) oposto.push(p);
+    else if (!gd && String(p.full_name || '').trim().split(/\s+/).filter(Boolean).length >= 2) desconhecido.push(p);
+  });
+  return (oposto.length >= 6 ? oposto : oposto.concat(desconhecido)).slice(0, 12);
+}
+
 function conversasDeSeguidores(username, gender, seguidores) {
   const u = String(username || 'perfil').replace(/^@/, '').toLowerCase() || 'perfil';
   const g = generoAlvo(gender);
-  return seguidores.slice(0, 12).map((pessoa, i) => {
+  return escolherPessoasReais(seguidores, g, u).map((pessoa, i) => {
     const genderContato = generoDoNome(pessoa.full_name, pessoa.username) || (g === 'female' ? 'male' : 'female');
     return {
       id: 'd' + (i + 1),
@@ -213,7 +225,7 @@ function perfilInstagram(username, gender) {
     avatar_fonte: 'consulta',
     conversas: conversasInstagram(u, g),
     conversas_fonte: 'acervo',
-    versao: 2,
+    versao: 4,
     galeria: galeria('instagram', g),
     stats: {
       mensagens: faixa(h, 48, 160),
@@ -249,16 +261,24 @@ async function consultaInstagram(username, gender) {
       if (foto.perfil.posts) perfil.posts = foto.perfil.posts;
       if (foto.perfil.followers) perfil.followers = foto.perfil.followers;
       if (foto.perfil.following) perfil.following = foto.perfil.following;
+      if (foto.perfil.pk) perfil.pk = foto.perfil.pk;
       perfil.is_private = !!foto.perfil.is_private;
       perfil.is_verified = !!foto.perfil.is_verified;
     }
     perfil.found = !!(foto && foto.perfil);
     perfil.busy = !!(foto && foto.busy);
     perfil.avatar_fonte = foto && foto.buf ? 'real' : 'acervo';
-    if (perfil.found && !perfil.is_private) {
-      const seguidores = await buscarSeguidoresInstagram(perfil.username);
-      if (seguidores.length) {
-        perfil.conversas = conversasDeSeguidores(perfil.username, perfil.gender, seguidores);
+    if (perfil.found) {
+      let seguidores = await buscarSeguidoresInstagram(perfil.username, perfil.pk, perfil.is_private);
+      const want = perfil.gender === 'female' ? 'male' : 'female';
+      const opostos = seguidores.filter((p) => p && p.pic && generoDoNome(p.full_name, p.username) === want).length;
+      if (opostos < 6) {
+        const semente = await buscarSementeInstagram(want);
+        if (semente.length) seguidores = seguidores.concat(semente);
+      }
+      const conversasReais = conversasDeSeguidores(perfil.username, perfil.gender, seguidores);
+      if (conversasReais.length) {
+        perfil.conversas = conversasReais;
         perfil.conversas_fonte = 'real';
       }
     }
@@ -267,7 +287,7 @@ async function consultaInstagram(username, gender) {
     perfil.found = false;
     perfil.busy = false;
   }
-  perfil.versao = 2;
+  perfil.versao = 4;
   return perfil;
 }
 

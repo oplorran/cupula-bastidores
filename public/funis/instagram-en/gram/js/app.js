@@ -149,7 +149,7 @@
   }
   function carregarPerfil() {
     var atual = perfil();
-    if (atual && atual.username && String(atual.username) === String(phone()) && atual.conversas && atual.versao === 2) {
+    if (atual && atual.username && String(atual.username) === String(phone()) && atual.conversas && atual.versao === 4) {
       marcarContaPrivada(atual);
       return Promise.resolve(atual);
     }

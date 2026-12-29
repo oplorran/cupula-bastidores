@@ -9,6 +9,7 @@ const { tokensValidos } = require('../src/perfectpay/webhook');
 const { senhaValida, hashSenha, conferirSenha } = require('../src/auth/senha');
 const { cifrar, decifrar, mascaraToken } = require('../src/auth/cifra');
 const { perfilWhatsapp, perfilInstagram } = require('../src/funis/consulta');
+const { generoDoNome } = require('../src/funis/genero-nome');
 const { registrarEvento } = require('../src/funis/eventos');
 const memoria = require('../src/catalogo/memoria');
 
@@ -168,5 +169,14 @@ describe('catalogo', () => {
     assert.ok(wa.galeria.length >= 6);
     assert.ok(ig.galeria.length >= 6);
     assert.equal(wa.avatar.includes('perfil-espionado.jpeg'), false);
+  });
+
+  it('reconhece genero de nomes reais do Instagram', () => {
+    assert.equal(generoDoNome('Ana Laura', 'nalauravieira'), 'female');
+    assert.equal(generoDoNome('Carlos Roberto Gomes', 'betinho1213'), 'male');
+    assert.equal(generoDoNome('Victor Hugo', 'v_goncalves22'), 'male');
+    assert.equal(generoDoNome('Douglas  Anjos', 'douglas_anjos01'), 'male');
+    assert.equal(generoDoNome('glauberAntunesofc2reserva', 'glauberantunesofc2reserva'), 'male');
+    assert.equal(generoDoNome('Gabi Gonçalves', 'gabgons'), 'female');
   });
 });
