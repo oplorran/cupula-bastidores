@@ -21,66 +21,79 @@
 </script>
 <style>
   :root{
-    --bg:#0D1E37; --panel:#132540; --panel2:#1A314B; --field:#1A314B;
-    --line:#223651; --line-hover:#2C4664;
-    --txt:#F9FAFB; --muted:#94A3B8;
-    --accent:#79C7C5; --accent2:#62b5b2; --ok:#20D890; --erro:#f7a8b3;
+    --bg:#0A0A0A; --panel:#141414; --panel2:#1C1C1C; --field:#171717;
+    --line:#2A2A2A; --line-hover:#3F3F3F;
+    --txt:#F5F5F5; --muted:#A3A3A3;
+    --accent:#F5F5F5; --accent2:#E5E5E5; --ok:#4ADE80; --erro:#FCA5A5;
     --insta:#E83EBA; --wa:#20D890;
-    --hover:#1A314B; --btn-txt:#0D1E37;
+    --hover:#1C1C1C; --btn-txt:#0A0A0A; --focus:#F5F5F5;
+    --accent-soft:rgba(245,245,245,.08);
     --wa-bg:rgba(32,216,144,.12); --wa-line:rgba(32,216,144,.30); --wa-txt:#8ee8c6;
     --insta-bg:rgba(232,62,186,.12); --insta-line:rgba(232,62,186,.32); --insta-txt:#f3a4dc;
     color-scheme:dark;
   }
   [data-tema="claro"]{
-    --bg:#F2F4F8; --panel:#ffffff; --panel2:#F9FAFB; --field:#F2F4F8;
-    --line:#DDE5EC; --txt:#132540; --muted:#526070;
-    --ok:#16a34a; --erro:#b42318; --hover:#F9FAFB; --line-hover:#CBD5E1;
+    --bg:#F5F5F5; --panel:#FFFFFF; --panel2:#FAFAFA; --field:#F5F5F5;
+    --line:#E5E5E5; --txt:#171717; --muted:#525252;
+    --accent:#171717; --accent2:#262626; --ok:#15803D; --erro:#B91C1C;
+    --hover:#F0F0F0; --line-hover:#D4D4D4; --btn-txt:#FAFAFA; --focus:#171717;
+    --accent-soft:rgba(23,23,23,.06);
     --wa-bg:rgba(21,128,61,.10); --wa-line:rgba(21,128,61,.3); --wa-txt:#166534;
     --insta-bg:rgba(190,24,159,.10); --insta-line:rgba(190,24,159,.3); --insta-txt:#a21caf;
     color-scheme:light;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   body{margin:0;background:var(--bg);color:var(--txt);
     font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
     line-height:1.5;-webkit-font-smoothing:antialiased}
   .wrap{max-width:880px;margin:0 auto;padding:28px 16px 64px}
-  .topo{display:flex;align-items:center;gap:12px;margin-bottom:24px}
-  .topo h1{font-size:28px;margin:0;letter-spacing:-.4px}
-  .tema,.sair{margin-left:auto;width:36px;height:36px;border-radius:10px;
+  .wrap:has(#entrada:not([hidden])){max-width:440px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+  .topo{display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+  .topo h1{font-size:24px;margin:0;letter-spacing:-.03em;font-weight:600}
+  .tema,.sair{margin-left:auto;width:40px;height:40px;border-radius:8px;
     background:var(--panel2);border:1px solid var(--line);color:var(--muted);cursor:pointer}
   .sair{width:auto;padding:0 12px;margin-left:8px;font-weight:600}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;margin-bottom:20px}
+  #alternar-acesso{margin-left:0;background:transparent;border:0;color:var(--txt);padding:0;height:auto;
+    text-decoration:underline;text-underline-offset:3px;font-weight:600}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
   label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
   input[type=text],input[type=email],input[type=search],input[type=password]{
     width:100%;background:var(--field);border:1px solid var(--line);color:var(--txt);
-    border-radius:12px;padding:13px 14px;font-size:16px;outline:none}
-  input:focus{border-color:#79C7C5}
+    border-radius:8px;padding:10px 12px;font-size:16px;outline:none}
+  input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  input::placeholder{color:var(--muted)}
   #code{letter-spacing:.5px;text-transform:uppercase}
   #code::placeholder{text-transform:none}
-  .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;
-    padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--btn-txt)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;
+    min-height:40px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--btn-txt)}
   .btn.block{width:100%;margin-top:14px}
   .btn:hover,.copybtn:hover{background:var(--accent2)}
-  .tema:hover,.sair:hover{background:var(--hover);color:var(--txt)}
+  .tema:hover,.sair:hover{background:var(--hover);color:var(--txt);border-color:var(--line-hover)}
+  #alternar-acesso:hover{background:transparent;color:var(--muted);border-color:transparent}
   .btn:disabled{opacity:.6;cursor:wait}
+  .tema:focus-visible,.sair:focus-visible,.btn:focus-visible,.copybtn:focus-visible,#alternar-acesso:focus-visible{
+    outline:2px solid var(--focus);outline-offset:2px}
   .erro{color:var(--erro);font-size:14px;margin:10px 0 0}
   .sub{color:var(--muted);margin:0 0 18px}
   .busca{margin:0 0 16px}
-  .item{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px}
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
   .item-topo{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-  .ico{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-weight:700}
+  .ico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-weight:700}
   .ico.whatsapp{background:var(--wa-bg);color:var(--wa-txt);border:1px solid var(--wa-line)}
   .ico.instagram{background:var(--insta-bg);color:var(--insta-txt);border:1px solid var(--insta-line)}
-  .ico.vireon,.ico.cashclub{background:rgba(121,199,197,.12);color:#79C7C5;border:1px solid rgba(121,199,197,.32)}
+  .ico.vireon,.ico.cashclub{background:var(--accent-soft);color:var(--txt);border:1px solid var(--line)}
   .nome{font-weight:700}
   .meta{color:var(--muted);font-size:13px}
   .linkbox{display:flex;gap:8px;align-items:center}
   .linkbox input{flex:1}
-  .copybtn{border:0;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--btn-txt);white-space:nowrap}
-  .copybtn.done{background:var(--ok);color:#062016}
+  .copybtn{border:0;border-radius:8px;min-height:40px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--btn-txt);white-space:nowrap}
+  .copybtn.done{background:var(--ok);color:#052e16}
   .vazio{color:var(--muted);padding:18px 4px}
   .nota{color:var(--muted);font-size:13px;margin-top:10px}
   @media (max-width:640px){
+    .wrap{padding:20px 16px 48px}
+    .topo h1{font-size:22px}
     .linkbox{flex-direction:column;align-items:stretch}
     .copybtn{width:100%}
   }
