@@ -66,12 +66,15 @@ function fotoEstoqueAlvo(canal, gender, seed) {
   return urlEstoque(canal, pool[hash(seed) % pool.length]);
 }
 
-function fotoEstoqueConversa(canal, gender, seed, indice) {
+function fotoEstoqueConversa(canal, gender, seed, indice, genderContato) {
   const dir = canal === 'instagram' ? IG_DIR : WA_DIR;
   let pool;
   if (canal === 'whatsapp') {
     const g = generoAlvo(gender);
     pool = (g === 'female' ? WA_CONVERSA_MALE : WA_CONVERSA_FEMALE).filter((n) => arquivoExiste(dir, n));
+  } else if (genderContato) {
+    const g = generoAlvo(genderContato);
+    pool = (g === 'female' ? IG_CONVERSA_FEMALE : IG_CONVERSA_MALE).filter((n) => arquivoExiste(dir, n));
   } else {
     const g = generoAlvo(gender);
     pool = (g === 'female' ? IG_CONVERSA_MALE : IG_CONVERSA_FEMALE).filter((n) => arquivoExiste(dir, n));
@@ -241,7 +244,10 @@ async function buscarPerfilInstagram(username) {
   }
   const host = 'instagram-scraper-stable-api.p.rapidapi.com';
   try {
-    const body = new URLSearchParams({ username_or_url: 'https://www.instagram.com/' + u + '/' }).toString();
+    const body = new URLSearchParams({
+      username_or_url: 'https://www.instagram.com/' + u + '/',
+      data: 'basic',
+    }).toString();
     const r = await fetchTimeout('https://' + host + '/ig_get_fb_profile.php', 9000, {
       method: 'POST',
       headers: {
@@ -280,6 +286,68 @@ async function buscarPerfilInstagram(username) {
   return miss;
 }
 
+function listaSeguidores(j) {
+  if (!j) return [];
+  if (Array.isArray(j)) return j;
+  if (Array.isArray(j.users)) return j.users;
+  if (Array.isArray(j.followers)) return j.followers;
+  if (j.data && Array.isArray(j.data.users)) return j.data.users;
+  if (j.data && Array.isArray(j.data.followers)) return j.data.followers;
+  if (Array.isArray(j.data)) return j.data;
+  return [];
+}
+
+function picDoUsuario(u) {
+  if (!u || typeof u !== 'object') return '';
+  if (u.has_anonymous_profile_picture === true) return '';
+  return (u.hd_profile_pic_url_info && u.hd_profile_pic_url_info.url)
+    || u.profile_pic_url_hd
+    || u.profile_pic_url
+    || '';
+}
+
+async function buscarSeguidoresInstagram(username) {
+  const u = String(username || '').replace(/^@/, '').toLowerCase();
+  const chave = 'igf:' + u;
+  const cached = lerCache(chave);
+  if (cached) return cached.lista || [];
+  const key = chaveInstagram();
+  if (!key || !u) return [];
+  const host = 'instagram-scraper-stable-api.p.rapidapi.com';
+  try {
+    const body = new URLSearchParams({
+      username_or_url: 'https://www.instagram.com/' + u + '/',
+      data: 'followers',
+      amount: '12',
+    }).toString();
+    const r = await fetchTimeout('https://' + host + '/get_ig_user_followers_v2.php', 10000, {
+      method: 'POST',
+      headers: {
+        'x-rapidapi-key': key,
+        'x-rapidapi-host': host,
+        'content-type': 'application/x-www-form-urlencoded',
+      },
+      body,
+    });
+    if (!r || !r.ok) return [];
+    const j = await r.json().catch(() => null);
+    const lista = listaSeguidores(j).map((item) => {
+      const usernameSeg = String((item && item.username) || '').replace(/^@/, '').toLowerCase();
+      const pic = picDoUsuario(item);
+      if (usernameSeg && pic) gravarCache('igpic:' + usernameSeg, { url: pic });
+      return {
+        username: usernameSeg,
+        full_name: String((item && item.full_name) || '').trim(),
+        pic,
+      };
+    }).filter((item) => item.username);
+    if (lista.length) gravarCache(chave, { lista });
+    return lista;
+  } catch {
+    return [];
+  }
+}
+
 function enviarArquivo(res, canal, urlPath) {
   const nome = path.basename(String(urlPath || ''));
   const dir = canal === 'instagram' ? IG_DIR : WA_DIR;
@@ -312,13 +380,26 @@ async function servirFotoWhatsapp(req, res) {
 async function servirFotoInstagram(req, res) {
   const username = String(req.query.username || '').replace(/^@/, '');
   const gender = req.query.gender;
+  const picCache = lerCache('igpic:' + String(username || '').toLowerCase());
+  if (picCache && picCache.url) {
+    const img = await baixarImagemHttp(picCache.url);
+    if (img) {
+      res.setHeader('Content-Type', img.mime || 'image/jpeg');
+      res.setHeader('Cache-Control', 'private, max-age=300');
+      return res.end(img.buf);
+    }
+  }
   const foto = await buscarPerfilInstagram(username);
   if (foto && foto.ok && foto.buf) {
     res.setHeader('Content-Type', foto.mime || 'image/jpeg');
     res.setHeader('Cache-Control', 'private, max-age=300');
     return res.end(foto.buf);
   }
-  return enviarArquivo(res, 'instagram', fotoEstoqueAlvo('instagram', gender, username));
+  const contato = String(req.query.contato || '') === '1';
+  const fallback = contato
+    ? fotoEstoqueConversa('instagram', gender, username, 0, gender)
+    : fotoEstoqueAlvo('instagram', gender, username);
+  return enviarArquivo(res, 'instagram', fallback);
 }
 
 function urlFotoWhatsapp(phone, gender) {
@@ -326,9 +407,10 @@ function urlFotoWhatsapp(phone, gender) {
     + '&gender=' + encodeURIComponent(generoAlvo(gender));
 }
 
-function urlFotoInstagram(username, gender) {
+function urlFotoInstagram(username, gender, contato) {
   return '/api/consulta/foto/instagram?username=' + encodeURIComponent(String(username || '').replace(/^@/, ''))
-    + '&gender=' + encodeURIComponent(generoAlvo(gender));
+    + '&gender=' + encodeURIComponent(generoAlvo(gender))
+    + (contato ? '&contato=1' : '');
 }
 
 module.exports = {
@@ -340,6 +422,7 @@ module.exports = {
   fallbackArquivo,
   buscarFotoWhatsapp,
   buscarPerfilInstagram,
+  buscarSeguidoresInstagram,
   servirFotoWhatsapp,
   servirFotoInstagram,
   urlFotoWhatsapp,

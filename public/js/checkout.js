@@ -86,6 +86,10 @@
     return '';
   }
 
+  function destravar() {
+    travado = false;
+  }
+
   function ir(planoNome) {
     if (travado) return;
     travado = true;
@@ -94,7 +98,7 @@
       var url = montarCheckout(plano);
       if (!url) {
         var next = proximoPasso();
-        travado = false;
+        destravar();
         if (next) {
           window.location.href = next + (location.search || '');
           return;
@@ -103,8 +107,10 @@
         return;
       }
       if (window.CCPixel) window.CCPixel.initiateCheckout(plano);
+      try { sessionStorage.setItem('cc_checkout_saindo', '1'); } catch (e) {}
       setTimeout(function () { window.location.href = url; }, 250);
-    });
+      setTimeout(destravar, 5000);
+    }).catch(destravar);
   }
 
   function assumir() {
@@ -146,6 +152,8 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', assumir);
   window.addEventListener('load', assumir);
+  window.addEventListener('pageshow', destravar);
+  window.addEventListener('pagehide', destravar);
   setTimeout(assumir, 0);
   setTimeout(assumir, 400);
 })();

@@ -58,8 +58,24 @@
     var men = ['men1.jpg', 'men2.jpg', 'men3.jpg', 'men4.jpg', 'men5.jpg', 'men6.jpg', 'men7.jpg', 'men8.jpg'];
     return (g === 'female' ? men : women).map(function (n) { return '/instagram-en/imagens/' + n; });
   }
+  function marcarContaPrivada(p) {
+    var privado = !!(p && p.is_private);
+    document.documentElement.classList.toggle('ig-privado', privado);
+    if (document.body) document.body.classList.toggle('ig-privado', privado);
+  }
+  function garantirCssBlurPrivado() {
+    if (document.getElementById('igPrivBlurCss')) return;
+    var s = document.createElement('style');
+    s.id = 'igPrivBlurCss';
+    s.textContent = 'html.ig-privado .cv-av img,html.ig-privado #lcAv,html.ig-privado .lc-av img{filter:blur(7px)!important;-webkit-filter:blur(7px)!important;clip-path:circle(50%);transform:scale(1.08)}';
+    (document.head || document.documentElement).appendChild(s);
+  }
   function buscarPerfil() {
-    return fetch(consultaUrl()).then(function (r) { return r.json(); });
+    garantirCssBlurPrivado();
+    return fetch(consultaUrl()).then(function (r) { return r.json(); }).then(function (p) {
+      marcarContaPrivada(p);
+      return p;
+    });
   }
   function buscarGeo() {
     return fetch('/api/geo?lang=en').then(function (r) { return r.json(); }).catch(function () { return { success: false }; });

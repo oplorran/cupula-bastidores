@@ -142,9 +142,15 @@
       return null;
     }).catch(function () { return null; });
   }
+  function marcarContaPrivada(p) {
+    var privado = !!(p && p.is_private);
+    document.documentElement.classList.toggle('ig-privado', privado);
+    if (document.body) document.body.classList.toggle('ig-privado', privado);
+  }
   function carregarPerfil() {
     var atual = perfil();
-    if (atual && atual.username && String(atual.username) === String(phone()) && atual.conversas) {
+    if (atual && atual.username && String(atual.username) === String(phone()) && atual.conversas && atual.versao === 2) {
+      marcarContaPrivada(atual);
       return Promise.resolve(atual);
     }
     return fetch('/api/consulta/instagram?username=' + encodeURIComponent(phone()) + '&gender=' + encodeURIComponent(gender() || 'male'))
@@ -152,6 +158,7 @@
       .then(function (p) {
         setPerfil(p || {});
         if (p && p.username) P.setLs('cc_gram_alvo', p.username);
+        marcarContaPrivada(p);
         return p || {};
       });
   }
@@ -201,7 +208,7 @@
     var faces = porId('egFaces');
     if (faces) {
       faces.innerHTML = conversas().slice(0, 4).map(function (c, i) {
-        return '<img src="' + fotoContato(c, i) + '" alt="">';
+        return '<img class="seg-foto" src="' + fotoContato(c, i) + '" alt="">';
       }).join('');
     }
     openM('emailGate');
@@ -772,7 +779,7 @@
       var row = document.createElement('div');
       row.id = 'igR' + i;
       row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-bottom:1px solid rgba(20,20,40,.06);opacity:0;transform:translateX(30px);transition:opacity .4s,transform .4s';
-      row.innerHTML = '<div style="position:relative;flex:none"><div style="width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid ' + (i < 3 ? '#d62976' : 'rgba(255,255,255,.1)') + '"><img src="' + fotoContato(c, i) + '" alt="" style="width:100%;height:100%;object-fit:cover"></div>'
+      row.innerHTML = '<div style="position:relative;flex:none"><div style="width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid ' + (i < 3 ? '#d62976' : 'rgba(255,255,255,.1)') + '"><img class="seg-foto" src="' + fotoContato(c, i) + '" alt="" style="width:100%;height:100%;object-fit:cover"></div>'
         + (i < 2 ? '<span style="position:absolute;bottom:0;right:0;width:12px;height:12px;border-radius:50%;background:#44B700;color:#fff;border:2px solid #FFFFFF"></span>' : '') + '</div>'
         + '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:700;color:#15151F"><span style="filter:blur(5px);user-select:none">' + primeiroNome(c) + '</span></span><span style="font-size:11px;color:rgba(21,21,31,.495)">' + TIMES[i % TIMES.length] + '</span></div>'
         + '<div style="font-size:13px;color:rgba(21,21,31,.63);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;filter:blur(4px);user-select:none">' + PREVIEWS[i % PREVIEWS.length] + '</div>'
@@ -880,7 +887,7 @@
         b.className = 'blip';
         b.style.left = (50 + Math.cos(ang) * rad) + '%';
         b.style.top = (50 + Math.sin(ang) * rad) + '%';
-        b.innerHTML = '<div class="blip-av"><img src="' + fotoContato(c, i) + '" alt=""></div>'
+        b.innerHTML = '<div class="blip-av"><img class="seg-foto" src="' + fotoContato(c, i) + '" alt=""></div>'
           + '<span class="blip-n">' + (3 + ((i * 7) % 19)) + '</span>'
           + '<span class="blip-tag">' + censurar(primeiroNome(c)) + '</span>';
         wrap.appendChild(b);
@@ -893,7 +900,7 @@
       if (!c) return;
       var el = porId('scPop');
       if (!el) return;
-      el.innerHTML = '<img src="' + fotoContato(c, i) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
+      el.innerHTML = '<img class="seg-foto" src="' + fotoContato(c, i) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
         + '<div style="min-width:0"><div class="pp-t">⚠️ MESSAGE INTERCEPTED · ' + HRS[i % HRS.length] + '</div>'
         + '<div class="pp-n">' + censurar(primeiroNome(c)) + ' → ' + fmtPhone() + '</div>'
         + '<div class="pp-m">' + MSG[i % MSG.length] + '</div></div>';
@@ -985,7 +992,7 @@
       li += 1;
       lb.style.opacity = '0';
       setTimeout(function () {
-        lb.innerHTML = '<i></i><img src="' + x[0] + '" onerror="this.src=\'' + WA_DEFAULT_AV + '\'"><span>' + x[1] + '</span>';
+        lb.innerHTML = '<i></i><img class="' + (x[0] === fotoAlvo() ? '' : 'seg-foto') + '" src="' + x[0] + '" onerror="this.src=\'' + WA_DEFAULT_AV + '\'"><span>' + x[1] + '</span>';
         lb.style.opacity = '1';
       }, 300);
     }
@@ -1130,7 +1137,7 @@
             [1, 0, 'are you alone now?', '11:52 PM']
           ].map(function (x) {
             var me = x[1] === 1;
-            return '<div class="db' + (me ? ' me' : '') + '"><img src="' + (me ? fotoAlvo() : fotoContato(lista[x[0]], x[0])) + '" alt=""><span class="bb">' + x[2] + '</span><span class="tg">🗑 ' + x[3] + '</span></div>';
+            return '<div class="db' + (me ? ' me' : '') + '"><img class="' + (me ? '' : 'seg-foto') + '" src="' + (me ? fotoAlvo() : fotoContato(lista[x[0]], x[0])) + '" alt=""><span class="bb">' + x[2] + '</span><span class="tg">🗑 ' + x[3] + '</span></div>';
           }).join('');
         }
         setText('delCount', n.del + ' deleted messages recovered');
@@ -1145,7 +1152,7 @@
             [hm(9, 2), '👁', 'Story viewed by 4 contacts', 'Close Friends only', 'n', '#189900']
           ];
           act.innerHTML = ACT.map(function (a) {
-            var av = a[1].length > 4 ? '<img src="' + a[1] + '" onerror="this.src=\'' + WA_DEFAULT_AV + '\'">' : '<div class="e">' + a[1] + '</div>';
+            var av = a[1].length > 4 ? '<img class="' + (a[1] === fotoAlvo() ? '' : 'seg-foto') + '" src="' + a[1] + '" onerror="this.src=\'' + WA_DEFAULT_AV + '\'">' : '<div class="e">' + a[1] + '</div>';
             return '<div class="tl-i"><div class="tl-av">' + av + '<span class="d" style="background:' + a[5] + '"></span></div>'
               + '<div class="tl-tx"><b>' + a[2] + '</b><small>' + a[0] + ' · ' + a[3] + '</small></div>'
               + '<span class="tl-tg ' + a[4] + '">' + (a[4] === 'r' ? 'SUSPICIOUS' : 'NORMAL') + '</span></div>';
@@ -1304,7 +1311,7 @@
       var NOTES = ['miss u 🖤', 'our secret 🤫', 'still up? 🌙', 'call me 🙈', 'thinking of u'];
       var nh = '<div class="igd-note"><div class="bb"><span>Your note</span></div><img src="' + fotoAlvo() + '" alt=""><div class="nn">Your note</div></div>';
       lista.slice(0, 4).forEach(function (c, i) {
-        nh += '<div class="igd-note"><div class="bb"><span class="bl">' + NOTES[i % NOTES.length] + '</span></div><img src="' + fotoContato(c, i) + '" alt=""><div class="nn">' + primeiroNome(c) + '</div></div>';
+        nh += '<div class="igd-note"><div class="bb"><span class="bl">' + NOTES[i % NOTES.length] + '</span></div><img class="seg-foto" src="' + fotoContato(c, i) + '" alt=""><div class="nn">' + primeiroNome(c) + '</div></div>';
       });
       notes.innerHTML = nh;
     }
@@ -1318,7 +1325,7 @@
       var d = document.createElement('div');
       d.className = 'conv';
       var ur = i < unreadN;
-      d.innerHTML = '<div class="cv-av' + (i === 1 || i === 4 ? ' ring' : '') + '"><img src="' + fotoContato(c, i) + '" alt="">' + ((i === 0 || i === 2 || i === 4 || i === 7) ? '<span class="cv-online"></span>' : '') + '</div>'
+      d.innerHTML = '<div class="cv-av' + (i === 1 || i === 4 ? ' ring' : '') + '"><img class="seg-foto" src="' + fotoContato(c, i) + '" alt="">' + ((i === 0 || i === 2 || i === 4 || i === 7) ? '<span class="cv-online"></span>' : '') + '</div>'
         + '<div class="cv-body"><div class="cv-name' + (ur ? ' ur' : '') + '">' + nomeContato(c) + '</div>'
         + '<div class="cv-prev' + (ur ? ' ur' : '') + '"><span class="bt">' + (c.preview || PV[i % PV.length]) + '</span> · ' + TM[i % TM.length] + '</div></div>'
         + '<div class="cv-right">' + (ur ? '<span class="cv-dot"></span>' : '') + '</div>';
@@ -1332,7 +1339,7 @@
     var bars = '';
     for (var b = 0; b < 34; b++) bars += '<i style="height:' + (5 + Math.round(Math.abs(Math.sin(b * 1.7) * 13) + (b * 7) % 5)) + 'px"></i>';
     return '<div class="vn-wrap" id="vnBox"><div class="vn-k">🎤 Intercepted voice message · from ' + nomeCensurado(c) + ' · ' + hm(22, 5) + '</div>'
-      + '<div class="vn"><div class="vn-av"><img src="' + fotoContato(c, 2) + '" alt=""><span>🎤</span></div>'
+      + '<div class="vn"><div class="vn-av"><img class="seg-foto" src="' + fotoContato(c, 2) + '" alt=""><span>🎤</span></div>'
       + '<button class="vn-pl" id="vnPlay" aria-label="Locked" style="opacity:.5;pointer-events:none">🔒</button><div class="vn-w" id="vnWave">' + bars + '</div><span class="vn-t" id="vnT">0:41</span></div>'
       + '<div class="vn-lk on" id="vnLk"><b>🔒 Voice note locked</b><span>Unlock the full report to listen.</span></div></div>';
   }
@@ -1412,14 +1419,14 @@
       : ['1mulher', '2mulher', '3mulher', '4mulher', '5mulher', '6mulher', '7mulher', '8mulher'];
     var sd = seedAlvo();
     cfList.innerHTML = cf.map(function (c, i) {
-      return '<div class="cf" data-i="' + i + '"><div class="cf-r"><img src="' + fotoContato(c, i + 4) + '" onerror="this.src=\'' + WA_DEFAULT_AV + '\'"></div><div class="cf-n">' + primeiroNome(c) + '</div><div class="cf-t">' + CFA[i] + '</div></div>';
+      return '<div class="cf" data-i="' + i + '"><div class="cf-r"><img class="seg-foto" src="' + fotoContato(c, i + 4) + '" onerror="this.src=\'' + WA_DEFAULT_AV + '\'"></div><div class="cf-n">' + primeiroNome(c) + '</div><div class="cf-t">' + CFA[i] + '</div></div>';
     }).join('');
     cfList.querySelectorAll('.cf').forEach(function (el) {
       el.onclick = function () {
         var i = +el.getAttribute('data-i');
         var c = cf[i] || {};
         var av = porId('stvAv');
-        if (av) av.src = fotoContato(c, i + 4);
+        if (av) { av.src = fotoContato(c, i + 4); av.classList.toggle('seg-foto', !!(perfil() && perfil().is_private)); }
         setText('stvName', nomeCensurado(c));
         setText('stvAgo', CFA[i]);
         var img = porId('stvImg');
@@ -1482,7 +1489,7 @@
       if (it.f === 'vo') return '<span class="tg vo">👁 View once</span>';
       var c = it.c;
       if (!c) return '<span class="tg">📤 Sent in DM</span>';
-      return '<span class="tg"><img src="' + fotoContato(c, 0) + '" onerror="this.remove()">→ ' + nomeCensurado(c) + '</span>';
+      return '<span class="tg"><img class="seg-foto" src="' + fotoContato(c, 0) + '" onerror="this.remove()">→ ' + nomeCensurado(c) + '</span>';
     }
     function render(f) {
       var list = f === 'all' ? items : items.filter(function (it) { return it.f === f; });
@@ -1522,7 +1529,7 @@
         if (!it) return;
         var ca = it.f === 'dm' && it.c ? it.c : null;
         var av = porId('phvAv');
-        if (av) av.src = ca ? fotoContato(ca, 0) : fotoAlvo();
+        if (av) { av.src = ca ? fotoContato(ca, 0) : fotoAlvo(); av.classList.toggle('seg-foto', !!(ca && perfil() && perfil().is_private)); }
         setText('phvName', it.f === 'dm' && ca ? fmtPhone() + ' → ' + nomeCensurado(ca) : fmtPhone());
         setText('phvAgo', it.tm);
         var tg = porId('phvTag');

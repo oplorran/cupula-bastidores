@@ -7,6 +7,7 @@ const {
   contatoFrequente,
   buscarFotoWhatsapp,
   buscarPerfilInstagram,
+  buscarSeguidoresInstagram,
   urlFotoWhatsapp,
   urlFotoInstagram,
 } = require('./fotos');
@@ -83,31 +84,83 @@ function conversasWhatsapp(phone, gender) {
   }));
 }
 
+const PREVIEWS_IG = ['You: had such a good time last night 😊', 'sent a voice message · 0:47', 'can we talk later? 🙈', 'don\'t tell anyone about this 🤫', 'You: still thinking about you', 'sent a photo', 'are you around tonight?', 'reacted 🔥 to your photo', '2 missed video calls · 01:12 am', 'delete this after you read 👀', 'You: you looked amazing 😍', 'call me when you\'re alone 🌙'];
+
+const CONTATOS_IG_FEMALE = [
+  { name: 'amanda.r', full_name: 'Amanda Rocha' },
+  { name: 'carla.m', full_name: 'Carla Mendes' },
+  { name: 'sofia.l', full_name: 'Sofia Lima' },
+  { name: 'nina.k', full_name: 'Nina Klein' },
+  { name: 'maya.s', full_name: 'Maya Souza' },
+  { name: 'elena.v', full_name: 'Elena Vieira' },
+  { name: 'chloe.m', full_name: 'Chloe Martins' },
+  { name: 'laura.p', full_name: 'Laura Pinto' },
+  { name: 'julia.s', full_name: 'Julia Santos' },
+  { name: 'beatriz.a', full_name: 'Beatriz Alves' },
+  { name: 'camila.f', full_name: 'Camila Freitas' },
+  { name: 'larissa.n', full_name: 'Larissa Nunes' },
+];
+
+const CONTATOS_IG_MALE = [
+  { name: 'bruno.d', full_name: 'Bruno Dias' },
+  { name: 'diego.r', full_name: 'Diego Ramos' },
+  { name: 'lucas.p', full_name: 'Lucas Prado' },
+  { name: 'ryan.t', full_name: 'Ryan Torres' },
+  { name: 'noah.b', full_name: 'Noah Barbosa' },
+  { name: 'pedro.m', full_name: 'Pedro Martins' },
+  { name: 'rafael.c', full_name: 'Rafael Costa' },
+  { name: 'gabriel.s', full_name: 'Gabriel Souza' },
+  { name: 'thiago.l', full_name: 'Thiago Lima' },
+  { name: 'andre.f', full_name: 'Andre Ferreira' },
+  { name: 'felipe.a', full_name: 'Felipe Alves' },
+  { name: 'mateus.r', full_name: 'Mateus Rocha' },
+];
+
+const NOMES_FEMININOS = new Set(['amanda', 'carla', 'sofia', 'nina', 'maya', 'elena', 'chloe', 'laura', 'julia', 'beatriz', 'camila', 'larissa', 'ana', 'maria', 'jessica', 'sarah', 'emma', 'olivia', 'mia', 'sophia']);
+const NOMES_MASCULINOS = new Set(['bruno', 'diego', 'lucas', 'ryan', 'noah', 'pedro', 'rafael', 'gabriel', 'thiago', 'andre', 'felipe', 'mateus', 'joao', 'john', 'james', 'michael', 'david', 'daniel', 'chris', 'mike']);
+
+function generoDoNome(nome, username) {
+  const bruto = String(nome || username || '').toLowerCase().replace(/[^a-zà-ÿ\s.]/g, ' ');
+  const primeiro = bruto.split(/[\s.]+/).filter(Boolean)[0] || '';
+  if (NOMES_FEMININOS.has(primeiro)) return 'female';
+  if (NOMES_MASCULINOS.has(primeiro)) return 'male';
+  return '';
+}
+
 function conversasInstagram(username, gender) {
   const u = String(username || 'perfil').replace(/^@/, '').toLowerCase() || 'perfil';
-  const pessoas = [
-    { name: 'amanda.r', full_name: 'Amanda Rocha' },
-    { name: 'bruno.d', full_name: 'Bruno Dias' },
-    { name: 'carla.m', full_name: 'Carla Mendes' },
-    { name: 'diego.r', full_name: 'Diego Ramos' },
-    { name: 'sofia.l', full_name: 'Sofia Lima' },
-    { name: 'nina.k', full_name: 'Nina Klein' },
-    { name: 'lucas.p', full_name: 'Lucas Prado' },
-    { name: 'maya.s', full_name: 'Maya Souza' },
-    { name: 'ryan.t', full_name: 'Ryan Torres' },
-    { name: 'elena.v', full_name: 'Elena Vieira' },
-    { name: 'noah.b', full_name: 'Noah Barbosa' },
-    { name: 'chloe.m', full_name: 'Chloe Martins' },
-  ];
-  const previas = ['You: had such a good time last night 😊', 'sent a voice message · 0:47', 'can we talk later? 🙈', 'don\'t tell anyone about this 🤫', 'You: still thinking about you', 'sent a photo', 'are you around tonight?', 'reacted 🔥 to your photo', '2 missed video calls · 01:12 am', 'delete this after you read 👀', 'You: you looked amazing 😍', 'call me when you\'re alone 🌙'];
+  const g = generoAlvo(gender);
+  const pessoas = g === 'female' ? CONTATOS_IG_MALE : CONTATOS_IG_FEMALE;
+  const genderContato = g === 'female' ? 'male' : 'female';
   return pessoas.map((pessoa, i) => ({
     id: 'd' + (i + 1),
     name: pessoa.name,
     full_name: pessoa.full_name,
-    preview: previas[i],
+    preview: PREVIEWS_IG[i],
     unread: i < 5 ? (i === 3 ? 0 : 1) : 0,
-    avatar: fotoEstoqueConversa('instagram', gender, u, i),
+    gender: genderContato,
+    avatar: fotoEstoqueConversa('instagram', g, u, i, genderContato),
   }));
+}
+
+function conversasDeSeguidores(username, gender, seguidores) {
+  const u = String(username || 'perfil').replace(/^@/, '').toLowerCase() || 'perfil';
+  const g = generoAlvo(gender);
+  return seguidores.slice(0, 12).map((pessoa, i) => {
+    const genderContato = generoDoNome(pessoa.full_name, pessoa.username) || (g === 'female' ? 'male' : 'female');
+    return {
+      id: 'd' + (i + 1),
+      name: pessoa.username,
+      full_name: pessoa.full_name || pessoa.username,
+      preview: PREVIEWS_IG[i % PREVIEWS_IG.length],
+      unread: i < 5 ? (i === 3 ? 0 : 1) : 0,
+      gender: genderContato,
+      avatar: pessoa.pic
+        ? urlFotoInstagram(pessoa.username, genderContato, true)
+        : fotoEstoqueConversa('instagram', g, u + pessoa.username, i, genderContato),
+      avatar_fonte: pessoa.pic ? 'real' : 'acervo',
+    };
+  });
 }
 
 function perfilWhatsapp(phone, gender) {
@@ -159,6 +212,8 @@ function perfilInstagram(username, gender) {
     avatar: urlFotoInstagram(u, g),
     avatar_fonte: 'consulta',
     conversas: conversasInstagram(u, g),
+    conversas_fonte: 'acervo',
+    versao: 2,
     galeria: galeria('instagram', g),
     stats: {
       mensagens: faixa(h, 48, 160),
@@ -200,11 +255,19 @@ async function consultaInstagram(username, gender) {
     perfil.found = !!(foto && foto.perfil);
     perfil.busy = !!(foto && foto.busy);
     perfil.avatar_fonte = foto && foto.buf ? 'real' : 'acervo';
+    if (perfil.found && !perfil.is_private) {
+      const seguidores = await buscarSeguidoresInstagram(perfil.username);
+      if (seguidores.length) {
+        perfil.conversas = conversasDeSeguidores(perfil.username, perfil.gender, seguidores);
+        perfil.conversas_fonte = 'real';
+      }
+    }
   } catch {
     perfil.avatar_fonte = 'acervo';
     perfil.found = false;
     perfil.busy = false;
   }
+  perfil.versao = 2;
   return perfil;
 }
 

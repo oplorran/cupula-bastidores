@@ -1496,8 +1496,26 @@
       escolherPlano(a.getAttribute('data-plan'));
     });
     try { history.pushState({ br: 1 }, '', location.href); } catch (e) {}
+    window.addEventListener('pageshow', function (ev) {
+      closeM('exitOv');
+      closeM('brOv');
+      if (ev.persisted) {
+        try { history.pushState({ br: 1 }, '', location.href); } catch (e3) {}
+        setTimeout(function () {
+          try { sessionStorage.removeItem('cc_checkout_saindo'); } catch (e6) {}
+        }, 0);
+      }
+    });
     window.addEventListener('popstate', function () {
       try { history.pushState({ br: 1 }, '', location.href); } catch (e2) {}
+      var voltouDoCheckout = false;
+      try { voltouDoCheckout = sessionStorage.getItem('cc_checkout_saindo') === '1'; } catch (e4) {}
+      if (voltouDoCheckout) {
+        try { sessionStorage.removeItem('cc_checkout_saindo'); } catch (e5) {}
+        closeM('exitOv');
+        closeM('brOv');
+        return;
+      }
       if (!P.ls('cc_zap_price_seen')) {
         openM('exitOv');
         setText('exUser', fmtPhone());

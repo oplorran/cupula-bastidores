@@ -155,6 +155,16 @@ describe('catalogo', () => {
     assert.ok(wa.conversas.length >= 5);
     assert.equal(new Set(waFotos).size, waFotos.length);
     assert.equal(new Set(igFotos).size, igFotos.length);
+    ig.conversas.forEach((c) => {
+      assert.equal(c.gender, 'female');
+      assert.match(c.full_name, /Amanda|Carla|Sofia|Nina|Maya|Elena|Chloe|Laura|Julia|Beatriz|Camila|Larissa/);
+      assert.match(c.avatar, /fw\d+|mulher/);
+    });
+    const igFemale = perfilInstagram('teste.perfil', 'female');
+    igFemale.conversas.forEach((c) => {
+      assert.equal(c.gender, 'male');
+      assert.match(c.avatar, /fm\d+|men\d/);
+    });
     assert.ok(wa.galeria.length >= 6);
     assert.ok(ig.galeria.length >= 6);
     assert.equal(wa.avatar.includes('perfil-espionado.jpeg'), false);

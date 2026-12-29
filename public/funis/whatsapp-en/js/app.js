@@ -1145,12 +1145,30 @@
       });
     }
     try { history.pushState({ cta: 1 }, '', location.href); } catch (e) {}
-    window.addEventListener('popstate', function () { P.ir('backredirect.html?' + qExtra()); });
+    window.addEventListener('popstate', function () {
+      var voltouDoCheckout = false;
+      try { voltouDoCheckout = sessionStorage.getItem('cc_checkout_saindo') === '1'; } catch (e) {}
+      if (voltouDoCheckout) {
+        try { sessionStorage.removeItem('cc_checkout_saindo'); } catch (e2) {}
+        try { history.pushState({ cta: 1 }, '', location.href); } catch (e3) {}
+        return;
+      }
+      P.ir('backredirect.html?' + qExtra());
+    });
     var exit = porId('exitOverlay');
     if (porId('exitClose')) porId('exitClose').addEventListener('click', function () { if (exit) exit.classList.remove('show'); });
     if (porId('exitDismiss')) porId('exitDismiss').addEventListener('click', function () { if (exit) exit.classList.remove('show'); });
     document.addEventListener('mouseout', function (ev) {
       if (ev.clientY < 8 && exit) exit.classList.add('show');
+    });
+    window.addEventListener('pageshow', function (ev) {
+      if (exit) exit.classList.remove('show');
+      if (ev.persisted) {
+        try { history.pushState({ cta: 1 }, '', location.href); } catch (e2) {}
+        setTimeout(function () {
+          try { sessionStorage.removeItem('cc_checkout_saindo'); } catch (e4) {}
+        }, 0);
+      }
     });
   }
 

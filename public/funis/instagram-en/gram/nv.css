@@ -1239,3 +1239,5 @@ body::before{opacity:.22}body::after{opacity:.18}
 .sc-log{background:#0b0e18;border-color:rgba(0,212,255,.2);color:rgba(255,255,255,.6)}
 .sc-log .ok{color:#39ff14}
 .px-map{--px-line:rgba(255,255,255,.08);--px-dim:rgba(255,255,255,.6);--px-text:#fff;background:#0c0f1c}
+html.ig-privado img.seg-foto{filter:blur(7px)!important;-webkit-filter:blur(7px)!important;clip-path:circle(50%);transform:scale(1.08)!important}
+html.ig-privado .blip-av,html.ig-privado .vn-av,html.ig-privado .tl-av{overflow:hidden}
