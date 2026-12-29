@@ -10,7 +10,7 @@ async function main() {
   const nome = process.argv[3] || '';
   const pares = process.argv.slice(4);
   if (!email || pares.length < 2) {
-    console.log('Uso: node scripts/semear-afiliado.js email nome PPA_WA whatsapp-en-complete PPA_IG instagram-en-basic');
+    console.log('Uso: node scripts/semear-afiliado.js email nome PPA_WA whatsapp-en-complete PPA_IG instagram-en-complete');
     process.exit(1);
   }
   await migrate();

@@ -131,15 +131,27 @@ function catalogoBase() {
       moeda: 'USD',
     },
     {
-      id: 'instagram-en-basic',
+      id: 'instagram-en-complete',
       funil_id: 'instagram-en',
       codigo_perfectpay: 'PPU38CQIJ6L',
       checkout_codigo: 'PPU38CQIJ6L',
       checkout_url: 'https://go.centerpag.com/PPU38CQIJ6L?upsell=true',
       tipo: 'front',
-      plano: 'basic',
+      plano: 'complete',
       nome: 'Instagram EN 47',
       preco: 47,
+      moeda: 'USD',
+    },
+    {
+      id: 'instagram-en-basic',
+      funil_id: 'instagram-en',
+      codigo_perfectpay: 'PPU38CQIJ6K',
+      checkout_codigo: 'PPU38CQIJ6K',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6K?upsell=true',
+      tipo: 'front',
+      plano: 'basic',
+      nome: 'Instagram EN 37',
+      preco: 37,
       moeda: 'USD',
     },
     {
@@ -164,18 +176,6 @@ function catalogoBase() {
       plano: 'front27',
       nome: 'Instagram EN 27',
       preco: 27,
-      moeda: 'USD',
-    },
-    {
-      id: 'instagram-en-37',
-      funil_id: 'instagram-en',
-      codigo_perfectpay: 'PPU38CQIJ6K',
-      checkout_codigo: 'PPU38CQIJ6K',
-      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6K?upsell=true',
-      tipo: 'front',
-      plano: 'front37',
-      nome: 'Instagram EN 37',
-      preco: 37,
       moeda: 'USD',
     },
     {
@@ -440,9 +440,6 @@ async function semearCatalogo() {
     for (const [id, atual] of memoria.produtos) {
       if (!idsSeed.has(id) && !(atual && atual.editado_admin)) memoria.produtos.delete(id);
     }
-    for (const item of memoria.codigos.values()) {
-      if (item.produto_id === 'instagram-en-complete') item.produto_id = 'instagram-en-basic';
-    }
     await semearAfiliadoLocal();
     await semearAdminLocal();
     return;
@@ -481,12 +478,6 @@ async function semearCatalogo() {
     );
   }
 
-  await query(
-    `UPDATE afiliado_codigos
-     SET produto_id = 'instagram-en-basic'
-     WHERE produto_id = 'instagram-en-complete'`
-  );
-
   const idsSeed = produtos.map((p) => p.id);
   await query(
     `UPDATE produtos SET ativo = FALSE
@@ -519,7 +510,7 @@ async function semearAfiliadoLocal() {
       email,
       nome: process.env.AFILIADO_LOCAL_NOME || 'Afiliado',
       codigo: ig,
-      produtoId: 'instagram-en-basic',
+      produtoId: 'instagram-en-complete',
     });
   }
   if (vr) {

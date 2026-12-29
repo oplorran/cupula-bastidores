@@ -35,8 +35,10 @@ describe('catalogo', () => {
     assert.equal(porCodigo['whatsapp-en-basic'].preco, 37);
     assert.equal(porCodigo['whatsapp-en-complete'].preco, 47);
     assert.equal(porCodigo['whatsapp-en-up1'].preco, 79.3);
-    assert.equal(porCodigo['instagram-en-basic'].checkout_codigo, 'PPU38CQIJ6L');
-    assert.equal(porCodigo['instagram-en-basic'].preco, 47);
+    assert.equal(porCodigo['instagram-en-complete'].checkout_codigo, 'PPU38CQIJ6L');
+    assert.equal(porCodigo['instagram-en-complete'].preco, 47);
+    assert.equal(porCodigo['instagram-en-basic'].checkout_codigo, 'PPU38CQIJ6K');
+    assert.equal(porCodigo['instagram-en-basic'].preco, 37);
     assert.equal(porCodigo['vireon-en-up1'].preco, 47);
     assert.equal(porCodigo['vireon-en-up2'].preco, 64.49);
     assert.equal(porCodigo['vireon-en-up3'].preco, 60.31);

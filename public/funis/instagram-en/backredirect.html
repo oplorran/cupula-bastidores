@@ -107,7 +107,7 @@
 <script src="/instagram-en/js/app.js" defer></script>
 </head>
 <body class="" data-page="backredirect">
-<div class="top">⏱ Your report access expires in <b id="topTimer">--:--</b> — <b style="color:#fff">SAVE $10</b> ends with it</div>
+<div class="top">⏱ Your report access expires in <b id="topTimer">--:--</b> — <b style="color:#fff">SAVE $8</b> ends with it</div>
 
 <div class="wrap">
     <div class="logo">
@@ -141,32 +141,38 @@
 
     <!-- Price -->
     <div class="price-box">
-        <div class="tag">EXCLUSIVE EXIT DISCOUNT</div>
+        <div class="tag" id="prTag">EXIT OFFER · BASIC ACCESS</div>
         <div class="pr">
-            <div class="col"><div class="lbl">Regular price</div><div class="old">$<span class="op">49</span></div></div>
+            <div class="col"><div class="lbl" id="prOldLbl">Regular price</div><div class="old">$<span class="op">47</span></div></div>
             <div class="arrow">→</div>
             <div class="col"><div class="lbl">Your price now</div><div class="new">$<span class="np">39</span></div></div>
         </div>
         <div class="center">
-            <span class="pct"><b>20% OFF</b> · you save $<span class="sv">10</span></span>
-            <div class="once">One-time payment · Lifetime access · No subscription</div>
+            <span class="pct"><b><span class="pv">17</span>% OFF</b> · you save $<span class="sv">8</span></span>
+            <div class="once" id="prOnce">Basic access · 7-day report window · One-time payment</div>
+            <div class="once" id="prUp" style="margin-top:6px;">Need deleted messages, GPS &amp; lifetime access? <a href="#checkout" id="goComplete" data-checkout data-plan="complete" style="color:#16a34a;font-weight:800;text-decoration:underline;white-space:nowrap;">Get Complete for $47 →</a></div>
         </div>
     </div>
 
     <div class="timer">⏱ Discount expires in <b id="offerTimer">--:--</b></div>
 
-    <a href="#checkout" class="cta" id="claimBtn" data-checkout data-plan="backredirect">🔓 Yes! Unlock My Report for $<span class="np">39</span><small>Claim 20% OFF — instant access</small></a>
+    <a href="#checkout" class="cta" id="claimBtn" data-checkout data-plan="backredirect">🔓 Yes! Unlock My Report for $<span class="np">39</span><small>Claim <span class="pv">17</span>% OFF — instant access</small></a>
     <div class="viewers"><span class="ld"></span><b id="viewers">47</b>&nbsp;people are viewing this offer right now</div>
     <div class="pay"><span>VISA</span><span>Mastercard</span><span>AMEX</span><span>Discover</span><span>Apple Pay</span><span>Google Pay</span></div>
 
-    <div class="sec-t">Everything you unlock today</div>
+    <div class="sec-t">What Basic unlocks today</div>
     <ul class="list">
-        <li><span class="ck">✓</span><span><b>Every DM — even deleted ones.</b> Vanish mode, unsent and erased conversations restored.</span></li>
-        <li><span class="ck">✓</span><span><b>Hidden photos &amp; videos</b> exchanged privately, including the ones deleted seconds later.</span></li>
-        <li><span class="ck">✓</span><span><b>Who they talk to the most</b> — ranked by messages, calls and 2 AM activity.</span></li>
-        <li><span class="ck">✓</span><span><b>Real-time location</b> + history, with repeated late-night visits flagged.</span></li>
-        <li><span class="ck">✓</span><span><b>Secret &amp; Close Friends accounts</b> they don't want you to see.</span></li>
-        <li><span class="ck">✓</span><span><b>Instant alerts</b> the second they go online, delete something or meet someone new.</span></li>
+        <li><span class="ck">✓</span><span><b>Recent conversations</b> — the last 7 days, who, when and how often.</span></li>
+        <li><span class="ck">✓</span><span><b>Who they talk to the most</b> — contacts map ranked by activity.</span></li>
+        <li><span class="ck">✓</span><span><b>7-day access</b> to your report + e-mail support.</span></li>
+    </ul>
+    <div class="sec-t" style="margin-top:14px;">Upgrade to Complete for $47 and also get</div>
+    <ul class="list">
+        <li class="co"><span class="ck" style="background:#e5e7eb;color:#6b7280;">★</span><span><b>Every DM — even deleted ones.</b> <em style="font-style:normal;font-size:11px;color:#9ca3af;">(Complete only)</em> Vanish mode, unsent and erased conversations restored.</span></li>
+        <li class="co"><span class="ck" style="background:#e5e7eb;color:#6b7280;">★</span><span><b>Hidden photos &amp; videos</b> <em style="font-style:normal;font-size:11px;color:#9ca3af;">(Complete only)</em> exchanged privately, including the ones deleted seconds later.</span></li>
+        <li class="co"><span class="ck" style="background:#e5e7eb;color:#6b7280;">★</span><span><b>Real-time location</b> <em style="font-style:normal;font-size:11px;color:#9ca3af;">(Complete only)</em> + history, with repeated late-night visits flagged.</span></li>
+        <li class="co"><span class="ck" style="background:#e5e7eb;color:#6b7280;">★</span><span><b>Secret &amp; Close Friends accounts</b> <em style="font-style:normal;font-size:11px;color:#9ca3af;">(Complete only)</em> they don't want you to see.</span></li>
+        <li class="co"><span class="ck" style="background:#e5e7eb;color:#6b7280;">★</span><span><b>Instant alerts</b> <em style="font-style:normal;font-size:11px;color:#9ca3af;">(Complete only)</em> the second they go online, delete something or meet someone new.</span></li>
     </ul>
 
     <div class="guar">
@@ -182,7 +188,7 @@
     <div class="fine">🔒 256-bit SSL encrypted · 100% anonymous · Undetectable<br>This discount will not be shown again after you leave.</div>
 </div>
 
-<div class="sticky" id="sticky"><a href="#checkout" class="cta" id="claimBtn2" data-checkout data-plan="backredirect">🔓 Unlock for $<span class="np">39</span> — 20% OFF</a></div>
+<div class="sticky" id="sticky"><a href="#checkout" class="cta" id="claimBtn2" data-checkout data-plan="backredirect">🔓 Unlock for $<span class="np">39</span> — <span class="pv">17</span>% OFF</a></div>
 <div class="ov" id="ov"><div class="sp"></div><div>Redirecting to secure checkout...</div></div>
 </body>
 </html>

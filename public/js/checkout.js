@@ -134,7 +134,7 @@
     var href = alvo.getAttribute && alvo.getAttribute('href');
     var id = alvo.id || '';
     var checkoutBtn = (alvo.hasAttribute && alvo.hasAttribute('data-checkout'))
-      || id === 'claimBtn' || id === 'claimBtn2' || id === 'mainCta' || id === 'stickyContinue'
+      || id === 'claimBtn' || id === 'claimBtn2' || id === 'mainCta' || id === 'stickyContinue' || id === 'goComplete' || id === 'exitUnlock'
       || (alvo.classList && (alvo.classList.contains('tier-cta') || alvo.classList.contains('zu-yes') || alvo.classList.contains('exit-cta')))
       || hrefDeCheckout(href);
     if (!checkoutBtn) return;

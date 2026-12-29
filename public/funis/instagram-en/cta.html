@@ -762,7 +762,7 @@
             <div class="plan featured">
                 <div class="plan-tag">★ Best value</div>
                 <div class="plan-name gradient-text">Complete</div>
-                <div class="plan-price"><small>$</small><span class="pb">47</span></div>
+                <div class="plan-price"><small>$</small><span class="pc">47</span></div>
                 <div class="plan-old">$197</div>
                 <ul class="plan-feats">
                     <li>Real-time GPS location + location history</li>
@@ -784,13 +784,32 @@
                 </ul>
                 <div class="vstack">
                     <div class="vs-row"><span>Everything above — total real value</span><b class="old2">$597</b></div>
-                    <div class="vs-row now2"><span>Your price today</span><b>$<span class="pb">47</span></b></div>
+                    <div class="vs-row now2"><span>Your price today</span><b>$<span class="pc">47</span></b></div>
                     <div class="vs-note">One-time payment · Lifetime access · 60-day money-back</div>
                                 </div>
-                <button class="btn btn-gradient glow" type="button" data-checkout data-plan="basic">Unlock Complete — $<span class="pb">47</span></button>
+                <button class="btn btn-gradient glow" type="button" data-checkout data-plan="complete">Unlock Complete — $<span class="pc">47</span></button>
                 <div class="safari-hint" style="display:none;font-size:12px;color:#666;margin:8px 0 0;text-align:center;">🔒 Secure checkout opens in your browser</div>
                 <div class="buy-bump">🔓 <b id="bumpCount">312</b> unlocked today · <b id="bumpHour">41</b> in the last hour</div>
                                 </div>
+
+            <!-- Basic -->
+            <div class="plan">
+                <div class="plan-name">Basic</div>
+                <div class="plan-price"><small>$</small><span class="pb">37</span></div>
+                <div class="plan-old">$97</div>
+                <ul class="plan-feats">
+                    <li>Recent messages only (last 7 days)</li>
+                    <li>Who they interact with most (contacts map)</li>
+                    <li>7-day access</li>
+                    <li>Email support</li>
+                    <li class="off">Deleted messages &amp; hidden photos</li>
+                    <li class="off">Close Friends &amp; secret accounts</li>
+                    <li class="off">GPS, audio &amp; real-time alerts</li>
+                    <li class="off">No bonuses included</li>
+                </ul>
+                <button class="btn btn-basic" type="button" data-checkout data-plan="basic">Get Basic — $<span class="pb">37</span></button>
+                <div class="vstack" style="margin:10px 0 0;"><div class="vs-note" style="margin-top:0;">One-time payment · 7-day access · 60-day money-back</div></div>
+            </div>
                             </div>
 
         <div class="only-complete">
@@ -867,7 +886,7 @@
         <h3>Wait — your report is about to lock</h3>
         <p>In a few seconds the private messages, hidden photos and locations we found will be sealed again.</p>
         <div class="ex-lost">🔒 <b id="exitLost">45 private photos</b> &amp; <b id="exitLost2">80 messages</b> will be hidden</div>
-        <button class="btn btn-gradient glow" id="exitUnlock" style="width:100%;">🔓 Keep my access — unlock now</button>
+        <button class="btn btn-gradient glow" id="exitUnlock" type="button" data-checkout data-plan="complete" style="width:100%;">🔓 Keep my access — unlock now</button>
         <button class="ex-no" id="exitNo">No, I'll lose the access</button>
         </div>
     </div>
