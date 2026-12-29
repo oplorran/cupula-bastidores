@@ -21,23 +21,23 @@
 </script>
 <style>
   :root{
-    --bg:#0A0A0A; --panel:#141414; --panel2:#1C1C1C; --field:#171717;
-    --line:#2A2A2A; --line-hover:#3F3F3F;
-    --txt:#F5F5F5; --muted:#A3A3A3;
-    --accent:#F5F5F5; --accent2:#E5E5E5; --ok:#4ADE80; --erro:#FCA5A5;
+    --bg:#090909; --panel:#121212; --panel2:#1A1A1A; --field:#161616;
+    --line:#2A2A2A; --line-hover:#3D3D3D;
+    --txt:#F4F4F4; --muted:#9A9A9A;
+    --accent:#F4F4F4; --accent2:#E4E4E4; --ok:#4ADE80; --erro:#FCA5A5;
     --insta:#E83EBA; --wa:#20D890;
-    --hover:#1C1C1C; --btn-txt:#0A0A0A; --focus:#F5F5F5;
-    --accent-soft:rgba(245,245,245,.08);
+    --hover:#1F1F1F; --btn-txt:#090909; --focus:#F4F4F4;
+    --accent-soft:rgba(244,244,244,.08);
     --wa-bg:rgba(32,216,144,.12); --wa-line:rgba(32,216,144,.30); --wa-txt:#8ee8c6;
     --insta-bg:rgba(232,62,186,.12); --insta-line:rgba(232,62,186,.32); --insta-txt:#f3a4dc;
     color-scheme:dark;
   }
   [data-tema="claro"]{
-    --bg:#F5F5F5; --panel:#FFFFFF; --panel2:#FAFAFA; --field:#F5F5F5;
-    --line:#E5E5E5; --txt:#171717; --muted:#525252;
-    --accent:#171717; --accent2:#262626; --ok:#15803D; --erro:#B91C1C;
-    --hover:#F0F0F0; --line-hover:#D4D4D4; --btn-txt:#FAFAFA; --focus:#171717;
-    --accent-soft:rgba(23,23,23,.06);
+    --bg:#F3F3F3; --panel:#FFFFFF; --panel2:#F7F7F7; --field:#F3F3F3;
+    --line:#E4E4E4; --txt:#141414; --muted:#5C5C5C;
+    --accent:#141414; --accent2:#2A2A2A; --ok:#15803D; --erro:#B91C1C;
+    --hover:#EEEEEE; --line-hover:#D0D0D0; --btn-txt:#FAFAFA; --focus:#141414;
+    --accent-soft:rgba(20,20,20,.06);
     --wa-bg:rgba(21,128,61,.10); --wa-line:rgba(21,128,61,.3); --wa-txt:#166534;
     --insta-bg:rgba(190,24,159,.10); --insta-line:rgba(190,24,159,.3); --insta-txt:#a21caf;
     color-scheme:light;
@@ -47,16 +47,29 @@
   body{margin:0;background:var(--bg);color:var(--txt);
     font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
     line-height:1.5;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:880px;margin:0 auto;padding:28px 16px 64px}
-  .wrap:has(#entrada:not([hidden])){max-width:440px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
-  .topo{display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap}
-  .topo h1{font-size:24px;margin:0;letter-spacing:-.03em;font-weight:600}
+  .topo-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;
+    padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .marca{display:flex;align-items:center;gap:10px}
+  .marca-ico{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:var(--btn-txt);font-weight:700}
+  .marca strong{display:block;font-size:14px}
+  .marca small{display:block;color:var(--muted);font-size:12px}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 16px 64px}
+  body:has(#entrada:not([hidden])) .wrap{max-width:980px;min-height:calc(100vh - 61px);display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center}
+  .intro{display:none}
+  body:has(#entrada:not([hidden])) .intro{display:block}
+  .intro .olho{margin:0 0 10px;color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .intro h1{margin:0 0 12px;font-size:40px;line-height:1.1;letter-spacing:-.04em}
+  .intro p{margin:0;color:var(--muted);max-width:420px}
+  .intro ul{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:10px;max-width:420px}
+  .intro li{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  .topo{display:none}
   .tema,.sair{margin-left:auto;width:40px;height:40px;border-radius:8px;
     background:var(--panel2);border:1px solid var(--line);color:var(--muted);cursor:pointer}
   .sair{width:auto;padding:0 12px;margin-left:8px;font-weight:600}
   #alternar-acesso{margin-left:0;background:transparent;border:0;color:var(--txt);padding:0;height:auto;
     text-decoration:underline;text-underline-offset:3px;font-weight:600}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+  .card h2{margin:0 0 8px;font-size:24px;letter-spacing:-.03em}
   label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
   input[type=text],input[type=email],input[type=search],input[type=password]{
     width:100%;background:var(--field);border:1px solid var(--line);color:var(--txt);
@@ -76,9 +89,12 @@
     outline:2px solid var(--focus);outline-offset:2px}
   .erro{color:var(--erro);font-size:14px;margin:10px 0 0}
   .sub{color:var(--muted);margin:0 0 18px}
-  .busca{margin:0 0 16px}
-  .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
-  .item-topo{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .lista-topo{display:flex;justify-content:space-between;gap:16px;align-items:end;margin-bottom:16px;flex-wrap:wrap}
+  .lista-topo h1{margin:0;font-size:28px;letter-spacing:-.04em}
+  .busca{min-width:260px;flex:1;max-width:360px}
+  #cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .item-topo{display:flex;gap:12px;align-items:center;margin-bottom:14px}
   .ico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-weight:700}
   .ico.whatsapp{background:var(--wa-bg);color:var(--wa-txt);border:1px solid var(--wa-line)}
   .ico.instagram{background:var(--insta-bg);color:var(--insta-txt);border:1px solid var(--insta-line)}
@@ -89,25 +105,48 @@
   .linkbox input{flex:1}
   .copybtn{border:0;border-radius:8px;min-height:40px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--btn-txt);white-space:nowrap}
   .copybtn.done{background:var(--ok);color:#052e16}
-  .vazio{color:var(--muted);padding:18px 4px}
+  .vazio{color:var(--muted);padding:28px 8px;text-align:center;border:1px dashed var(--line);border-radius:14px}
   .nota{color:var(--muted);font-size:13px;margin-top:10px}
+  @media (max-width:860px){
+    body:has(#entrada:not([hidden])) .wrap{grid-template-columns:1fr;align-items:start}
+    .intro h1{font-size:30px}
+    #cards{grid-template-columns:1fr}
+  }
   @media (max-width:640px){
     .wrap{padding:20px 16px 48px}
-    .topo h1{font-size:22px}
+    .lista-topo h1{font-size:24px}
+    .busca{max-width:none;width:100%}
     .linkbox{flex-direction:column;align-items:stretch}
     .copybtn{width:100%}
   }
 </style>
 </head>
 <body>
+  <header class="topo-bar">
+    <div class="marca">
+      <div class="marca-ico">C</div>
+      <div><strong>Catálogo</strong><small>Área do afiliado</small></div>
+    </div>
+    <button class="tema" id="tema" type="button" aria-label="Alternar tema">◐</button>
+    <button class="sair" id="sair" type="button" hidden>Sair</button>
+  </header>
   <div class="wrap">
     <div class="topo">
       <h1>Meus links</h1>
-      <button class="tema" id="tema" type="button" aria-label="Alternar tema">◐</button>
-      <button class="sair" id="sair" type="button" hidden>Sair</button>
     </div>
+    <section class="intro">
+      <p class="olho">Afiliados</p>
+      <h1>Seus links de divulgação</h1>
+      <p>Entre para copiar o link de cada oferta. Os upsells acontecem dentro do funil.</p>
+      <ul>
+        <li>Um link por produto e idioma</li>
+        <li>Busca rápida por nome ou código</li>
+        <li>Cópia em um clique para anunciar</li>
+      </ul>
+    </section>
 
     <section class="card" id="entrada">
+      <h2>Entrar</h2>
       <p class="sub" id="sub-login">Entre com o e-mail e a senha cadastrados no catálogo.</p>
       <form id="form-login">
         <label for="email">E-mail</label>
@@ -130,10 +169,16 @@
     </section>
 
     <section id="lista" hidden>
-      <p class="sub" id="ola"></p>
-      <div class="busca">
-        <label for="busca">Buscar produto ou idioma</label>
-        <input id="busca" type="search" placeholder="Buscar produto ou idioma">
+      <div class="lista-topo">
+        <div>
+          <p class="sub" id="ola" style="margin:0 0 4px"></p>
+          <h1>Meus links</h1>
+          <p class="muted" id="contagem" style="margin:6px 0 0"></p>
+        </div>
+        <div class="busca">
+          <label for="busca">Buscar produto ou idioma</label>
+          <input id="busca" type="search" placeholder="Buscar produto ou idioma">
+        </div>
       </div>
       <div id="cards"></div>
       <p class="vazio" id="vazio" hidden></p>
@@ -167,6 +212,10 @@
       var blob = [item.nome, item.canal, item.idioma, item.codigo, item.link].join(' ').toLowerCase();
       return !termo || blob.indexOf(termo) >= 0;
     });
+    var contagem = document.getElementById('contagem');
+    if (contagem) {
+      contagem.textContent = filtrados.length + (filtrados.length === 1 ? ' link disponível' : ' links disponíveis');
+    }
     if (!links.length) {
       vazio.hidden = false;
       vazio.textContent = 'Você ainda não tem oferta neste catálogo.';
@@ -186,7 +235,8 @@
         '<div class="linkbox"><input type="text" readonly><button class="copybtn" type="button">Copiar</button></div>' +
         '<p class="nota">Anuncie este link. Os upsells vendem dentro do funil.</p>';
       el.querySelector('.nome').textContent = item.nome;
-      el.querySelector('.meta').textContent = item.idioma.toUpperCase() + ' · ' + item.codigo;
+      var familia = /\/gram\//i.test(item.link) ? 'Gram' : (/\/zap\//i.test(item.link) ? 'Zap' : 'Principal');
+      el.querySelector('.meta').textContent = familia + ' · ' + item.idioma.toUpperCase() + ' · ' + item.codigo;
       el.querySelector('input').value = item.link;
       el.querySelector('.copybtn').addEventListener('click', function(){
         var btn = this;

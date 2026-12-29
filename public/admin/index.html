@@ -21,20 +21,22 @@
 </script>
 <style>
   :root{
-    --bg:#0A0A0A; --panel:#141414; --panel2:#1C1C1C; --field:#171717;
-    --line:#2A2A2A; --line-hover:#3F3F3F;
-    --txt:#F5F5F5; --muted:#A3A3A3;
-    --accent:#F5F5F5; --accent2:#E5E5E5; --ok:#4ADE80; --erro:#FCA5A5;
-    --hover:#1C1C1C; --btn-txt:#0A0A0A; --focus:#F5F5F5;
-    --accent-soft:rgba(245,245,245,.08);
+    --bg:#090909; --panel:#121212; --panel2:#1A1A1A; --field:#161616;
+    --line:#2A2A2A; --line-hover:#3D3D3D;
+    --txt:#F4F4F4; --muted:#9A9A9A;
+    --accent:#F4F4F4; --accent2:#E4E4E4; --ok:#4ADE80; --erro:#FCA5A5;
+    --hover:#1F1F1F; --btn-txt:#090909; --focus:#F4F4F4;
+    --accent-soft:rgba(244,244,244,.08);
+    --side:#0E0E0E;
     color-scheme:dark;
   }
   [data-tema="claro"]{
-    --bg:#F5F5F5; --panel:#FFFFFF; --panel2:#FAFAFA; --field:#F5F5F5;
-    --line:#E5E5E5; --txt:#171717; --muted:#525252;
-    --accent:#171717; --accent2:#262626; --ok:#15803D; --erro:#B91C1C;
-    --hover:#F0F0F0; --line-hover:#D4D4D4; --btn-txt:#FAFAFA; --focus:#171717;
-    --accent-soft:rgba(23,23,23,.06);
+    --bg:#F3F3F3; --panel:#FFFFFF; --panel2:#F7F7F7; --field:#F3F3F3;
+    --line:#E4E4E4; --txt:#141414; --muted:#5C5C5C;
+    --accent:#141414; --accent2:#2A2A2A; --ok:#15803D; --erro:#B91C1C;
+    --hover:#EEEEEE; --line-hover:#D0D0D0; --btn-txt:#FAFAFA; --focus:#141414;
+    --accent-soft:rgba(20,20,20,.06);
+    --side:#FFFFFF;
     color-scheme:light;
   }
   *{box-sizing:border-box}
@@ -42,30 +44,51 @@
   body{margin:0;background:var(--bg);color:var(--txt);
     font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
     line-height:1.5;-webkit-font-smoothing:antialiased}
-  .login-wrap{max-width:440px;margin:0 auto;min-height:100vh;padding:48px 16px;display:grid;place-items:center}
-  .login-wrap .card{width:100%;margin:0}
-  .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-  .side{background:var(--panel);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
-  .brand{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 16px}
+  .login-wrap{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr}
+  .login-marca{padding:48px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--side);border-right:1px solid var(--line)}
+  .login-marca .olho,.olho{margin:0 0 10px;color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .login-marca h1{margin:0 0 12px;font-size:40px;line-height:1.1;letter-spacing:-.04em}
+  .login-marca p{margin:0;max-width:420px;color:var(--muted)}
+  .login-pontos{display:grid;gap:10px;margin-top:28px;max-width:420px}
+  .login-pontos span{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--txt);font-size:14px}
+  .login-lado{display:grid;place-items:center;padding:32px 20px}
+  .login-lado .card{width:min(420px,100%);margin:0}
+  .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+  .side{position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+  .brand-mark{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:var(--btn-txt);font-weight:700}
+  .brand strong{display:block;font-size:14px}
+  .brand small{display:block;color:var(--muted);font-size:12px}
+  .nav{display:flex;flex-direction:column;gap:4px;flex:1;overflow:auto}
   .navbtn{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);
     padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit}
   .navbtn.ativo,.navbtn:hover{background:var(--panel2);color:var(--txt)}
   .navbtn.ativo{box-shadow:inset 2px 0 0 var(--accent)}
-  .grupo{color:var(--muted);font-size:11px;padding:14px 10px 4px;text-transform:uppercase;letter-spacing:.06em}
+  .grupo{color:var(--muted);font-size:11px;padding:14px 10px 4px;text-transform:uppercase;letter-spacing:.08em}
   #nav-funis{display:contents}
-  .main{padding:24px}
-  .topo{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-  .topo h1{font-size:22px;margin:0;letter-spacing:-.03em;font-weight:600}
+  .side-foot{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--line);margin-top:12px}
+  .main{padding:24px 28px 40px;min-width:0}
+  .topo{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+  .topo h1{font-size:28px;margin:0;letter-spacing:-.04em;font-weight:650}
   .tema,.sair,.btn2{border:1px solid var(--line);background:var(--panel2);color:var(--muted);
     border-radius:8px;height:40px;padding:0 12px;cursor:pointer;font:inherit}
-  .tema{width:40px;padding:0;margin-left:auto}
+  .tema{width:40px;padding:0}
   .tema:hover,.sair:hover,.btn2:hover{border-color:var(--line-hover);color:var(--txt);background:var(--hover)}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:12px;overflow-x:auto}
-  .card h2{font-size:16px;font-weight:600;margin:0 0 12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px;overflow-x:auto}
+  .card h2{font-size:15px;font-weight:600;margin:0 0 12px}
+  .card-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .card-topo h2{margin:0}
   label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;color:var(--txt)}
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+  .kpis{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:12px;margin-bottom:12px}
+  .kpi{min-height:108px}
+  .kpi.destaque{background:var(--accent);color:var(--btn-txt);border-color:var(--accent)}
+  .kpi.destaque .rotulo{color:inherit;opacity:.72}
   .kpi .rotulo{color:var(--muted);font-size:12px}
-  .kpi .num{font-size:26px;font-weight:700;letter-spacing:-.03em}
+  .kpi .num{font-size:28px;font-weight:700;letter-spacing:-.04em;margin-top:8px}
+  .status-row{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:12px;color:var(--muted);background:var(--panel2)}
+  .pill.ok{color:var(--ok);border-color:rgba(74,222,128,.35)}
+  .pill.erro{color:var(--erro);border-color:rgba(252,165,165,.35)}
   label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
   input,select{width:100%;background:var(--field);border:1px solid var(--line);color:var(--txt);
     border-radius:8px;padding:10px 12px;font-size:16px;outline:none}
@@ -81,76 +104,114 @@
     outline:2px solid var(--focus);outline-offset:2px}
   .erro{color:var(--erro);font-size:14px;margin:10px 0 0}
   .sub,.muted{color:var(--muted)}
-  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
-  .chip{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;
-    min-height:36px;padding:6px 12px;cursor:pointer;font:inherit}
-  .chip.ativo{border-color:var(--accent);color:var(--txt);background:var(--accent-soft)}
-  .tabela{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .chip{border:0;background:transparent;color:var(--muted);border-radius:8px;
+    min-height:34px;padding:6px 12px;cursor:pointer;font:inherit}
+  .chip.ativo{color:var(--btn-txt);background:var(--accent)}
+  .barra{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+  .barra .chips{margin:0}
+  .barra .campo{min-width:220px;flex:1}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
   tbody tr:hover td{background:var(--panel2)}
+  td.acoes-linha{white-space:nowrap}
   .selo{display:inline-flex;border-radius:999px;padding:2px 8px;font-size:12px;border:1px solid var(--line)}
   .selo.ok{color:var(--ok);border-color:var(--ok)}
   .selo.erro{color:var(--erro);border-color:var(--erro)}
   .selo.ic{color:var(--txt);border-color:var(--line-hover)}
   tr.destaque td{font-weight:600}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .aviso{border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--muted);margin-bottom:12px}
-  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .funil-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;align-items:start}
+  .bloco{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  .bloco h3{margin:0 0 12px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .aviso{border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--muted);margin-bottom:12px;background:var(--panel)}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .vazio-bloco{padding:28px 8px;text-align:center;color:var(--muted)}
+  @media (max-width:1100px){
+    .kpis,.funil-grid{grid-template-columns:1fr 1fr}
+    .kpi.destaque{grid-column:1 / -1}
+  }
   @media (max-width:900px){
+    .login-wrap{grid-template-columns:1fr}
+    .login-marca{padding:28px 20px;border-right:0;border-bottom:1px solid var(--line);justify-content:flex-start}
+    .login-marca h1{font-size:30px}
     .app{grid-template-columns:1fr}
-    .side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px}
+    .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px}
+    .nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto}
     .brand,.grupo{display:none}
+    .side-foot{border:0;margin:0;padding:0 0 0 8px;flex:0 0 auto}
     .navbtn{width:auto;white-space:nowrap}
-    .kpis,.grid2{grid-template-columns:1fr 1fr}
     .main{padding:16px}
-    .card{overflow-x:auto}
+    .topo h1{font-size:24px}
   }
   @media (max-width:640px){
-    .kpis,.grid2{grid-template-columns:1fr}
-    .login-wrap{padding:24px 16px;place-items:start center}
+    .kpis,.grid2,.funil-grid{grid-template-columns:1fr}
+    .login-lado{padding:20px 16px 32px}
   }
 </style>
 </head>
 <body>
   <div class="login-wrap" id="login">
-    <div class="card">
-      <p class="muted" style="margin:0 0 6px">Admin</p>
-      <h1 style="margin:0 0 8px;font-size:28px">Painel do catálogo</h1>
-      <p class="sub">Entre com o e-mail e a senha de administrador.</p>
-      <form id="form-admin">
-        <label for="email">E-mail</label>
-        <input id="email" type="email" autocomplete="username">
-        <label for="senha" style="margin-top:12px">Senha</label>
-        <input id="senha" type="password" autocomplete="current-password">
-        <button class="btn block" type="submit">Entrar no painel</button>
-      </form>
-      <p class="erro" id="erro-login" hidden role="alert"></p>
-    </div>
+    <section class="login-marca">
+      <p class="olho">Catálogo</p>
+      <h1>Painel administrativo</h1>
+      <p>Acompanhe vendas, funis, afiliados e eventos sem sair desta tela.</p>
+      <div class="login-pontos">
+        <span>Visão geral com receita, checkouts e reembolsos</span>
+        <span>Cadastro de funil, pixel e token CAPI</span>
+        <span>Afiliados, vendas e eventos no mesmo painel</span>
+      </div>
+    </section>
+    <section class="login-lado">
+      <div class="card">
+        <p class="olho">Acesso</p>
+        <h2 style="margin:0 0 8px;font-size:24px">Entrar no painel</h2>
+        <p class="sub">Use o e-mail e a senha de administrador.</p>
+        <form id="form-admin">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="username">
+          <label for="senha" style="margin-top:12px">Senha</label>
+          <input id="senha" type="password" autocomplete="current-password">
+          <button class="btn block" type="submit">Entrar no painel</button>
+        </form>
+        <p class="erro" id="erro-login" hidden role="alert"></p>
+      </div>
+    </section>
   </div>
 
   <div class="app" id="app" hidden>
     <aside class="side">
-      <div class="brand">Catálogo</div>
-      <button class="navbtn ativo" data-view="resumo" type="button">Visão geral</button>
-      <div class="grupo">Funis</div>
-      <div id="nav-funis"></div>
-      <button class="navbtn" data-view="afiliados" type="button">Afiliados</button>
-      <button class="navbtn" data-view="vendas" type="button">Vendas</button>
-      <button class="navbtn" data-view="eventos" type="button">Eventos</button>
-    </aside>
-    <main class="main">
-      <div class="topo">
-        <h1 id="titulo">Visão geral</h1>
+      <div class="brand">
+        <div class="brand-mark">C</div>
+        <div><strong>Catálogo</strong><small>Administração</small></div>
+      </div>
+      <nav class="nav">
+        <button class="navbtn ativo" data-view="resumo" type="button">Visão geral</button>
+        <div class="grupo">Funis</div>
+        <div id="nav-funis"></div>
+        <div class="grupo">Operação</div>
+        <button class="navbtn" data-view="afiliados" type="button">Afiliados</button>
+        <button class="navbtn" data-view="vendas" type="button">Vendas</button>
+        <button class="navbtn" data-view="eventos" type="button">Eventos</button>
+      </nav>
+      <div class="side-foot">
         <button class="tema" id="tema" type="button" aria-label="Alternar tema">◐</button>
         <button class="sair" id="sair" type="button">Sair</button>
       </div>
-      <div class="chips" id="periodos">
-        <button class="chip" data-periodo="hoje" type="button">Hoje</button>
-        <button class="chip ativo" data-periodo="7d" type="button">7 dias</button>
-        <button class="chip" data-periodo="30d" type="button">30 dias</button>
-        <button class="chip" data-periodo="tudo" type="button">Tudo</button>
+    </aside>
+    <main class="main">
+      <div class="topo">
+        <div>
+          <p class="olho" id="olho">Painel</p>
+          <h1 id="titulo">Visão geral</h1>
+        </div>
+        <div class="chips" id="periodos">
+          <button class="chip" data-periodo="hoje" type="button">Hoje</button>
+          <button class="chip ativo" data-periodo="7d" type="button">7 dias</button>
+          <button class="chip" data-periodo="30d" type="button">30 dias</button>
+          <button class="chip" data-periodo="tudo" type="button">Tudo</button>
+        </div>
       </div>
       <div id="aviso-memoria" class="aviso" hidden>Catálogo em memória: os números zeram ao reiniciar.</div>
       <section id="view"></section>
@@ -185,6 +246,12 @@
     if (!v) return '—';
     try { return new Date(v).toLocaleString('pt-BR'); } catch(e) { return String(v); }
   }
+  function seloStatus(status){
+    var s = String(status || '').toLowerCase();
+    var cls = (s.indexOf('approv') >= 0 || s.indexOf('aprov') >= 0) ? 'ok' :
+      ((s.indexOf('refund') >= 0 || s.indexOf('reemb') >= 0 || s.indexOf('charge') >= 0) ? 'erro' : '');
+    return '<span class="selo ' + cls + '">' + (status || '—') + '</span>';
+  }
   async function api(url, opts){
     var r = await fetch(url, opts);
     var d = {};
@@ -205,22 +272,23 @@
       var fid = b.getAttribute('data-funil') || '';
       b.classList.toggle('ativo', alvo === view && fid === funilAtual);
     });
+    $('periodos').hidden = view === 'afiliados';
   }
   function kpis(m){
     return '<div class="kpis">' +
+      '<div class="card kpi destaque"><div class="rotulo">Receita</div><div class="num">' + receitaTxt(m.receita_por_moeda) + '</div></div>' +
       '<div class="card kpi"><div class="rotulo">Vendas aprovadas</div><div class="num">' + (m.aprovadas || 0) + '</div></div>' +
-      '<div class="card kpi"><div class="rotulo">Receita</div><div class="num" style="font-size:22px">' + receitaTxt(m.receita_por_moeda) + '</div></div>' +
-      '<div class="card kpi"><div class="rotulo">Reembolsos + chargebacks</div><div class="num">' + ((m.reembolsos || 0) + (m.chargebacks || 0)) + '</div></div>' +
       '<div class="card kpi"><div class="rotulo">Checkouts</div><div class="num">' + (m.checkouts || 0) + '</div></div>' +
+      '<div class="card kpi"><div class="rotulo">Reembolsos + chargebacks</div><div class="num">' + ((m.reembolsos || 0) + (m.chargebacks || 0)) + '</div></div>' +
       '</div>';
   }
   function tabelaVendas(lista){
-    if (!lista || !lista.length) return '<p class="muted">Nenhuma venda neste período.</p>';
+    if (!lista || !lista.length) return '<div class="vazio-bloco">Nenhuma venda neste período.</div>';
     var rows = lista.map(function(v){
       return '<tr><td>' + dataTxt(v.criado_em) + '</td><td>' + (v.transaction_id || '') + '</td><td>' +
         (v.funil_id || 'sem funil') + '</td><td>' + dinheiro(v.valor, v.moeda) + '</td><td>' +
         (v.affiliate_code || '—') + '</td><td>' + (v.email_comprador || '—') + '</td><td>' +
-        (v.status || '') + '</td></tr>';
+        seloStatus(v.status) + '</td></tr>';
     }).join('');
     return '<table><thead><tr><th>Data</th><th>Transação</th><th>Funil</th><th>Valor</th><th>Afiliado</th><th>Comprador</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
@@ -242,31 +310,43 @@
   }
 
   async function renderResumo(){
+    $('olho').textContent = 'Painel';
     $('titulo').textContent = 'Visão geral';
     var d = await api('/admin/api/resumo?periodo=' + encodeURIComponent(periodo));
     $('aviso-memoria').hidden = !d.memoria;
     var html = kpis(d.metricas || {});
-    html += '<div class="card"><p class="muted">Afiliados ativos: ' + (d.afiliados_ativos || 0) +
-      ' · Sem senha: ' + (d.afiliados_sem_senha || 0) +
-      ' · Webhook PerfectPay: ' + (d.webhook_perfectpay_configurado ? 'configurado' : 'ausente') + '</p></div>';
-    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Por funil</h2><table><thead><tr><th>Funil</th><th>Pixel</th><th>Token CAPI</th><th>Aprovadas</th><th>Receita</th></tr></thead><tbody>';
+    html += '<div class="card"><div class="status-row">' +
+      '<span class="pill">Afiliados ativos: ' + (d.afiliados_ativos || 0) + '</span>' +
+      '<span class="pill' + ((d.afiliados_sem_senha || 0) ? ' erro' : '') + '">Sem senha: ' + (d.afiliados_sem_senha || 0) + '</span>' +
+      '<span class="pill ' + (d.webhook_perfectpay_configurado ? 'ok' : 'erro') + '">Webhook PerfectPay: ' +
+      (d.webhook_perfectpay_configurado ? 'configurado' : 'ausente') + '</span></div></div>';
+    html += '<div class="card"><div class="card-topo"><h2>Por funil</h2></div><table><thead><tr><th>Funil</th><th>Pixel</th><th>Token CAPI</th><th>Aprovadas</th><th>Receita</th></tr></thead><tbody>';
     (d.funis || []).forEach(function(f){
       html += '<tr><td>' + f.nome + '</td><td>' + (f.pixel_id || 'pendente') + '</td><td>' +
         (f.capi_configurado ? ('configurado ' + (f.capi_mascara || '')) : 'ausente') + '</td><td>' +
         (f.aprovadas || 0) + '</td><td>' + receitaTxt(f.receita_por_moeda) + '</td></tr>';
     });
     html += '</tbody></table></div>';
-    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Últimas vendas</h2>' + tabelaVendas(d.ultimas_vendas) + '</div>';
+    html += '<div class="card"><div class="card-topo"><h2>Últimas vendas</h2></div>' + tabelaVendas(d.ultimas_vendas) + '</div>';
     $('view').innerHTML = html;
   }
 
   async function renderFunil(){
     var d = await api('/admin/api/funis/' + encodeURIComponent(funilAtual) + '?periodo=' + encodeURIComponent(periodo));
     var f = d.funil;
+    $('olho').textContent = 'Funil';
     $('titulo').textContent = f.nome;
-    var html = kpis(d.metricas || {});
-    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Cadastro, pixel e token</h2>';
-    html += '<p class="muted">' + (f.url_canonica || '') + ' · ' + (f.ativo ? 'Ativo' : 'Inativo') + '</p>';
+    var html = '<div class="card"><div class="status-row"><span class="pill ' + (f.ativo ? 'ok' : 'erro') + '">' +
+      (f.ativo ? 'Ativo' : 'Inativo') + '</span><span class="pill">' + (f.url_canonica || 'Sem URL canônica') + '</span></div></div>';
+    html += kpis(d.metricas || {});
+    html += '<div class="card"><div class="card-topo"><h2>Vendas do funil</h2></div>' + tabelaVendas(d.vendas) + '</div>';
+    html += '<div class="funil-grid"><div class="card"><div class="card-topo"><h2>Produtos</h2></div><table><thead><tr><th>Nome</th><th>Tipo</th><th>Plano</th><th>Preço</th><th>Checkout</th></tr></thead><tbody>';
+    (f.produtos || []).forEach(function(p){
+      html += '<tr><td>' + p.nome + '</td><td>' + p.tipo + '</td><td>' + (p.plano || '—') + '</td><td>' +
+        dinheiro(p.preco, p.moeda) + '</td><td>' + p.checkout_codigo + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<div class="card"><div class="card-topo"><h2>Cadastro, pixel e token</h2></div>';
     html += '<form id="form-funil"><div class="grid2">';
     html += '<div><label>Nome</label><input name="nome" value=""></div>';
     html += '<div><label>Domínio</label><input name="dominio" placeholder="lovetrackzap.com"></div>';
@@ -276,14 +356,7 @@
     html += '</div><p class="muted">Token atual: ' + (f.capi_configurado ? ('configurado ' + (f.capi_mascara || '') + ' · origem ' + f.capi_origem) : 'ausente') +
       '. Deixe em branco para manter.</p>';
     html += '<label style="margin-top:12px"><input type="checkbox" name="ativo" ' + (f.ativo ? 'checked' : '') + '> Funil ativo</label>';
-    html += '<div class="acoes"><button class="btn" type="submit">Salvar funil</button></div><p class="erro" id="erro-funil" hidden></p></form></div>';
-    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Produtos</h2><table><thead><tr><th>Nome</th><th>Tipo</th><th>Plano</th><th>Preço</th><th>Checkout</th></tr></thead><tbody>';
-    (f.produtos || []).forEach(function(p){
-      html += '<tr><td>' + p.nome + '</td><td>' + p.tipo + '</td><td>' + (p.plano || '—') + '</td><td>' +
-        dinheiro(p.preco, p.moeda) + '</td><td>' + p.checkout_codigo + '</td></tr>';
-    });
-    html += '</tbody></table></div>';
-    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Vendas do funil</h2>' + tabelaVendas(d.vendas) + '</div>';
+    html += '<div class="acoes"><button class="btn" type="submit">Salvar funil</button></div><p class="erro" id="erro-funil" hidden></p></form></div></div>';
     $('view').innerHTML = html;
     var form = $('form-funil');
     form.nome.value = f.nome || '';
@@ -315,33 +388,35 @@
   }
 
   async function renderAfiliados(){
+    $('olho').textContent = 'Operação';
     $('titulo').textContent = 'Afiliados';
     var d = await api('/admin/api/afiliados');
-    var produtos = [];
-    funis.forEach(function(f){ (f.produtos || []).forEach(function(p){ if (p.tipo === 'front') produtos.push(p); }); });
-    var html = '<div class="card"><h2 style="margin-top:0;font-size:18px">Novo afiliado</h2><form id="form-afl"><div class="grid2">';
-    html += '<div><label>Nome</label><input name="nome"></div><div><label>E-mail</label><input name="email" type="email"></div>';
-    html += '<div><label>Senha inicial</label><input name="senha" type="password" placeholder="Opcional, mínimo 8"></div>';
-    html += '<div><label>PPA WhatsApp EN</label><input name="ppa_wa" placeholder="PPA..."></div>';
-    html += '<div><label>PPA Instagram EN</label><input name="ppa_ig" placeholder="PPA..."></div>';
-    html += '<div><label>PPA Vireon EN</label><input name="ppa_vr" placeholder="PPA..."></div>';
-    html += '<div><label>PPA Cash Club EN</label><input name="ppa_cc" placeholder="PPA..."></div></div>';
-    html += '<div class="acoes"><button class="btn" type="submit">Cadastrar</button></div><p class="erro" id="erro-afl" hidden></p></form></div>';
-    html += '<div class="card"><h2 style="margin-top:0;font-size:18px">Cadastro</h2>';
-    if (!(d.afiliados || []).length) html += '<p class="muted">Nenhum afiliado cadastrado.</p>';
+    var html = '<div class="card"><div class="card-topo"><h2>Cadastro</h2><span class="pill">' + ((d.afiliados || []).length) + ' afiliados</span></div>';
+    if (!(d.afiliados || []).length) html += '<div class="vazio-bloco">Nenhum afiliado cadastrado.</div>';
     else {
       html += '<table><thead><tr><th>Nome</th><th>E-mail</th><th>PPA</th><th>Senha</th><th>Status</th><th></th></tr></thead><tbody>';
       d.afiliados.forEach(function(a){
         html += '<tr><td>' + (a.nome || '—') + '</td><td>' + a.email + '</td><td>' +
           ((a.codigos || []).map(function(c){ return c.codigo; }).join(', ') || '—') + '</td><td>' +
-          (a.tem_senha ? 'definida' : 'pendente') + '</td><td>' + (a.removido ? 'encerrado' : 'ativo') +
-          '</td><td><button class="btn2" data-reset="' + a.email + '" type="button">Redefinir senha</button> ' +
+          (a.tem_senha ? 'definida' : 'pendente') + '</td><td>' +
+          '<span class="selo ' + (a.removido ? 'erro' : 'ok') + '">' + (a.removido ? 'encerrado' : 'ativo') + '</span>' +
+          '</td><td class="acoes-linha"><button class="btn2" data-reset="' + a.email + '" type="button">Redefinir senha</button> ' +
           '<button class="btn2" data-toggle="' + a.email + '" data-removido="' + (a.removido ? '0' : '1') + '" type="button">' +
           (a.removido ? 'Reativar' : 'Encerrar') + '</button></td></tr>';
       });
       html += '</tbody></table>';
     }
     html += '</div>';
+    html += '<div class="card"><div class="card-topo"><h2>Novo afiliado</h2></div><form id="form-afl">';
+    html += '<div class="bloco" style="margin-top:0;padding-top:0;border:0"><h3>Dados de acesso</h3><div class="grid2">';
+    html += '<div><label>Nome</label><input name="nome"></div><div><label>E-mail</label><input name="email" type="email"></div>';
+    html += '<div><label>Senha inicial</label><input name="senha" type="password" placeholder="Opcional, mínimo 8"></div></div></div>';
+    html += '<div class="bloco"><h3>Códigos PPA</h3><div class="grid2">';
+    html += '<div><label>PPA WhatsApp EN</label><input name="ppa_wa" placeholder="PPA..."></div>';
+    html += '<div><label>PPA Instagram EN</label><input name="ppa_ig" placeholder="PPA..."></div>';
+    html += '<div><label>PPA Vireon EN</label><input name="ppa_vr" placeholder="PPA..."></div>';
+    html += '<div><label>PPA Cash Club EN</label><input name="ppa_cc" placeholder="PPA..."></div></div></div>';
+    html += '<div class="acoes"><button class="btn" type="submit">Cadastrar</button></div><p class="erro" id="erro-afl" hidden></p></form></div>';
     $('view').innerHTML = html;
     $('form-afl').addEventListener('submit', async function(ev){
       ev.preventDefault();
@@ -398,9 +473,10 @@
   }
 
   async function renderVendas(){
+    $('olho').textContent = 'Operação';
     $('titulo').textContent = 'Vendas';
     var d = await api('/admin/api/vendas?periodo=' + encodeURIComponent(periodo));
-    $('view').innerHTML = '<div class="card">' + tabelaVendas(d.vendas) + '</div>';
+    $('view').innerHTML = '<div class="card"><div class="card-topo"><h2>Vendas do período</h2></div>' + tabelaVendas(d.vendas) + '</div>';
   }
 
   function seloEvento(nome){
@@ -408,7 +484,7 @@
     return '<span class="selo ' + cls + '">' + (nome || '') + '</span>';
   }
   function tabelaEventos(lista){
-    if (!lista || !lista.length) return '<p class="muted">Nenhum evento neste período.</p>';
+    if (!lista || !lista.length) return '<div class="vazio-bloco">Nenhum evento neste período.</div>';
     var rows = lista.map(function(e){
       var destaque = e.nome === 'InitiateCheckout' || e.nome === 'Purchase' ? ' class="destaque"' : '';
       var valor = e.valor != null && e.valor !== '' ? dinheiro(e.valor, e.moeda || 'USD') : '—';
@@ -420,6 +496,7 @@
     return '<table><thead><tr><th>Data</th><th>Evento</th><th>Funil</th><th>Visitante</th><th>Checkout</th><th>Valor</th><th>Compra</th><th>Página</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
   async function renderEventos(){
+    $('olho').textContent = 'Operação';
     $('titulo').textContent = 'Eventos';
     var url = '/admin/api/eventos?periodo=' + encodeURIComponent(periodo);
     if (eventoFunil) url += '&funil=' + encodeURIComponent(eventoFunil);
@@ -427,20 +504,20 @@
     var d = await api(url);
     var t = d.totais || {};
     var html = '<div class="kpis">' +
+      '<div class="card kpi destaque"><div class="rotulo">Compra</div><div class="num">' + (t.Purchase || 0) + '</div></div>' +
       '<div class="card kpi"><div class="rotulo">PageView</div><div class="num">' + (t.PageView || 0) + '</div></div>' +
       '<div class="card kpi"><div class="rotulo">Lead</div><div class="num">' + (t.Lead || 0) + '</div></div>' +
       '<div class="card kpi"><div class="rotulo">Início de checkout</div><div class="num">' + (t.InitiateCheckout || 0) + '</div></div>' +
-      '<div class="card kpi"><div class="rotulo">Compra</div><div class="num">' + (t.Purchase || 0) + '</div></div>' +
       '</div>';
-    html += '<div class="chips" id="filtro-eventos">';
+    html += '<div class="barra"><div class="chips" id="filtro-eventos">';
     [['', 'Todos'], ['PageView', 'PageView'], ['Lead', 'Lead'], ['InitiateCheckout', 'Início de checkout'], ['Purchase', 'Compra'], ['Refund', 'Reembolso']].forEach(function(par){
       html += '<button class="chip' + (eventoNome === par[0] ? ' ativo' : '') + '" data-nome="' + par[0] + '" type="button">' + par[1] + '</button>';
     });
-    html += '</div><div class="card"><label for="filtro-funil-evento">Funil</label><select id="filtro-funil-evento"><option value="">Todos os funis</option>';
+    html += '</div><div class="campo"><label for="filtro-funil-evento">Funil</label><select id="filtro-funil-evento"><option value="">Todos os funis</option>';
     funis.forEach(function(f){
       html += '<option value="' + f.id + '"' + (eventoFunil === f.id ? ' selected' : '') + '>' + f.nome + '</option>';
     });
-    html += '</select></div>';
+    html += '</select></div></div>';
     html += '<div class="card">' + tabelaEventos(d.eventos) + '</div>';
     $('view').innerHTML = html;
     document.querySelectorAll('#filtro-eventos .chip').forEach(function(chip){
@@ -457,6 +534,7 @@
 
   async function render(){
     marcarNav();
+    $('view').innerHTML = '<div class="card"><p class="muted">Carregando…</p></div>';
     try {
       if (view === 'funil') await renderFunil();
       else if (view === 'afiliados') await renderAfiliados();
