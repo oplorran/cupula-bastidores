@@ -39,7 +39,7 @@ async function main() {
     body: JSON.stringify({
       token: 'token-local-teste',
       code: 'PPTESTE1',
-      sale_amount: 67,
+      sale_amount: 47,
       sale_status_enum: 2,
       product: { code: 'PPU38CQIJ6R', name: 'WA' },
       plan: { code: 'PPU38CQIJ6R' },
@@ -55,7 +55,7 @@ async function main() {
     body: JSON.stringify({
       token: 'token-local-teste',
       code: 'PPTESTE1',
-      sale_amount: 67,
+      sale_amount: 47,
       sale_status_enum: 10,
       product: { code: 'PPU38CQIJ6R', name: 'WA' },
       plan: { code: 'PPU38CQIJ6R' },

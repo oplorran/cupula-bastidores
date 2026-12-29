@@ -30,6 +30,19 @@ describe('catalogo', () => {
     assert.ok(ig.includes('PPU38CQIEBA'));
     assert.ok(ig.includes('PPU38CQIEBD'));
     assert.equal(wa.includes('PPU38CQIJ6L'), false);
+    assert.equal(ig.includes('PPU38CQIKC2'), false);
+    const porCodigo = Object.fromEntries(produtos.map((p) => [p.id, p]));
+    assert.equal(porCodigo['whatsapp-en-basic'].preco, 37);
+    assert.equal(porCodigo['whatsapp-en-complete'].preco, 47);
+    assert.equal(porCodigo['whatsapp-en-up1'].preco, 79.3);
+    assert.equal(porCodigo['instagram-en-basic'].checkout_codigo, 'PPU38CQIJ6L');
+    assert.equal(porCodigo['instagram-en-basic'].preco, 47);
+    assert.equal(porCodigo['vireon-en-up1'].preco, 47);
+    assert.equal(porCodigo['vireon-en-up2'].preco, 64.49);
+    assert.equal(porCodigo['vireon-en-up3'].preco, 60.31);
+    assert.equal(porCodigo['lovetrack-zap-en-complete'].preco, 47);
+    assert.equal(porCodigo['lovetrack-zap-en-backredirect'].preco, 37);
+    assert.equal(porCodigo['lovetrack-zap-en-up1'].preco, 79.3);
   });
 
   it('cadastra Vireon e Cash Club com checkout proprio', () => {

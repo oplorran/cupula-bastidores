@@ -90,8 +90,8 @@ function catalogoBase() {
       checkout_url: 'https://go.centerpag.com/PPU38CQIJ6Q?upsell=true',
       tipo: 'front',
       plano: 'basic',
-      nome: 'WhatsApp EN Basic',
-      preco: 47,
+      nome: 'WhatsApp EN 37',
+      preco: 37,
       moeda: 'USD',
     },
     {
@@ -102,8 +102,32 @@ function catalogoBase() {
       checkout_url: 'https://go.centerpag.com/PPU38CQIJ6R?upsell=true',
       tipo: 'front',
       plano: 'complete',
-      nome: 'WhatsApp EN Complete',
-      preco: 67,
+      nome: 'WhatsApp EN 47',
+      preco: 47,
+      moeda: 'USD',
+    },
+    {
+      id: 'whatsapp-en-17',
+      funil_id: 'whatsapp-en',
+      codigo_perfectpay: 'PPU38CQIJ6N',
+      checkout_codigo: 'PPU38CQIJ6N',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6N?upsell=true',
+      tipo: 'front',
+      plano: 'front17',
+      nome: 'WhatsApp EN 17',
+      preco: 17,
+      moeda: 'USD',
+    },
+    {
+      id: 'whatsapp-en-27',
+      funil_id: 'whatsapp-en',
+      codigo_perfectpay: 'PPU38CQIJ6P',
+      checkout_codigo: 'PPU38CQIJ6P',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6P?upsell=true',
+      tipo: 'front',
+      plano: 'front27',
+      nome: 'WhatsApp EN 27',
+      preco: 27,
       moeda: 'USD',
     },
     {
@@ -114,20 +138,44 @@ function catalogoBase() {
       checkout_url: 'https://go.centerpag.com/PPU38CQIJ6L?upsell=true',
       tipo: 'front',
       plano: 'basic',
-      nome: 'Instagram EN Basic',
+      nome: 'Instagram EN 47',
       preco: 47,
       moeda: 'USD',
     },
     {
-      id: 'instagram-en-complete',
+      id: 'instagram-en-17',
       funil_id: 'instagram-en',
-      codigo_perfectpay: 'PPU38CQIKC2',
-      checkout_codigo: 'PPU38CQIKC2',
-      checkout_url: 'https://go.centerpag.com/PPU38CQIKC2?upsell=true',
+      codigo_perfectpay: 'PPU38CQIJ6I',
+      checkout_codigo: 'PPU38CQIJ6I',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6I?upsell=true',
       tipo: 'front',
-      plano: 'complete',
-      nome: 'Instagram EN Complete',
-      preco: 67,
+      plano: 'front17',
+      nome: 'Instagram EN 17',
+      preco: 17,
+      moeda: 'USD',
+    },
+    {
+      id: 'instagram-en-27',
+      funil_id: 'instagram-en',
+      codigo_perfectpay: 'PPU38CQIJ6J',
+      checkout_codigo: 'PPU38CQIJ6J',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6J?upsell=true',
+      tipo: 'front',
+      plano: 'front27',
+      nome: 'Instagram EN 27',
+      preco: 27,
+      moeda: 'USD',
+    },
+    {
+      id: 'instagram-en-37',
+      funil_id: 'instagram-en',
+      codigo_perfectpay: 'PPU38CQIJ6K',
+      checkout_codigo: 'PPU38CQIJ6K',
+      checkout_url: 'https://go.centerpag.com/PPU38CQIJ6K?upsell=true',
+      tipo: 'front',
+      plano: 'front37',
+      nome: 'Instagram EN 37',
+      preco: 37,
       moeda: 'USD',
     },
     {
@@ -139,7 +187,7 @@ function catalogoBase() {
       tipo: 'upsell',
       plano: 'up1',
       nome: 'WhatsApp EN Upsell 1',
-      preco: 47,
+      preco: 79.3,
       moeda: 'USD',
     },
     {
@@ -211,7 +259,7 @@ function catalogoBase() {
       tipo: 'upsell',
       plano: 'up1',
       nome: 'Vireon EN Upsell 1',
-      preco: 50.53,
+      preco: 47,
       moeda: 'USD',
     },
     {
@@ -223,7 +271,7 @@ function catalogoBase() {
       tipo: 'upsell',
       plano: 'up2',
       nome: 'Vireon EN Upsell 2',
-      preco: 55.18,
+      preco: 64.49,
       moeda: 'USD',
     },
     {
@@ -235,7 +283,7 @@ function catalogoBase() {
       tipo: 'upsell',
       plano: 'up3',
       nome: 'Vireon EN Upsell 3',
-      preco: 64.83,
+      preco: 60.31,
       moeda: 'USD',
     },
     {
@@ -343,7 +391,7 @@ function catalogoBase() {
       tipo: 'front',
       plano: 'complete',
       nome: 'LoveTrack Zap EN',
-      preco: 67,
+      preco: 47,
       moeda: 'USD',
     },
     {
@@ -355,7 +403,7 @@ function catalogoBase() {
       tipo: 'front',
       plano: 'backredirect',
       nome: 'LoveTrack Zap EN Backredirect',
-      preco: 47,
+      preco: 37,
       moeda: 'USD',
     },
     {
@@ -367,7 +415,7 @@ function catalogoBase() {
       tipo: 'upsell',
       plano: 'up1',
       nome: 'LoveTrack Zap EN Upsell 1',
-      preco: 47,
+      preco: 79.3,
       moeda: 'USD',
     },
   ];
@@ -383,11 +431,18 @@ async function semearCatalogo() {
       if (atual && atual.editado_admin) return;
       memoria.funis.set(f.id, { ...(atual || {}), ...f, editado_admin: Boolean(atual && atual.editado_admin) });
     });
+    const idsSeed = new Set(produtos.map((p) => p.id));
     produtos.forEach((p) => {
       const atual = memoria.produtos.get(p.id);
       if (atual && atual.editado_admin) return;
       memoria.produtos.set(p.id, { ...(atual || {}), ...p, ativo: true, editado_admin: Boolean(atual && atual.editado_admin) });
     });
+    for (const [id, atual] of memoria.produtos) {
+      if (!idsSeed.has(id) && !(atual && atual.editado_admin)) memoria.produtos.delete(id);
+    }
+    for (const item of memoria.codigos.values()) {
+      if (item.produto_id === 'instagram-en-complete') item.produto_id = 'instagram-en-basic';
+    }
     await semearAfiliadoLocal();
     await semearAdminLocal();
     return;
@@ -414,13 +469,31 @@ async function semearCatalogo() {
       `INSERT INTO produtos (id, funil_id, codigo_perfectpay, checkout_codigo, checkout_url, tipo, plano, nome, preco, moeda, ativo)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, TRUE)
        ON CONFLICT (id) DO UPDATE SET
+         codigo_perfectpay = CASE WHEN produtos.editado_admin THEN produtos.codigo_perfectpay ELSE EXCLUDED.codigo_perfectpay END,
+         checkout_codigo = CASE WHEN produtos.editado_admin THEN produtos.checkout_codigo ELSE EXCLUDED.checkout_codigo END,
          checkout_url = CASE WHEN produtos.editado_admin THEN produtos.checkout_url ELSE EXCLUDED.checkout_url END,
+         tipo = CASE WHEN produtos.editado_admin THEN produtos.tipo ELSE EXCLUDED.tipo END,
+         plano = CASE WHEN produtos.editado_admin THEN produtos.plano ELSE EXCLUDED.plano END,
          preco = CASE WHEN produtos.editado_admin THEN produtos.preco ELSE EXCLUDED.preco END,
          nome = CASE WHEN produtos.editado_admin THEN produtos.nome ELSE EXCLUDED.nome END,
          ativo = CASE WHEN produtos.editado_admin THEN produtos.ativo ELSE TRUE END`,
       [p.id, p.funil_id, p.codigo_perfectpay, p.checkout_codigo, p.checkout_url, p.tipo, p.plano, p.nome, p.preco, p.moeda]
     );
   }
+
+  await query(
+    `UPDATE afiliado_codigos
+     SET produto_id = 'instagram-en-basic'
+     WHERE produto_id = 'instagram-en-complete'`
+  );
+
+  const idsSeed = produtos.map((p) => p.id);
+  await query(
+    `UPDATE produtos SET ativo = FALSE
+     WHERE editado_admin IS NOT TRUE
+       AND NOT (id = ANY($1::text[]))`,
+    [idsSeed]
+  );
 
   await semearAfiliadoLocal();
   await semearAdminLocal();
@@ -446,7 +519,7 @@ async function semearAfiliadoLocal() {
       email,
       nome: process.env.AFILIADO_LOCAL_NOME || 'Afiliado',
       codigo: ig,
-      produtoId: 'instagram-en-complete',
+      produtoId: 'instagram-en-basic',
     });
   }
   if (vr) {
