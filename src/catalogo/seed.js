@@ -463,6 +463,22 @@ async function semearCatalogo() {
 
   for (const p of produtos) {
     await query(
+      `UPDATE produtos
+       SET checkout_codigo = checkout_codigo || '-migrado-' || id,
+           codigo_perfectpay = CASE
+             WHEN UPPER(codigo_perfectpay) = UPPER($2) THEN codigo_perfectpay || '-migrado-' || id
+             ELSE codigo_perfectpay
+           END
+       WHERE funil_id = $1
+         AND UPPER(checkout_codigo) = UPPER($2)
+         AND id <> $3
+         AND editado_admin IS NOT TRUE`,
+      [p.funil_id, p.checkout_codigo, p.id]
+    );
+  }
+
+  for (const p of produtos) {
+    await query(
       `INSERT INTO produtos (id, funil_id, codigo_perfectpay, checkout_codigo, checkout_url, tipo, plano, nome, preco, moeda, ativo)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, TRUE)
        ON CONFLICT (id) DO UPDATE SET
