@@ -35,6 +35,10 @@ app.use(async (req, res, next) => {
       const dest = (await entradaDoHost(funil)) + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '');
       return res.redirect(dest);
     }
+    if (funil.id === 'cash-club-en' && (req.path === '/app' || req.path === '/app/')) {
+      const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+      return res.redirect('/app/login.html' + q);
+    }
     if (req.path === prefix || req.path.startsWith(prefix + '/')) {
       return next();
     }
@@ -68,6 +72,14 @@ app.get(['/cash-club-en/hotwt/:step', '/cash-club-en/hotwt/:step/'], (req, res) 
 });
 app.get(['/cash-club-en/r', '/cash-club-en/r/'], (_req, res) => {
   res.sendFile(path.join(PUBLIC, 'funis/cash-club-en/r/index.html'));
+});
+app.get(['/cash-club-en/app', '/cash-club-en/app/'], (req, res) => {
+  const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  const caminho = String(req.originalUrl || '').split('?')[0];
+  const dest = (caminho === '/app' || caminho === '/app/')
+    ? '/app/login.html'
+    : '/cash-club-en/app/login.html';
+  res.redirect(dest + q);
 });
 ['login', 'inicio', 'trade', 'perfil', 'ranking', 'accelerator'].forEach((nome) => {
   app.get(['/cash-club-en/app/' + nome, '/cash-club-en/app/' + nome + '/'], (_req, res) => {

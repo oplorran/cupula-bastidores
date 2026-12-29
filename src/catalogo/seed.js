@@ -463,6 +463,7 @@ async function semearCatalogo() {
     }
     await semearAfiliadoLocal();
     await semearAdminLocal();
+    await semearMembroCashClubLocal();
     return;
   }
 
@@ -526,6 +527,7 @@ async function semearCatalogo() {
 
   await semearAfiliadoLocal();
   await semearAdminLocal();
+  await semearMembroCashClubLocal();
 }
 
 async function semearAfiliadoLocal() {
@@ -570,6 +572,61 @@ async function semearAfiliadoLocal() {
   if (process.env.AFILIADO_LOCAL_SENHA) {
     await gravarSenha(email, await hashSenha(process.env.AFILIADO_LOCAL_SENHA));
   }
+}
+
+async function semearMembroCashClubLocal() {
+  const email = emailNorm(process.env.MEMBRO_CASHCLUB_LOCAL_EMAIL);
+  if (!email) return;
+  const { ativarMembro } = require('../membros/store');
+  const venda = {
+    transaction_id: 'LOCAL-CASHCLUB-TEST',
+    status: 'approved',
+    status_enum: '2',
+    produto_codigo: 'PPPBFSJS',
+    plano_codigo: 'PPLQQR8K0',
+    valor: 29.9,
+    moeda: 'USD',
+    email_comprador: email,
+    nome_comprador: 'Teste Local',
+    telefone_comprador: null,
+    affiliate_code: null,
+    src: null,
+    sck: null,
+    funil_id: 'cash-club-en',
+    raw_json: { local: true },
+  };
+  if (!temBanco()) {
+    memoria.vendas.set(venda.transaction_id, {
+      ...venda,
+      criado_em: new Date().toISOString(),
+      atualizado_em: new Date().toISOString(),
+    });
+  } else {
+    await query(
+      `INSERT INTO vendas (
+          transaction_id, status, status_enum, produto_codigo, plano_codigo, valor, moeda,
+          email_comprador, nome_comprador, telefone_comprador, affiliate_code, src, sck, funil_id, raw_json
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+       ON CONFLICT (transaction_id) DO UPDATE SET
+          status = EXCLUDED.status,
+          email_comprador = EXCLUDED.email_comprador,
+          funil_id = EXCLUDED.funil_id,
+          plano_codigo = EXCLUDED.plano_codigo,
+          produto_codigo = EXCLUDED.produto_codigo,
+          atualizado_em = NOW()`,
+      [
+        venda.transaction_id, venda.status, venda.status_enum, venda.produto_codigo, venda.plano_codigo,
+        venda.valor, venda.moeda, venda.email_comprador, venda.nome_comprador, venda.telefone_comprador,
+        venda.affiliate_code, venda.src, venda.sck, venda.funil_id, venda.raw_json,
+      ]
+    );
+  }
+  await ativarMembro({
+    email,
+    funilId: 'cash-club-en',
+    nome: venda.nome_comprador,
+    vendaId: venda.transaction_id,
+  });
 }
 
 async function semearAdminLocal() {
