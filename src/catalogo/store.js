@@ -114,28 +114,62 @@ async function atualizarFunil(id, dados) {
   return funilPorId(id);
 }
 
+function codigosDoProduto(produto) {
+  if (!produto) return [];
+  return [...new Set(
+    [produto.checkout_codigo, produto.codigo_perfectpay, produto.plano_perfectpay]
+      .map((v) => String(v || '').toUpperCase())
+      .filter(Boolean)
+  )];
+}
+
+function produtoCasaCodigo(produto, codigo) {
+  const c = String(codigo || '').toUpperCase();
+  return Boolean(c) && codigosDoProduto(produto).includes(c);
+}
+
+function ordenarProdutosPorCodigo(lista, codigo) {
+  const c = String(codigo || '').toUpperCase();
+  return [...lista].sort((a, b) => {
+    const pa = String(a.plano_perfectpay || '').toUpperCase() === c ? 0 : 1;
+    const pb = String(b.plano_perfectpay || '').toUpperCase() === c ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    const ca = String(a.checkout_codigo || '').toUpperCase() === c ? 0 : 1;
+    const cb = String(b.checkout_codigo || '').toUpperCase() === c ? 0 : 1;
+    return ca - cb;
+  });
+}
+
 async function produtoPorCheckout(codigo, funilId) {
   const c = String(codigo || '').toUpperCase();
   const funil = String(funilId || '').trim();
+  if (!c) return null;
   if (!temBanco()) {
-    const lista = [...memoria.produtos.values()].filter((p) => String(p.checkout_codigo).toUpperCase() === c);
+    const lista = ordenarProdutosPorCodigo(
+      [...memoria.produtos.values()].filter((p) => produtoCasaCodigo(p, c)),
+      c
+    );
     if (funil) {
       const doFunil = lista.find((p) => p.funil_id === funil);
       if (doFunil) return doFunil;
     }
     return lista[0] || null;
   }
+  const sql = `SELECT * FROM produtos
+     WHERE UPPER(checkout_codigo) = $1
+        OR UPPER(codigo_perfectpay) = $1
+        OR UPPER(COALESCE(plano_perfectpay, '')) = $1
+     ORDER BY CASE
+       WHEN UPPER(COALESCE(plano_perfectpay, '')) = $1 THEN 0
+       WHEN UPPER(checkout_codigo) = $1 THEN 1
+       ELSE 2
+     END`;
   if (funil) {
-    const doFunil = await query(
-      'SELECT * FROM produtos WHERE (UPPER(checkout_codigo) = $1 OR UPPER(codigo_perfectpay) = $1) AND funil_id = $2 LIMIT 1',
-      [c, funil]
-    );
-    if (doFunil.rows[0]) return doFunil.rows[0];
+    const doFunil = await query(`${sql} LIMIT 8`, [c]);
+    const escolhido = (doFunil.rows || []).find((p) => p.funil_id === funil);
+    if (escolhido) return escolhido;
   }
-  const r = await query(
-    'SELECT * FROM produtos WHERE UPPER(checkout_codigo) = $1 OR UPPER(codigo_perfectpay) = $1 LIMIT 1',
-    [c]
-  );
+  const r = await query(`${sql} LIMIT 1`, [c]);
   return r.rows[0] || null;
 }
 
@@ -180,6 +214,8 @@ module.exports = {
   produtosDoFunil,
   produtosDoFunilAdmin,
   produtoPorCheckout,
+  codigosDoProduto,
+  produtoCasaCodigo,
   frontsAtivos,
   urlPublicaFunil,
   linkAfiliado,

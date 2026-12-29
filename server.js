@@ -88,6 +88,9 @@ app.use((err, _req, res, _next) => {
 async function iniciar() {
   await migrate();
   await semearCatalogo();
+  setTimeout(() => {
+    catchUpPurchases().catch((err) => console.error('catch-up', err.message));
+  }, 20_000);
   setInterval(() => {
     catchUpPurchases().catch((err) => console.error('catch-up', err.message));
   }, 5 * 60 * 1000);

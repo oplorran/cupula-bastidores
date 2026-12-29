@@ -149,6 +149,10 @@ const CHECKOUTS = {
   PPPBFSJT: { name: 'Hub AI Plans', url: 'https://go.centerpag.com/PPU38CQIEAL?upsell=true' },
   PPPBFSK0: { name: 'Hub AI Income', url: 'https://go.centerpag.com/PPU38CQIEAP?upsell=true' },
   PPPBFSK1: { name: 'Hub AI Eternal', url: 'https://go.centerpag.com/PPU38CQIEAS?upsell=true' },
+  PPLQQR8K0: { name: 'Hub AI', url: 'https://go.centerpag.com/PPU38CQIEA9?upsell=true', front: true },
+  PPLQQR8KB: { name: 'Hub AI Plans', url: 'https://go.centerpag.com/PPU38CQIEAL?upsell=true' },
+  PPLQQR8KE: { name: 'Hub AI Income', url: 'https://go.centerpag.com/PPU38CQIEAP?upsell=true' },
+  PPLQQR8KG: { name: 'Hub AI Eternal', url: 'https://go.centerpag.com/PPU38CQIEAS?upsell=true' },
 };
 
 function recoveryEmail(step, name, productCode, status, email) {

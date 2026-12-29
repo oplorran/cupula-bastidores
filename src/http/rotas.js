@@ -6,6 +6,7 @@ const {
   funilPorCaminho,
   funilPorId,
   produtosDoFunil,
+  codigosDoProduto,
   frontsAtivos,
   linkAfiliado,
   urlPublicaFunil,
@@ -116,8 +117,7 @@ function montarRotas(app) {
       const produtos = await produtosDoFunil(funil.id);
       const fronts = produtos
         .filter((p) => p.tipo === 'front' && p.plano !== 'backredirect')
-        .map((p) => String(p.checkout_codigo || p.codigo_perfectpay || '').toUpperCase())
-        .filter(Boolean);
+        .flatMap((p) => codigosDoProduto(p));
       let venda = null;
       if (!temBanco()) {
         venda = [...memoria.vendas.values()].find((v) => {

@@ -2,6 +2,7 @@
 
 const { temBanco, query } = require('../db/pool');
 const memoria = require('../catalogo/memoria');
+const { produtoPorCheckout, codigosDoProduto } = require('../catalogo/store');
 
 const FUNIL = 'cash-club-en';
 
@@ -72,20 +73,22 @@ async function jaComprouProduto(email, productCode) {
   const e = emailNorm(email);
   const codigo = String(productCode || '').toUpperCase();
   if (!e || !codigo) return false;
+  const produto = await produtoPorCheckout(codigo, FUNIL);
+  const codigos = produto ? codigosDoProduto(produto) : [codigo];
   if (!temBanco()) {
     return [...memoria.vendas.values()].some((v) => (
       v.status === 'approved'
       && v.funil_id === FUNIL
       && String(v.email_comprador || '').toLowerCase() === e
-      && (String(v.plano_codigo || '').toUpperCase() === codigo || String(v.produto_codigo || '').toUpperCase() === codigo)
+      && (codigos.includes(String(v.plano_codigo || '').toUpperCase()) || codigos.includes(String(v.produto_codigo || '').toUpperCase()))
     ));
   }
   const r = await query(
     `SELECT 1 FROM vendas
      WHERE LOWER(email_comprador) = $1 AND funil_id = $2 AND status = 'approved'
-       AND (UPPER(plano_codigo) = $3 OR UPPER(produto_codigo) = $3)
+       AND (UPPER(plano_codigo) = ANY($3) OR UPPER(produto_codigo) = ANY($3))
      LIMIT 1`,
-    [e, FUNIL, codigo]
+    [e, FUNIL, codigos]
   );
   return r.rows.length > 0;
 }

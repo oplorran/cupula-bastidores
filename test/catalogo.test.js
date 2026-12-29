@@ -45,6 +45,9 @@ describe('catalogo', () => {
     assert.equal(porCodigo['lovetrack-zap-en-complete'].preco, 47);
     assert.equal(porCodigo['lovetrack-zap-en-backredirect'].preco, 37);
     assert.equal(porCodigo['lovetrack-zap-en-up1'].preco, 79.3);
+    assert.equal(porCodigo['cash-club-en-front'].checkout_codigo, 'PPU38CQIEA9');
+    assert.equal(porCodigo['cash-club-en-front'].codigo_perfectpay, 'PPPBFSJS');
+    assert.equal(porCodigo['cash-club-en-front'].plano_perfectpay, 'PPLQQR8K0');
   });
 
   it('cadastra Vireon e Cash Club com checkout proprio', () => {

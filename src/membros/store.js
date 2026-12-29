@@ -2,11 +2,19 @@
 
 const { temBanco, query } = require('../db/pool');
 const memoria = require('../catalogo/memoria');
+const { produtosDoFunil, codigosDoProduto } = require('../catalogo/store');
 
 const FRONTS = {
   'vireon-en': ['PPU38CQHQEA', 'PPU38CQHQEG', 'PPU38CQHH9E'],
-  'cash-club-en': ['PPU38CQIEA9'],
+  'cash-club-en': ['PPU38CQIEA9', 'PPPBFSJS', 'PPLQQR8K0'],
 };
+
+async function codigosFrontDoFunil(funilId) {
+  const produtos = await produtosDoFunil(funilId);
+  const fronts = produtos.filter((p) => p.tipo === 'front');
+  if (fronts.length) return [...new Set(fronts.flatMap((p) => codigosDoProduto(p)))];
+  return FRONTS[funilId] || [];
+}
 
 function emailNorm(email) {
   return String(email || '').trim().toLowerCase();
@@ -27,7 +35,7 @@ function ehFront(funilId, codigo) {
 
 async function vendaAprovadaDoFront(email, funilId) {
   const e = emailNorm(email);
-  const fronts = FRONTS[funilId] || [];
+  const fronts = await codigosFrontDoFunil(funilId);
   if (!e || !fronts.length) return null;
   if (!temBanco()) {
     return [...memoria.vendas.values()].find((v) => {
@@ -153,8 +161,15 @@ async function lerProgresso(email, funilId) {
 async function sincronizarAcessoDaVenda(venda, produto) {
   if (!venda || !venda.email_comprador || !venda.funil_id) return;
   const codigo = String(venda.plano_codigo || venda.produto_codigo || (produto && produto.checkout_codigo) || '').toUpperCase();
+  const ehFrontVenda = (produto && produto.funil_id === venda.funil_id && produto.tipo === 'front')
+    || ehFront(venda.funil_id, codigo)
+    || (await codigosFrontDoFunil(venda.funil_id)).includes(codigo);
+  const ehVip = venda.funil_id === 'cash-club-en' && (
+    codigo === 'PPU38CQIFIM'
+    || (produto && produto.plano === 'vip')
+  );
   if (venda.status === 'approved') {
-    if (ehFront(venda.funil_id, codigo)) {
+    if (ehFrontVenda) {
       await ativarMembro({
         email: venda.email_comprador,
         funilId: venda.funil_id,
@@ -162,16 +177,16 @@ async function sincronizarAcessoDaVenda(venda, produto) {
         vendaId: venda.transaction_id,
       });
     }
-    if (venda.funil_id === 'cash-club-en' && codigo === 'PPU38CQIFIM') {
+    if (ehVip) {
       const front = await vendaAprovadaDoFront(venda.email_comprador, venda.funil_id);
       if (front) await definirVip(venda.email_comprador, venda.funil_id, true);
     }
     return;
   }
   if (venda.status === 'refunded' || venda.status === 'chargeback') {
-    if (ehFront(venda.funil_id, codigo)) {
+    if (ehFrontVenda) {
       await revogarMembro(venda.email_comprador, venda.funil_id);
-    } else if (venda.funil_id === 'cash-club-en' && codigo === 'PPU38CQIFIM') {
+    } else if (ehVip) {
       await definirVip(venda.email_comprador, venda.funil_id, false);
     }
   }

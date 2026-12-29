@@ -76,8 +76,13 @@ async function upsertVenda(venda) {
      ON CONFLICT (transaction_id) DO UPDATE SET
         status = EXCLUDED.status,
         status_enum = EXCLUDED.status_enum,
+        produto_codigo = COALESCE(EXCLUDED.produto_codigo, vendas.produto_codigo),
+        plano_codigo = COALESCE(EXCLUDED.plano_codigo, vendas.plano_codigo),
         valor = EXCLUDED.valor,
+        email_comprador = COALESCE(EXCLUDED.email_comprador, vendas.email_comprador),
+        nome_comprador = COALESCE(EXCLUDED.nome_comprador, vendas.nome_comprador),
         affiliate_code = COALESCE(EXCLUDED.affiliate_code, vendas.affiliate_code),
+        funil_id = COALESCE(EXCLUDED.funil_id, vendas.funil_id),
         raw_json = EXCLUDED.raw_json,
         atualizado_em = NOW()`,
     [
@@ -281,18 +286,18 @@ async function processarPostback(body) {
   return { ok: true, venda, capi: { skipped: true, motivo: 'status_sem_purchase' } };
 }
 
-async function vendasSemPurchase() {
+async function vendasParaCatchUp() {
   if (!temBanco()) {
-    return [...memoria.vendas.values()].filter((v) => v.status === 'approved');
+    return [...memoria.vendas.values()].filter((v) => v.status === 'approved' || !v.funil_id);
   }
-  const r = await query(`SELECT * FROM vendas WHERE status = 'approved'`);
+  const r = await query(`SELECT * FROM vendas WHERE status = 'approved' OR funil_id IS NULL`);
   return r.rows;
 }
 
 async function catchUpPurchases() {
-  const vendas = await vendasSemPurchase();
+  const vendas = await vendasParaCatchUp();
   for (const venda of vendas) {
-    if (await vendaJaTemPurchase(venda.transaction_id)) continue;
+    if (venda.status === 'approved' && venda.funil_id && await vendaJaTemPurchase(venda.transaction_id)) continue;
     if (!venda.raw_json) continue;
     try {
       await processarPostback(typeof venda.raw_json === 'string' ? JSON.parse(venda.raw_json) : venda.raw_json);

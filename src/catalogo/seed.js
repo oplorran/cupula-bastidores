@@ -420,6 +420,27 @@ function catalogoBase() {
     },
   ];
 
+  const aliasesPerfectPay = {
+    'whatsapp-en-complete': { codigo_perfectpay: 'PPPBFSJO', plano_perfectpay: 'PPLQQR8J2' },
+    'whatsapp-en-up1': { codigo_perfectpay: 'PPPBFSJP', plano_perfectpay: 'PPLQQR8J7' },
+    'instagram-en-complete': { codigo_perfectpay: 'PPPBFSK2', plano_perfectpay: 'PPLQQRAHO' },
+    'instagram-en-backredirect': { codigo_perfectpay: 'PPPBFSK2', plano_perfectpay: 'PPLQQR8KQ' },
+    'instagram-en-up1': { codigo_perfectpay: 'PPPBFSK3', plano_perfectpay: 'PPLQQR8KS' },
+    'cash-club-en-front': { codigo_perfectpay: 'PPPBFSJS', plano_perfectpay: 'PPLQQR8K0' },
+    'cash-club-en-up1': { codigo_perfectpay: 'PPPBFSJT', plano_perfectpay: 'PPLQQR8KB' },
+    'cash-club-en-up2': { codigo_perfectpay: 'PPPBFSK0', plano_perfectpay: 'PPLQQR8KE' },
+    'cash-club-en-up3': { codigo_perfectpay: 'PPPBFSK1', plano_perfectpay: 'PPLQQR8KG' },
+    'lovetrack-gram-en-basic': { codigo_perfectpay: 'PPPBFSK2', plano_perfectpay: 'PPLQQRAHO' },
+    'lovetrack-gram-en-backredirect': { codigo_perfectpay: 'PPPBFSK2', plano_perfectpay: 'PPLQQR8KQ' },
+    'lovetrack-gram-en-up1': { codigo_perfectpay: 'PPPBFSK3', plano_perfectpay: 'PPLQQR8KS' },
+    'lovetrack-zap-en-complete': { codigo_perfectpay: 'PPPBFSJO', plano_perfectpay: 'PPLQQR8J2' },
+    'lovetrack-zap-en-up1': { codigo_perfectpay: 'PPPBFSJP', plano_perfectpay: 'PPLQQR8J7' },
+  };
+  produtos.forEach((p) => {
+    const alias = aliasesPerfectPay[p.id];
+    if (alias) Object.assign(p, alias);
+  });
+
   return { funis, produtos };
 }
 
@@ -479,8 +500,8 @@ async function semearCatalogo() {
 
   for (const p of produtos) {
     await query(
-      `INSERT INTO produtos (id, funil_id, codigo_perfectpay, checkout_codigo, checkout_url, tipo, plano, nome, preco, moeda, ativo)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, TRUE)
+      `INSERT INTO produtos (id, funil_id, codigo_perfectpay, checkout_codigo, checkout_url, tipo, plano, nome, preco, moeda, ativo, plano_perfectpay)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, TRUE, $11)
        ON CONFLICT (id) DO UPDATE SET
          codigo_perfectpay = CASE WHEN produtos.editado_admin THEN produtos.codigo_perfectpay ELSE EXCLUDED.codigo_perfectpay END,
          checkout_codigo = CASE WHEN produtos.editado_admin THEN produtos.checkout_codigo ELSE EXCLUDED.checkout_codigo END,
@@ -489,8 +510,9 @@ async function semearCatalogo() {
          plano = CASE WHEN produtos.editado_admin THEN produtos.plano ELSE EXCLUDED.plano END,
          preco = CASE WHEN produtos.editado_admin THEN produtos.preco ELSE EXCLUDED.preco END,
          nome = CASE WHEN produtos.editado_admin THEN produtos.nome ELSE EXCLUDED.nome END,
+         plano_perfectpay = CASE WHEN produtos.editado_admin THEN produtos.plano_perfectpay ELSE EXCLUDED.plano_perfectpay END,
          ativo = CASE WHEN produtos.editado_admin THEN produtos.ativo ELSE TRUE END`,
-      [p.id, p.funil_id, p.codigo_perfectpay, p.checkout_codigo, p.checkout_url, p.tipo, p.plano, p.nome, p.preco, p.moeda]
+      [p.id, p.funil_id, p.codigo_perfectpay, p.checkout_codigo, p.checkout_url, p.tipo, p.plano, p.nome, p.preco, p.moeda, p.plano_perfectpay || null]
     );
   }
 
