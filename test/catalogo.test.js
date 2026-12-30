@@ -269,6 +269,16 @@ describe('catalogo', () => {
     assert.equal(link, 'https://lovetrackinsta.com/credits/upsell/cu2/?v=20261230b&cliente=1');
   });
 
+  it('admin so preenche a bolinha da cor marcada', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../public/admin/index.html'), 'utf8');
+    assert.match(html, /\.marca\.amarelo\{border-color:#eab308;background:transparent\}/);
+    assert.match(html, /\.marca\.vermelho\{border-color:#dc2626;background:transparent\}/);
+    assert.match(html, /\.marca\.amarelo\.ativa\{background:#facc15/);
+    assert.match(html, /\.marca\.vermelho\.ativa\{background:#ef4444/);
+    assert.match(html, /tr\.marcado-amarelo td/);
+    assert.match(html, /tr\.marcado-vermelho td/);
+  });
+
   it('salva e limpa a marcacao de cor do produto', async () => {
     await semearCatalogo();
     const { atualizarMarcacaoProduto } = require('../src/catalogo/store');

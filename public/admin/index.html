@@ -129,13 +129,17 @@
   td.acoes-linha{white-space:nowrap}
   .btn2.copiar{font-size:12px;padding:5px 10px}
   .btn2.copiado{border-color:var(--ok);color:var(--ok)}
-  .marcas{display:inline-flex;gap:4px;vertical-align:middle}
-  .marca{width:14px;height:14px;border-radius:50%;border:1px solid var(--line-hover);background:transparent;padding:0;cursor:pointer;display:inline-block}
-  .marca.amarelo{background:#facc15;border-color:#eab308}
-  .marca.vermelho{background:#ef4444;border-color:#dc2626}
+  .marcas{display:inline-flex;gap:6px;align-items:center;vertical-align:middle}
+  .marca{width:18px;height:18px;border-radius:50%;border:2px solid var(--line-hover);background:transparent;padding:0;cursor:pointer;display:inline-block}
+  .marca.amarelo{border-color:#eab308;background:transparent}
+  .marca.vermelho{border-color:#dc2626;background:transparent}
+  .marca.amarelo.ativa{background:#facc15;border-color:#ca8a04}
+  .marca.vermelho.ativa{background:#ef4444;border-color:#b91c1c}
   .marca.ativa{box-shadow:0 0 0 2px var(--txt)}
-  td.col-marcada-amarelo,tr.marcado-amarelo td{background:rgba(250,204,21,.12)}
-  td.col-marcada-vermelho,tr.marcado-vermelho td{background:rgba(239,68,68,.12)}
+  tr.marcado-amarelo td,tbody tr.marcado-amarelo:hover td{background:rgba(250,204,21,.32)}
+  tr.marcado-vermelho td,tbody tr.marcado-vermelho:hover td{background:rgba(239,68,68,.32)}
+  tr.marcado-amarelo td:first-child{box-shadow:inset 4px 0 0 #eab308}
+  tr.marcado-vermelho td:first-child{box-shadow:inset 4px 0 0 #dc2626}
   td.link-url{max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
   .selo{display:inline-flex;border-radius:999px;padding:2px 8px;font-size:12px;border:1px solid var(--line)}
   .selo.ok{color:var(--ok);border-color:var(--ok)}
@@ -722,8 +726,8 @@
         var cls = marca ? ' class="marcado-' + marca + '"' : '';
         html += '<tr' + cls + '><td>' + esc(p.nome) + '</td><td>' + esc(p.tipo) + '</td><td>' + esc(p.plano || '—') + '</td><td>' +
           dinheiro(p.preco, p.moeda) + '</td><td>' + esc(p.checkout_codigo) + '</td><td class="acoes-linha col-marcacao"><span class="marcas">' +
-          '<button class="marca amarelo' + (marca === 'amarelo' ? ' ativa' : '') + '" type="button" title="Amarelo" data-marcar="' + esc(p.id) + '" data-cor="amarelo"></button>' +
-          '<button class="marca vermelho' + (marca === 'vermelho' ? ' ativa' : '') + '" type="button" title="Vermelho" data-marcar="' + esc(p.id) + '" data-cor="vermelho"></button>' +
+          '<button class="marca amarelo' + (marca === 'amarelo' ? ' ativa' : '') + '" type="button" title="Amarelo" aria-pressed="' + (marca === 'amarelo' ? 'true' : 'false') + '" data-marcar="' + esc(p.id) + '" data-cor="amarelo"></button>' +
+          '<button class="marca vermelho' + (marca === 'vermelho' ? ' ativa' : '') + '" type="button" title="Vermelho" aria-pressed="' + (marca === 'vermelho' ? 'true' : 'false') + '" data-marcar="' + esc(p.id) + '" data-cor="vermelho"></button>' +
           (marca ? '<button class="btn2" type="button" title="Limpar marcação" data-marcar="' + esc(p.id) + '" data-cor="">limpar</button>' : '') +
           '</span></td><td class="acoes-linha">' +
           '<button class="btn2 copiar" type="button" data-copiar="' + esc(p.link || '') + '">Copiar link</button></td></tr>';
