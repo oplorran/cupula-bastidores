@@ -21,6 +21,8 @@
     var path = location.pathname || '';
     var up = path.match(/\/(?:upsell\/|pay\/)?(up[1-7])(?:\.html|\/|$)/);
     if (up) return up[1];
+    var cu = path.match(/\/credits\/upsell\/(cu[1-7])(?:\/|$)/i) || path.match(/\/(cu[1-7])(?:\/|$)/i);
+    if (cu) return cu[1].toLowerCase();
     if (/backredirect|\/back(?:\/|$)/i.test(path)) return 'backredirect';
     if (/discount/i.test(path)) return 'discount';
     return window.selectedTier || window.checkoutPlan || 'complete';
@@ -32,6 +34,7 @@
     var achado = lista.find(function (p) { return p.plano === pedido; });
     if (achado) return achado;
     if (/^up[1-7]$/.test(pedido)) return null;
+    if (/^cu[1-7]$/.test(pedido)) return null;
     if (pedido === 'backredirect') {
       return lista.find(function (p) { return p.plano === 'backredirect'; })
         || lista.find(function (p) { return p.plano === 'discount'; })
@@ -82,6 +85,11 @@
     if (cash) {
       var nc = Number(cash[2]);
       return nc >= 3 ? '/cash-club-en/app/login.html' : cash[1] + 'up' + (nc + 1) + '/';
+    }
+    var credits = path.match(/^(.*\/credits\/upsell\/)cu([1-7])(?:\/|$)/);
+    if (credits) {
+      var ncu = Number(credits[2]);
+      return ncu >= 7 ? credits[1] + 'thankyou/' : credits[1] + 'cu' + (ncu + 1) + '/';
     }
     return '';
   }

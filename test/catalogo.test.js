@@ -249,6 +249,20 @@ describe('catalogo', () => {
     assert.ok(links.some((l) => l.rotulo === 'Obrigado'));
   });
 
+  it('cadastra o funil de creditos com cu1-cu7', async () => {
+    await semearCatalogo();
+    const f = await funilPorId('credits-en');
+    assert.ok(f);
+    assert.equal(f.caminho_entrada, '/credits/upsell/cu1/index.html');
+    assert.equal((await funilPorCaminho('/credits/upsell/cu1/')).id, 'credits-en');
+    assert.equal((await funilPorCaminho('/credits-en/upsell/cu3/')).id, 'credits-en');
+    const { produtos } = catalogoBase();
+    const cu = produtos.filter((p) => p.funil_id === 'credits-en' && p.tipo === 'upsell').map((p) => p.checkout_codigo);
+    assert.deepEqual(cu.sort(), ['PPU38CQFJNL', 'PPU38CQFJNN', 'PPU38CQFJNP', 'PPU38CQFJNR', 'PPU38CQFJNT', 'PPU38CQFJO0', 'PPU38CQFJO2'].sort());
+    const link = linkDoProduto({ id: 'credits-en', dominio: 'lovetrackinsta.com' }, { plano: 'cu2', tipo: 'upsell' });
+    assert.equal(link, 'https://lovetrackinsta.com/credits/upsell/cu2/?v=20261230b');
+  });
+
   it('reconhece genero de nomes reais do Instagram', () => {
     assert.equal(generoDoNome('Ana Laura', 'nalauravieira'), 'female');
     assert.equal(generoDoNome('Carlos Roberto Gomes', 'betinho1213'), 'male');

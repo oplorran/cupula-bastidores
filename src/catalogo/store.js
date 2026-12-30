@@ -50,6 +50,7 @@ async function funilPorCaminho(pathname) {
   if (p === '/vireon-en' || p.startsWith('/vireon-en/')) return funilPorId('vireon-en');
   if (p === '/cash-club-en' || p.startsWith('/cash-club-en/')) return funilPorId('cash-club-en');
   if (p === '/r' || p.startsWith('/r/') || p === '/u' || p.startsWith('/u?')) return funilPorId('cash-club-en');
+  if (p === '/credits' || p.startsWith('/credits/') || p === '/credits-en' || p.startsWith('/credits-en/')) return funilPorId('credits-en');
   return null;
 }
 

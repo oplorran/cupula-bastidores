@@ -27,7 +27,7 @@ app.use(async (req, res, next) => {
   try {
     const funil = await funilPorHost(req.headers.host);
     if (!funil) return next();
-    if (req.path.startsWith('/api/') || req.path.startsWith('/afiliados') || req.path.startsWith('/admin') || req.path.startsWith('/js/') || req.path.startsWith('/shared/') || req.path.startsWith('/css/')) {
+    if (req.path.startsWith('/api/') || req.path.startsWith('/afiliados') || req.path.startsWith('/admin') || req.path.startsWith('/js/') || req.path.startsWith('/shared/') || req.path.startsWith('/css/') || req.path.startsWith('/credits/') || req.path.startsWith('/credits-en/')) {
       return next();
     }
     const prefix = prefixoDoFunil(funil);
@@ -63,6 +63,8 @@ app.use('/css', express.static(path.join(PUBLIC, 'css'), { setHeaders: semCache 
 app.use('/whatsapp-en', express.static(path.join(PUBLIC, 'funis/whatsapp-en'), { setHeaders: semCache }));
 app.use('/instagram-en', express.static(path.join(PUBLIC, 'funis/instagram-en'), { setHeaders: semCache }));
 app.use('/vireon-en', express.static(path.join(PUBLIC, 'funis/vireon-en'), { setHeaders: semCache }));
+app.use('/credits/upsell', express.static(path.join(PUBLIC, 'funis/credits-en/upsell'), { setHeaders: semCache }));
+app.use('/credits-en', express.static(path.join(PUBLIC, 'funis/credits-en'), { setHeaders: semCache }));
 app.get(['/cash-club-en', '/cash-club-en/'], (req, res) => {
   const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
   res.redirect('/cash-club-en/pv11/index.html' + q);

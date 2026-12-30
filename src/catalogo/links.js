@@ -32,19 +32,23 @@ function caminhosDoFunil(funil) {
   const up = (n) => {
     if (id === 'vireon-en') return `/up${n}.html`;
     if (id === 'cash-club-en') return `/pay/up${n}`;
+    if (id === 'credits-en') return `/credits/upsell/cu${n}/`;
     if (id === 'instagram-en') return `/instagram-en/upsell/up${n}/`;
     if (id === 'whatsapp-en') return `/whatsapp-en/upsell/up${n}/`;
     return `/upsell/up${n}/`;
   };
+  const thankyouCredits = '/credits/upsell/thankyou/';
   const thankyou = id === 'vireon-en'
     ? '/thanks.html'
     : (id === 'cash-club-en'
       ? '/app/login.html'
-      : (id === 'instagram-en'
-        ? '/instagram-en/upsell/thankyou/'
-        : (id === 'whatsapp-en'
-          ? '/whatsapp-en/upsell/thankyou/'
-          : '/upsell/thankyou/')));
+      : (id === 'credits-en'
+        ? thankyouCredits
+        : (id === 'instagram-en'
+          ? '/instagram-en/upsell/thankyou/'
+          : (id === 'whatsapp-en'
+            ? '/whatsapp-en/upsell/thankyou/'
+            : '/upsell/thankyou/'))));
   const backredirect = id === 'vireon-en'
     ? '/backredirect.html'
     : (id === 'cash-club-en'
@@ -58,7 +62,7 @@ function caminhosDoFunil(funil) {
     ? '/instagram-en/index.html'
     : (id === 'whatsapp-en'
       ? '/whatsapp-en/light/phone.html'
-      : (id === 'cash-club-en' ? '/pv11' : '/'));
+      : (id === 'cash-club-en' ? '/pv11' : (id === 'credits-en' ? '/credits/upsell/cu1/' : '/')));
   const oferta = id === 'vireon-en' ? '/offer.html' : '';
   return { entrada, oferta, up, thankyou, backredirect };
 }
@@ -69,6 +73,7 @@ function linkDoProduto(funil, produto) {
   const plano = String((produto && produto.plano) || '').toLowerCase();
   const tipo = String((produto && produto.tipo) || '').toLowerCase();
   if (/^up[1-7]$/.test(plano)) return comVersao(base, c.up(Number(plano.slice(2))));
+  if (/^cu[1-7]$/.test(plano)) return comVersao(base, c.up(Number(plano.slice(2))));
   if (plano === 'backredirect' || plano === 'discount') return comVersao(base, c.backredirect);
   if (plano === 'vip') return comVersao(base, '/app/perfil');
   if (plano === 'essential' && c.oferta) return comVersao(base, c.oferta);
@@ -88,7 +93,7 @@ function linksDoFunil(funil) {
   if (funil && (ehSlugGram(funil) || ehSlugZap(funil))) {
     lista.push({ rotulo: 'Planos', url: comVersao(base, '/planos.html') });
   }
-  lista.push({ rotulo: 'Backredirect', url: comVersao(base, c.backredirect) });
+  if (funil && funil.id !== 'credits-en') lista.push({ rotulo: 'Backredirect', url: comVersao(base, c.backredirect) });
   for (let n = 1; n <= 7; n += 1) {
     lista.push({ rotulo: 'Upsell ' + n, url: comVersao(base, c.up(n)) });
   }
