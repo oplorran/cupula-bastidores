@@ -134,7 +134,6 @@
   function hrefDeCheckout(href) {
     if (!href) return false;
     if (href === '#checkout' || href.indexOf('#checkout') >= 0) return true;
-    if (href.indexOf('api.paggins.com') >= 0 && href.indexOf('/accept') >= 0) return true;
     if (href.indexOf('go.centerpag.com') >= 0 || href.indexOf('go.perfectpay.com.br') >= 0) return true;
     return false;
   }

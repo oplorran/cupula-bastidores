@@ -259,6 +259,9 @@ describe('catalogo', () => {
     const { produtos } = catalogoBase();
     const cu = produtos.filter((p) => p.funil_id === 'credits-en' && p.tipo === 'upsell').map((p) => p.checkout_codigo);
     assert.deepEqual(cu.sort(), ['PPU38CQFJNL', 'PPU38CQFJNN', 'PPU38CQFJNP', 'PPU38CQFJNR', 'PPU38CQFJNT', 'PPU38CQFJO0', 'PPU38CQFJO2'].sort());
+    const urls = produtos.filter((p) => p.funil_id === 'credits-en').map((p) => p.checkout_url);
+    urls.forEach((u) => assert.ok(u.startsWith('https://go.centerpag.com/'), u));
+    assert.equal(urls.some((u) => /paggins/i.test(u)), false);
     const link = linkDoProduto({ id: 'credits-en', dominio: 'lovetrackinsta.com' }, { plano: 'cu2', tipo: 'upsell' });
     assert.equal(link, 'https://lovetrackinsta.com/credits/upsell/cu2/?v=20261230b');
   });
