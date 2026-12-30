@@ -469,10 +469,15 @@
     var up = Number(document.body.getAttribute('data-up') || '0');
     if (up === 1) {
       var skip1 = document.querySelector('.up-skip');
-      if (skip1) skip1.addEventListener('click', function () {
-        if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_cash_upsell_customer')) {
-          var yes = document.getElementById('mainCta');
-          if (yes) yes.click();
+      if (skip1) skip1.addEventListener('click', function (ev) {
+        var recusaCompra = window.CCUpsellCliente && window.CCUpsellCliente.recusaCompraAgora
+          ? window.CCUpsellCliente.recusaCompraAgora('cc_cash_upsell_customer')
+          : true;
+        if (recusaCompra) {
+          if (ev && ev.preventDefault) ev.preventDefault();
+          if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+          var yes = document.getElementById('mainCta') || document.querySelector('[data-checkout], .up-cta');
+          if (yes && yes.click) yes.click();
           return;
         }
         ir('/cash-club-en/pay/up2/');
@@ -587,10 +592,15 @@
           '<p class="mb-4 text-center text-[11px] text-[#6f6f6f]">7-day guarantee · One-time payment</p>' +
           '<div class="mb-8 text-center"><button type="button" id="declineCta" class="decline text-[12px] text-[#6b6b6b] underline decoration-[#303030] underline-offset-2">No, I want to continue without multiplying</button></div>' +
           '<div class="flex items-center justify-center gap-2 text-[11px] text-[#5f5f5f]">' + LOCK + '<span>Secure payment · SSL encrypted</span></div></div></main>';
-        document.getElementById('declineCta').addEventListener('click', function () {
-          if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_cash_upsell_customer')) {
-            var yes = document.getElementById('mainCta');
-            if (yes) yes.click();
+        document.getElementById('declineCta').addEventListener('click', function (ev) {
+          var recusaCompra = window.CCUpsellCliente && window.CCUpsellCliente.recusaCompraAgora
+            ? window.CCUpsellCliente.recusaCompraAgora('cc_cash_upsell_customer')
+            : true;
+          if (recusaCompra) {
+            if (ev && ev.preventDefault) ev.preventDefault();
+            if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+            var yes = document.getElementById('mainCta') || document.querySelector('[data-checkout], .up-cta');
+            if (yes && yes.click) yes.click();
             return;
           }
           ir('/cash-club-en/pay/up3/');
@@ -608,10 +618,15 @@
         buy3.setAttribute('data-plan', 'up3');
       }
       var skip3 = botoesPorTexto('without lifetime')[0];
-      if (skip3) skip3.addEventListener('click', function () {
-        if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_cash_upsell_customer')) {
-          var yes = document.getElementById('mainCta');
-          if (yes) yes.click();
+      if (skip3) skip3.addEventListener('click', function (ev) {
+        var recusaCompra = window.CCUpsellCliente && window.CCUpsellCliente.recusaCompraAgora
+          ? window.CCUpsellCliente.recusaCompraAgora('cc_cash_upsell_customer')
+          : true;
+        if (recusaCompra) {
+          if (ev && ev.preventDefault) ev.preventDefault();
+          if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+          var yes = document.getElementById('mainCta') || document.querySelector('[data-checkout], .up-cta');
+          if (yes && yes.click) yes.click();
           return;
         }
         ir('/cash-club-en/app/login.html');

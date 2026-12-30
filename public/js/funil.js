@@ -170,10 +170,23 @@
     }, 15000);
   }
 
+  function upsellPasso() {
+    var dataUp = document.body && document.body.getAttribute('data-up');
+    if (dataUp && /^[1-7]$/.test(String(dataUp))) return Number(dataUp);
+    var path = String(location.pathname || '');
+    var m = path.match(/\/(?:upsell\/|pay\/)?up([1-7])(?:\.html|\/|$)/i);
+    return m ? Number(m[1]) : 1;
+  }
+
+  // Todo recusar de upsell compra igual ao botão de compra.
+  function recusaCompraAgora(chave) {
+    return ehUpsell();
+  }
+
   function recusaCompra(chave, decline, mainCta) {
     if (!decline || !mainCta) return;
     decline.addEventListener('click', function (ev) {
-      if (ls(chave) !== '1') return;
+      if (!recusaCompraAgora(chave)) return;
       ev.preventDefault();
       ev.stopImmediatePropagation();
       mainCta.click();
@@ -195,6 +208,7 @@
   window.CCUpsellCliente = {
     iniciar: iniciarUpsellCliente,
     recusaCompra: recusaCompra,
+    recusaCompraAgora: recusaCompraAgora,
     ehCliente: function (chave) { return ls(chave) === '1'; },
     ehUpsell: ehUpsell,
     ehUp1: ehUpsell

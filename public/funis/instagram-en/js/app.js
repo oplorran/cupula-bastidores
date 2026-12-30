@@ -1183,12 +1183,6 @@
       });
       var decline = porId('declineCta');
       if (decline) decline.style.display = 'block';
-      if (decline && mainCta) {
-        decline.addEventListener('click', function (e) {
-          e.preventDefault();
-          mainCta.click();
-        });
-      }
       var guarEl = mp && mp.querySelector('.zu-guar'); if (guarEl) guarEl.style.display = 'none';
       var faqEl = mp && mp.querySelector('.zu-faq'); if (faqEl) faqEl.style.display = 'none';
       var payEl = porId('payLoading');
@@ -1338,7 +1332,11 @@
     if (decline) {
       decline.addEventListener('click', function (ev) {
         ev.preventDefault();
-        if (P.ls('cc_ig_upsell_customer') === '1') {
+        var recusaCompra = window.CCUpsellCliente && window.CCUpsellCliente.recusaCompraAgora
+          ? window.CCUpsellCliente.recusaCompraAgora('cc_ig_upsell_customer')
+          : true;
+        if (recusaCompra) {
+          ev.stopImmediatePropagation();
           var yes = porId('mainCta');
           if (yes) yes.click();
           return;

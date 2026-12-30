@@ -1806,7 +1806,11 @@
     if (decline) {
       decline.addEventListener('click', function (ev) {
         ev.preventDefault();
-        if (P.ls('cc_gram_upsell_customer') === '1') {
+        var recusaCompra = window.CCUpsellCliente && window.CCUpsellCliente.recusaCompraAgora
+          ? window.CCUpsellCliente.recusaCompraAgora('cc_gram_upsell_customer')
+          : true;
+        if (recusaCompra) {
+          ev.stopImmediatePropagation();
           var yes = porId('mainCta');
           if (yes) yes.click();
           return;

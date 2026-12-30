@@ -206,6 +206,7 @@ describe('catalogo', () => {
     assert.match(funilJs, /CCUpsellCliente/);
     assert.match(funilJs, /\/api\/upsell-mode/);
     assert.match(funilJs, /ehUpsell/);
+    assert.match(funilJs, /recusaCompraAgora/);
     assert.equal(/if \(!ehUp1\(\)\)/.test(funilJs), false);
     const arquivos = [
       'funis/instagram-en/js/app.js',
@@ -218,6 +219,7 @@ describe('catalogo', () => {
     arquivos.forEach((rel) => {
       const src = fs.readFileSync(path.join(raiz, rel), 'utf8');
       assert.match(src, /upsell_customer/);
+      assert.match(src, /recusaCompraAgora/);
       assert.equal(/indexOf\('\/up1'\) === -1/.test(src), false);
     });
     const vireon = fs.readFileSync(path.join(raiz, 'funis/vireon-en/js/app.js'), 'utf8');

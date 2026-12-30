@@ -628,10 +628,15 @@
     $all('button').forEach(function (btn) {
       var txt = (btn.textContent || '').replace(/\s+/g, ' ');
       if (/No thanks/i.test(txt) || btn.id === 'decline-link' || btn.id === 'declineCta') {
-        btn.addEventListener('click', function () {
-          if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_vireon_upsell_customer')) {
-            var yes = document.getElementById('mainCta') || document.getElementById('accept-link') || document.querySelector('[data-checkout]');
-            if (yes) yes.click();
+        btn.addEventListener('click', function (ev) {
+          var recusaCompra = window.CCUpsellCliente && window.CCUpsellCliente.recusaCompraAgora
+            ? window.CCUpsellCliente.recusaCompraAgora('cc_vireon_upsell_customer')
+            : true;
+          if (recusaCompra) {
+            if (ev && ev.preventDefault) ev.preventDefault();
+            if (ev && ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+            var yes = document.getElementById('mainCta') || document.getElementById('accept-link') || document.querySelector('[data-checkout], .up-cta, .up3-cta');
+            if (yes && yes.click) yes.click();
             return;
           }
           ir(declineTo);

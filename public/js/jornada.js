@@ -3,6 +3,9 @@
 
   var CHAVE = 'cc_jornada';
   var PARAMS = ['ref', 'src', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'sck', 'vid'];
+  // Guarda o search da chegada antes de injetar sck/utm, para saber se o
+  // comprador veio do checkout com parâmetros.
+  var searchOriginal = location.search || '';
 
   function ppa(v) {
     var s = String(v || '').trim().toUpperCase();
@@ -135,6 +138,7 @@
   } catch (e) {}
   window.CCJornada = {
     sessao: sessao,
+    searchOriginal: searchOriginal,
     query: function () { return queryDaJornada(sessao); },
     aplicarEmUrl: function (url) { return aplicarEmUrl(url, sessao); },
     codigo: function () { return sessao.ref || ''; }

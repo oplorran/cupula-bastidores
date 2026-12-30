@@ -1567,7 +1567,11 @@
     if (declineWa) {
       declineWa.addEventListener('click', function (ev) {
         ev.preventDefault();
-        if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_wa_upsell_customer')) {
+        var recusaCompra = window.CCUpsellCliente && window.CCUpsellCliente.recusaCompraAgora
+          ? window.CCUpsellCliente.recusaCompraAgora('cc_wa_upsell_customer')
+          : true;
+        if (recusaCompra) {
+          ev.stopImmediatePropagation();
           var yes = porId('mainCta');
           if (yes) yes.click();
           return;
