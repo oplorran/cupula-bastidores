@@ -4,7 +4,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { codigoValido, codigoNorm } = require('../src/afiliados/store');
 const { catalogoBase, semearCatalogo } = require('../src/catalogo/seed');
-const { funilPorCaminho, funilPorId, entradaDoHost, urlPublicaFunil, caminhoInternoDoHost, funilDoCaminhoPublico } = require('../src/catalogo/store');
+const { funilPorCaminho, funilPorId, funilPorHost, entradaDoHost, urlPublicaFunil, caminhoInternoDoHost, funilDoCaminhoPublico } = require('../src/catalogo/store');
 const { tokensValidos } = require('../src/perfectpay/webhook');
 const { senhaValida, hashSenha, conferirSenha } = require('../src/auth/senha');
 const { cifrar, decifrar, mascaraToken } = require('../src/auth/cifra');
@@ -267,6 +267,26 @@ describe('catalogo', () => {
     assert.equal(urls.some((u) => /paggins/i.test(u)), false);
     const link = linkDoProduto({ id: 'credits-en', dominio: 'lovetrackinsta.com' }, { plano: 'cu2', tipo: 'upsell' });
     assert.equal(link, 'https://lovetrackinsta.com/credits/upsell/cu2/?v=20261230b&cliente=1');
+  });
+
+  it('mantem Gram e Instagram na raiz quando Credits usa o mesmo dominio', async () => {
+    await semearCatalogo();
+    const insta = await funilPorId('instagram-en');
+    const gram = await funilPorId('lovetrack-gram-en');
+    const credits = await funilPorId('credits-en');
+    insta.dominio = 'lovetrackinsta.com';
+    gram.dominio = 'lovetrackinsta.com';
+    credits.dominio = 'lovetrackinsta.com';
+    assert.equal((await funilPorHost('lovetrackinsta.com')).id, 'instagram-en');
+    assert.equal(await entradaDoHost(await funilPorHost('lovetrackinsta.com')), '/instagram-en/gram/index.html');
+    assert.equal(urlPublicaFunil(credits), 'https://lovetrackinsta.com/credits/upsell/cu1/index.html');
+    assert.equal((await funilDoCaminhoPublico('/', 'lovetrackinsta.com')).id, 'lovetrack-gram-en');
+    assert.equal((await funilDoCaminhoPublico('/backredirect.html', 'lovetrackinsta.com')).id, 'lovetrack-gram-en');
+    assert.equal((await funilDoCaminhoPublico('/instagram-en/index.html', 'lovetrackinsta.com')).id, 'instagram-en');
+    assert.equal((await funilDoCaminhoPublico('/instagram-en/backredirect.html', 'lovetrackinsta.com')).id, 'instagram-en');
+    assert.equal((await funilDoCaminhoPublico('/upsell/up1/', 'lovetrackinsta.com')).id, 'lovetrack-gram-en');
+    assert.equal((await funilDoCaminhoPublico('/credits/upsell/cu1/', 'lovetrackinsta.com')).id, 'credits-en');
+    assert.equal(await caminhoInternoDoHost(await funilPorHost('lovetrackinsta.com'), '/backredirect.html'), '/instagram-en/gram/backredirect.html');
   });
 
   it('admin so preenche a bolinha da cor marcada', () => {

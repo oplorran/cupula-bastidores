@@ -29,12 +29,18 @@ async function funilPorId(id) {
   return r.rows[0] || null;
 }
 
+function funilDonoDoHost(funil) {
+  return Boolean(funil) && funil.id !== 'credits-en';
+}
+
 async function funilPorHost(host) {
   const h = hostLimpo(host);
   const funis = await listarFunis();
   const matches = funis.filter((f) => f.dominio && hostLimpo(f.dominio) === h);
-  matches.sort((a, b) => String(a.slug || a.id || '').length - String(b.slug || b.id || '').length);
-  return matches[0] || null;
+  const donos = matches.filter(funilDonoDoHost);
+  const lista = donos.length ? donos : matches;
+  lista.sort((a, b) => String(a.slug || a.id || '').length - String(b.slug || b.id || '').length);
+  return lista[0] || null;
 }
 
 async function funilPorCaminho(pathname) {
@@ -238,7 +244,7 @@ function urlPublicaFunil(funil) {
   const base = (process.env.PUBLIC_CATALOG_HOST || 'http://localhost:3080').replace(/\/$/, '');
   if (funil.dominio) {
     const host = String(funil.dominio).replace(/^https?:\/\//, '').replace(/\/$/, '');
-    if (funil.id === 'instagram-en' || funil.id === 'whatsapp-en') {
+    if (funil.id === 'instagram-en' || funil.id === 'whatsapp-en' || funil.id === 'credits-en') {
       return `https://${host}${funil.caminho_entrada}`;
     }
     return `https://${host}/`;
