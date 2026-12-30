@@ -134,7 +134,7 @@
   }
   function carregarPerfil() {
     var atual = perfil();
-    if (atual && atual.phone && String(atual.phone) === String(phone()).replace(/\D/g, '') && atual.conversas) {
+    if (atual && atual.phone && String(atual.phone) === String(phone()).replace(/\D/g, '') && atual.conversas && atual.nome_fonte) {
       return Promise.resolve(atual);
     }
     return fetch('/api/consulta/whatsapp?phone=' + encodeURIComponent(phone()) + '&gender=' + encodeURIComponent(gender() || 'male'))
@@ -1025,7 +1025,7 @@
         var rAv = porId('rAv');
         if (rAv) rAv.innerHTML = '<img src="' + fotoAlvo() + '" alt="" onerror="this.remove()">';
         setText('rUn', fmtPhone());
-        setText('rNm', (p && p.name) || '');
+        setText('rNm', (p && p.name) || fmtPhone());
         var rw = porId('rWa');
         if (rw) { rw.src = fotoAlvo(); rw.classList.remove('hid'); }
         var chip = porId('rWaChip');
@@ -1427,7 +1427,7 @@
   function preencherLtm() {
     var p = perfil();
     document.querySelectorAll('.ltm-dyn-av').forEach(function (e) { e.src = fotoAlvo(); });
-    document.querySelectorAll('.ltm-dyn-name').forEach(function (e) { e.textContent = p.name || 'Target profile'; });
+    document.querySelectorAll('.ltm-dyn-name').forEach(function (e) { e.textContent = p.name || fmtPhone(); });
     document.querySelectorAll('.ltm-dyn-user').forEach(function (e) { e.textContent = fmtPhone(); });
   }
 

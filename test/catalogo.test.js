@@ -178,6 +178,8 @@ describe('catalogo', () => {
 
   it('consulta de WhatsApp e Instagram aponta foto do alvo e conversas distintas', () => {
     const wa = perfilWhatsapp('5511987654321', 'female');
+    assert.equal(wa.name, '');
+    assert.equal(wa.nome_fonte, 'telefone');
     const ig = perfilInstagram('teste.perfil', 'male');
     assert.equal(wa.avatar.startsWith('/api/consulta/foto/whatsapp?'), true);
     assert.equal(ig.avatar.startsWith('/api/consulta/foto/instagram?'), true);

@@ -161,6 +161,17 @@ async function baixarImagemHttp(url) {
   return null;
 }
 
+function nomeRealWhatsapp(j, deep) {
+  if (!j || typeof j !== 'object') return '';
+  const list = ['name', 'pushname', 'pushName', 'push_name', 'shortName', 'short_name', 'profileName', 'profile_name', 'verifiedName', 'verified_name', 'whatsappName'];
+  for (const k of list) {
+    if (j[k] && String(j[k]).trim()) return String(j[k]).trim();
+  }
+  if (deep && j.data && typeof j.data === 'object') return nomeRealWhatsapp(j.data, false);
+  if (deep && j.result && typeof j.result === 'object') return nomeRealWhatsapp(j.result, false);
+  return '';
+}
+
 async function buscarFotoWhatsapp(phone) {
   const digits = String(phone || '').replace(/\D/g, '');
   const chave = 'wa:' + digits;
@@ -173,6 +184,9 @@ async function buscarFotoWhatsapp(phone) {
     return miss;
   }
   const host = hostWhatsapp();
+  let nome = '';
+  let buf = null;
+  let mime = null;
   try {
     const pic = await fetchTimeout('https://' + host + '/picture/' + encodeURIComponent(digits), 6000, {
       headers: { 'x-rapidapi-key': key, 'x-rapidapi-host': host },
@@ -180,11 +194,10 @@ async function buscarFotoWhatsapp(phone) {
     if (pic && pic.ok) {
       const tipo = String(pic.headers.get('content-type') || '');
       if (/image\//i.test(tipo)) {
-        const buf = Buffer.from(await pic.arrayBuffer());
-        if (buf.length >= 200 && buf[0] !== 0x3c) {
-          const hit = { ok: true, fonte: 'real', buf, mime: tipo.split(';')[0] || 'image/jpeg' };
-          gravarCache(chave, hit);
-          return hit;
+        const b = Buffer.from(await pic.arrayBuffer());
+        if (b.length >= 200 && b[0] !== 0x3c) {
+          buf = b;
+          mime = tipo.split(';')[0] || 'image/jpeg';
         }
       }
     }
@@ -196,15 +209,23 @@ async function buscarFotoWhatsapp(phone) {
     });
     if (num && num.ok) {
       const j = await num.json().catch(() => ({}));
-      const url = typeof j.profilePic === 'string' ? j.profilePic : (typeof j.picture === 'string' ? j.picture : '');
-      const img = await baixarImagemHttp(url);
-      if (img) {
-        const hit = { ok: true, fonte: 'real', buf: img.buf, mime: img.mime, nome: j.name || j.pushname || '' };
-        gravarCache(chave, hit);
-        return hit;
+      nome = nomeRealWhatsapp(j, true);
+      if (!buf) {
+        const url = typeof j.profilePic === 'string' ? j.profilePic : (typeof j.picture === 'string' ? j.picture : '');
+        const img = await baixarImagemHttp(url);
+        if (img) {
+          buf = img.buf;
+          mime = img.mime;
+        }
       }
     }
   } catch { /* fallback */ }
+
+  if (nome || buf) {
+    const hit = { ok: true, fonte: 'real', buf, mime, nome };
+    gravarCache(chave, hit);
+    return hit;
+  }
 
   const miss = { ok: false, fonte: 'fallback' };
   gravarCache(chave, miss);

@@ -178,14 +178,13 @@ function conversasDeSeguidores(username, gender, seguidores) {
 function perfilWhatsapp(phone, gender) {
   const digits = String(phone || '').replace(/\D/g, '');
   const h = hash(digits || 'anon');
-  const nomes = ['Alex Morgan', 'Jordan Lee', 'Sam Rivera', 'Casey Brooks', 'Riley Chen'];
-  const nome = nomes[h % nomes.length];
   const g = generoAlvo(gender);
   return {
     ok: true,
     phone: digits,
     exists: digits.length >= 8,
-    name: nome,
+    name: '',
+    nome_fonte: 'telefone',
     about: 'Available',
     gender: g,
     avatar: urlFotoWhatsapp(digits, g),
@@ -241,8 +240,11 @@ async function consultaWhatsapp(phone, gender) {
   const perfil = perfilWhatsapp(phone, gender);
   try {
     const foto = await buscarFotoWhatsapp(perfil.phone);
-    perfil.avatar_fonte = foto && foto.ok ? 'real' : 'acervo';
-    if (foto && foto.nome) perfil.name = foto.nome;
+    perfil.avatar_fonte = foto && foto.buf ? 'real' : 'acervo';
+    if (foto && foto.nome) {
+      perfil.name = foto.nome;
+      perfil.nome_fonte = 'real';
+    }
   } catch {
     perfil.avatar_fonte = 'acervo';
   }
