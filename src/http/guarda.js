@@ -4,7 +4,7 @@ const { lerSessao } = require('../auth/sessao');
 const { afiliadoPorEmail } = require('../afiliados/store');
 const { adminPorEmail } = require('../admin/store');
 const { membroPorEmail, vendaAprovadaDoFront } = require('../membros/store');
-const { funilPorCaminho, funilPorHost } = require('../catalogo/store');
+const { funilPorCaminho, funilPorHost, funilDoCaminhoPublico } = require('../catalogo/store');
 
 const TENTATIVAS = new Map();
 
@@ -74,12 +74,13 @@ async function exigirMembro(req, res, next) {
     }
     let funilPedido = null;
     if (req.query && req.query.funil) {
-      funilPedido = await funilPorCaminho('/' + String(req.query.funil).replace(/^\//, '') + '/');
+      const caminhoFunil = '/' + String(req.query.funil).replace(/^\//, '') + '/';
+      funilPedido = await funilPorCaminho(caminhoFunil) || await funilDoCaminhoPublico(caminhoFunil, req.headers.host);
     }
     if (!funilPedido) {
       try {
         const ref = new URL(String(req.headers.referer || req.headers.referrer || ''));
-        funilPedido = await funilPorCaminho(ref.pathname);
+        funilPedido = await funilPorCaminho(ref.pathname) || await funilDoCaminhoPublico(ref.pathname, req.headers.host);
       } catch (e) {}
     }
     if (!funilPedido) funilPedido = await funilPorHost(req.headers.host);

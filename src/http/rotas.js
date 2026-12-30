@@ -4,6 +4,7 @@ const path = require('path');
 const {
   funilPorHost,
   funilPorCaminho,
+  funilDoCaminhoPublico,
   funilPorId,
   produtosDoFunil,
   codigosDoProduto,
@@ -50,21 +51,26 @@ async function resolverFunil(req) {
   if (peloCaminho) return peloCaminho;
   const caminhoQuery = req.query && (req.query.caminho || req.query.funil);
   if (caminhoQuery) {
-    const peloQuery = await funilPorCaminho('/' + String(caminhoQuery).replace(/^\//, ''));
+    const bruto = '/' + String(caminhoQuery).replace(/^\//, '');
+    const peloQuery = await funilPorCaminho(bruto) || await funilDoCaminhoPublico(bruto, req.headers.host);
     if (peloQuery) return peloQuery;
   }
-  const pagina = req.body && req.body.page_url;
+  const pagina = req.body && (req.body.page_url || req.body.landing_url);
   if (pagina) {
     try {
-      const peloPagina = await funilPorCaminho(new URL(String(pagina), 'http://local').pathname);
+      const caminhoPagina = new URL(String(pagina), 'http://local').pathname;
+      const peloPagina = await funilPorCaminho(caminhoPagina) || await funilDoCaminhoPublico(caminhoPagina, req.headers.host);
       if (peloPagina) return peloPagina;
     } catch (e) {}
   }
   const ref = String(req.headers.referer || req.headers.referrer || '');
   try {
-    const peloRef = await funilPorCaminho(new URL(ref).pathname);
+    const caminhoRef = new URL(ref).pathname;
+    const peloRef = await funilPorCaminho(caminhoRef) || await funilDoCaminhoPublico(caminhoRef, req.headers.host);
     if (peloRef) return peloRef;
   } catch (e) {}
+  const peloHostCurto = await funilDoCaminhoPublico(req.path, req.headers.host);
+  if (peloHostCurto) return peloHostCurto;
   return funilPorHost(req.headers.host);
 }
 

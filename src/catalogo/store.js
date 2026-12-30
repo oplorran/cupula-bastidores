@@ -58,17 +58,53 @@ function prefixoDoFunil(funil) {
   return '/' + String(funil.slug || funil.id || '').replace(/^\//, '');
 }
 
-async function entradaDoHost(funil) {
-  if (!funil) return '';
+function noPrefixo(pathname, prefix) {
+  const p = String(pathname || '');
+  const pre = String(prefix || '');
+  if (!pre) return false;
+  return p === pre || p.startsWith(pre + '/');
+}
+
+async function funilDeEntradaDoHost(funil) {
+  if (!funil) return null;
   if (funil.id === 'instagram-en') {
     const gram = await funilPorId('lovetrack-gram-en');
-    if (gram && gram.caminho_entrada) return gram.caminho_entrada;
+    if (gram && gram.ativo !== false && gram.caminho_entrada) return gram;
   }
   if (funil.id === 'whatsapp-en') {
     const zap = await funilPorId('lovetrack-zap-en');
-    if (zap && zap.caminho_entrada) return zap.caminho_entrada;
+    if (zap && zap.ativo !== false && zap.caminho_entrada) return zap;
   }
-  return funil.caminho_entrada;
+  return funil;
+}
+
+async function entradaDoHost(funil) {
+  const entrada = await funilDeEntradaDoHost(funil);
+  return (entrada && entrada.caminho_entrada) || '';
+}
+
+async function caminhoInternoDoHost(funilHost, pathname) {
+  const p = String(pathname || '') || '/';
+  if (!funilHost) return p;
+  const prefixHost = prefixoDoFunil(funilHost);
+  if (noPrefixo(p, prefixHost)) return p;
+  if (funilHost.id === 'instagram-en' && noPrefixo(p, '/gram')) return '/instagram-en' + p;
+  if (funilHost.id === 'whatsapp-en' && noPrefixo(p, '/zap')) return '/whatsapp-en' + p;
+  if (p === '/') return p;
+  const entrada = await funilDeEntradaDoHost(funilHost);
+  const prefixEntrada = prefixoDoFunil(entrada || funilHost);
+  return prefixEntrada + p;
+}
+
+async function funilDoCaminhoPublico(pathname, host) {
+  const direto = await funilPorCaminho(pathname);
+  if (direto) return direto;
+  const p = String(pathname || '');
+  if (!p || p.startsWith('/api/') || p.startsWith('/admin') || p.startsWith('/afiliados')) return null;
+  const hostFunil = await funilPorHost(host);
+  if (!hostFunil) return null;
+  const interno = await caminhoInternoDoHost(hostFunil, p);
+  return (await funilPorCaminho(interno)) || (await funilDeEntradaDoHost(hostFunil));
 }
 
 async function produtosDoFunil(funilId) {
@@ -210,7 +246,10 @@ module.exports = {
   funilPorHost,
   funilPorCaminho,
   prefixoDoFunil,
+  funilDeEntradaDoHost,
   entradaDoHost,
+  caminhoInternoDoHost,
+  funilDoCaminhoPublico,
   produtosDoFunil,
   produtosDoFunilAdmin,
   produtoPorCheckout,

@@ -6,7 +6,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const { migrate } = require('./src/db/migrate');
 const { semearCatalogo } = require('./src/catalogo/seed');
-const { funilPorHost, prefixoDoFunil, entradaDoHost } = require('./src/catalogo/store');
+const { funilPorHost, prefixoDoFunil, entradaDoHost, caminhoInternoDoHost } = require('./src/catalogo/store');
 const { montarRotas } = require('./src/http/rotas');
 const { montarRotasAdmin } = require('./src/http/rotas-admin');
 const { catchUpPurchases } = require('./src/perfectpay/webhook');
@@ -42,7 +42,9 @@ app.use(async (req, res, next) => {
     if (req.path === prefix || req.path.startsWith(prefix + '/')) {
       return next();
     }
-    req.url = prefix + req.url;
+    const interno = await caminhoInternoDoHost(funil, req.path);
+    const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+    req.url = interno + q;
     return next();
   } catch (err) {
     return next(err);

@@ -4,7 +4,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { codigoValido, codigoNorm } = require('../src/afiliados/store');
 const { catalogoBase, semearCatalogo } = require('../src/catalogo/seed');
-const { funilPorCaminho, funilPorId, entradaDoHost, urlPublicaFunil } = require('../src/catalogo/store');
+const { funilPorCaminho, funilPorId, entradaDoHost, urlPublicaFunil, caminhoInternoDoHost, funilDoCaminhoPublico } = require('../src/catalogo/store');
 const { tokensValidos } = require('../src/perfectpay/webhook');
 const { senhaValida, hashSenha, conferirSenha } = require('../src/auth/senha');
 const { cifrar, decifrar, mascaraToken } = require('../src/auth/cifra');
@@ -90,6 +90,33 @@ describe('catalogo', () => {
     const zap = await funilPorCaminho('/zap/index.html');
     assert.equal(gram && gram.id, 'lovetrack-gram-en');
     assert.equal(zap && zap.id, 'lovetrack-zap-en');
+  });
+
+  it('abre o upsell curto no funil de entrada de cada dominio', async () => {
+    await semearCatalogo();
+    const insta = await funilPorId('instagram-en');
+    const wa = await funilPorId('whatsapp-en');
+    const vireon = await funilPorId('vireon-en');
+    const cash = await funilPorId('cash-club-en');
+    insta.dominio = 'lovetrackinsta.com';
+    wa.dominio = 'lovetrackzap.com';
+    vireon.dominio = 'vireonmax.com';
+    cash.dominio = 'cashclub.example';
+    assert.equal(await caminhoInternoDoHost(insta, '/upsell/up1/'), '/instagram-en/gram/upsell/up1/');
+    assert.equal(await caminhoInternoDoHost(insta, '/upsell/up2/'), '/instagram-en/gram/upsell/up2/');
+    assert.equal(await caminhoInternoDoHost(insta, '/upsell/thankyou/'), '/instagram-en/gram/upsell/thankyou/');
+    assert.equal(await caminhoInternoDoHost(insta, '/gram/upsell/up1/'), '/instagram-en/gram/upsell/up1/');
+    assert.equal(await caminhoInternoDoHost(insta, '/instagram-en/upsell/up1/'), '/instagram-en/upsell/up1/');
+    assert.equal(await caminhoInternoDoHost(wa, '/upsell/up1/'), '/whatsapp-en/zap/upsell/up1/');
+    assert.equal(await caminhoInternoDoHost(wa, '/zap/planos.html'), '/whatsapp-en/zap/planos.html');
+    assert.equal(await caminhoInternoDoHost(wa, '/whatsapp-en/upsell/up1/'), '/whatsapp-en/upsell/up1/');
+    assert.equal(await caminhoInternoDoHost(vireon, '/up1.html'), '/vireon-en/up1.html');
+    assert.equal(await caminhoInternoDoHost(cash, '/hotwt/up1/'), '/cash-club-en/hotwt/up1/');
+    assert.equal((await funilDoCaminhoPublico('/upsell/up1/', 'lovetrackinsta.com')).id, 'lovetrack-gram-en');
+    assert.equal((await funilDoCaminhoPublico('/upsell/up1/', 'lovetrackzap.com')).id, 'lovetrack-zap-en');
+    assert.equal((await funilDoCaminhoPublico('/up1.html', 'vireonmax.com')).id, 'vireon-en');
+    assert.equal((await funilDoCaminhoPublico('/hotwt/up1/', 'cashclub.example')).id, 'cash-club-en');
+    assert.equal((await funilDoCaminhoPublico('/instagram-en/cta.html', 'lovetrackinsta.com')).id, 'instagram-en');
   });
 
   it('cadastra LoveTrack Gram e Zap como funis proprios', () => {
