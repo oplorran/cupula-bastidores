@@ -13,7 +13,7 @@ function sitePublico() {
 }
 
 function loginUrl() {
-  return sitePublico() + '/app/login.html';
+  return sitePublico() + '/app/login';
 }
 
 function esc(s) {

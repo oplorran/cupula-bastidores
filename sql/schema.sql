@@ -212,3 +212,61 @@ CREATE TABLE IF NOT EXISTS cashclub_email_suppression (
   reason TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS cashclub_signal_history (
+  id SERIAL PRIMARY KEY,
+  uid TEXT NOT NULL,
+  email TEXT,
+  symbol TEXT,
+  ticker TEXT,
+  direction TEXT,
+  entry_price NUMERIC,
+  exit_price NUMERIC,
+  confidence INT,
+  agreement TEXT,
+  result TEXT,
+  resolved_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_cashclub_sig_uid ON cashclub_signal_history (uid, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cashclub_sig_created ON cashclub_signal_history (created_at DESC);
+
+CREATE TABLE IF NOT EXISTS cashclub_demo_accounts (
+  email TEXT PRIMARY KEY,
+  balance NUMERIC NOT NULL DEFAULT 50,
+  started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS cashclub_demo_trades (
+  id SERIAL PRIMARY KEY,
+  email TEXT NOT NULL,
+  signal_id INT,
+  stake NUMERIC NOT NULL DEFAULT 1,
+  result TEXT,
+  payout NUMERIC,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  resolved_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS cashclub_push_subscriptions (
+  endpoint TEXT PRIMARY KEY,
+  email TEXT,
+  sub JSONB NOT NULL,
+  tz_offset INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS cashclub_referrals (
+  id SERIAL PRIMARY KEY,
+  code TEXT NOT NULL,
+  visitor_id TEXT,
+  buyer_email TEXT,
+  referrer_email TEXT,
+  status TEXT NOT NULL,
+  tx TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  paid_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_cashclub_ref_code ON cashclub_referrals (code, status);
+CREATE INDEX IF NOT EXISTS idx_cashclub_ref_buyer ON cashclub_referrals (buyer_email, status);

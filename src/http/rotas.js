@@ -45,6 +45,10 @@ const { conteudoVireon } = require('../funis/vireon-conteudo');
 const { conteudoCashClub } = require('../funis/cashclub-conteudo');
 const { shortHash } = require('../email/uid');
 const { suprimirEmail } = require('../email/store');
+const { montarRotasCashClub } = require('./rotas-cashclub');
+const { montarRotasCashClubAlias } = require('./rotas-cashclub-alias');
+const { tocarStreak, proAtivo } = require('../membros/jornada');
+const { uidDoEmail } = require('../membros/comunidade');
 
 async function resolverFunil(req) {
   const peloCaminho = await funilPorCaminho(req.path);
@@ -257,7 +261,7 @@ function montarRotas(app) {
     res.json(result);
   });
 
-  app.all('/api/postback/perfectpay', async (req, res) => {
+  async function receberPerfectPay(req, res) {
     if (req.method === 'GET') return res.json({ ok: true, webhook: 'perfectpay' });
     try {
       const result = await processarPostback(req.body || {});
@@ -265,7 +269,9 @@ function montarRotas(app) {
     } catch (err) {
       res.status(err.status || 500).json({ error: err.message });
     }
-  });
+  }
+  app.all('/api/postback/perfectpay', receberPerfectPay);
+  app.all('/api/webhook/perfectpay', receberPerfectPay);
 
   app.post('/afiliados/api/sessao', async (req, res) => {
     const email = emailNorm(req.body && req.body.email);
@@ -403,12 +409,20 @@ function montarRotas(app) {
   app.post('/api/membro/sessao', async (req, res) => {
     const funil = await resolverFunil(req);
     const email = emailMembro(req.body && req.body.email);
+    const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
     if (!funil || (funil.id !== 'vireon-en' && funil.id !== 'cash-club-en')) {
       return res.status(404).json({ error: 'funil_nao_encontrado' });
     }
+    if (bloqueado(ip, email || 'membro')) {
+      return res.status(429).json({ error: 'Too many attempts. Try again in a few minutes.' });
+    }
     if (!email) return res.status(400).json({ error: 'Informe o e-mail da compra.' });
     const venda = await vendaAprovadaDoFront(email, funil.id);
-    if (!venda) return res.status(401).json({ error: 'Não encontramos uma compra aprovada com este e-mail.' });
+    if (!venda) {
+      registrarFalha(ip, email);
+      return res.status(401).json({ error: 'Não encontramos uma compra aprovada com este e-mail.' });
+    }
+    limparFalhas(ip, email);
     await ativarMembro({
       email,
       funilId: funil.id,
@@ -422,6 +436,7 @@ function montarRotas(app) {
         at: new Date().toISOString(),
         count: Number(login.count || 0) + 1,
       });
+      await tocarStreak(email, funil.id);
     }
     const id = await criarSessao('membro', email, { funil_id: funil.id });
     res.cookie(cookieNome('membro'), id, cookieOpts('membro'));
@@ -435,7 +450,9 @@ function montarRotas(app) {
   });
 
   app.get('/api/membro/eu', exigirMembro, async (req, res) => {
+    if (req.membro.funil_id === 'cash-club-en') await tocarStreak(req.membro.email, req.membro.funil_id);
     const progresso = await lerProgresso(req.membro.email, req.membro.funil_id);
+    const streak = (progresso && progresso.streak) || {};
     res.json({
       email: req.membro.email,
       nome: req.membro.nome || '',
@@ -443,6 +460,10 @@ function montarRotas(app) {
       vip: Boolean(req.membro.vip),
       status: req.membro.status,
       progresso,
+      uid: uidDoEmail(req.membro.email),
+      pro: proAtivo(progresso, req.membro.vip),
+      pro_until: (progresso && progresso.pro && progresso.pro.until) || null,
+      streak: Number(streak.days || 0),
     });
   });
 
@@ -458,6 +479,9 @@ function montarRotas(app) {
     await gravarProgresso(req.membro.email, req.membro.funil_id, chave, req.body.valor || {});
     res.json({ ok: true });
   });
+
+  montarRotasCashClub(app);
+  montarRotasCashClubAlias(app);
 
   app.get(['/afiliados', '/afiliados/'], (_req, res) => {
     res.sendFile(path.join(__dirname, '../../public/afiliados/index.html'));

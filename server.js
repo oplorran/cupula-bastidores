@@ -11,6 +11,7 @@ const { montarRotas } = require('./src/http/rotas');
 const { montarRotasAdmin } = require('./src/http/rotas-admin');
 const { catchUpPurchases } = require('./src/perfectpay/webhook');
 const emailScheduler = require('./src/email/scheduler');
+const sinaisCron = require('./src/membros/sinais-cron');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3080);
@@ -37,7 +38,7 @@ app.use(async (req, res, next) => {
     }
     if (funil.id === 'cash-club-en' && (req.path === '/app' || req.path === '/app/')) {
       const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-      return res.redirect('/app/login.html' + q);
+      return res.redirect('/app/inicio' + q);
     }
     if (req.path === prefix || req.path.startsWith(prefix + '/')) {
       return next();
@@ -81,11 +82,73 @@ app.get(['/cash-club-en/hotwt/:step', '/cash-club-en/hotwt/:step/'], (req, res) 
 app.get(['/cash-club-en/r', '/cash-club-en/r/'], (_req, res) => {
   res.sendFile(path.join(PUBLIC, 'funis/cash-club-en/r/index.html'));
 });
+function servirArquivoFunil(arquivo) {
+  return (_req, res) => {
+    res.sendFile(path.join(PUBLIC, 'funis/cash-club-en', arquivo));
+  };
+}
+app.get(['/pv11', '/pv11/', '/cash-club-en/pv11', '/cash-club-en/pv11/'], servirArquivoFunil('pv11/index.html'));
+app.get(['/pv11/trading', '/pv11/trading.html', '/cash-club-en/pv11/trading'], servirArquivoFunil('pv11/trading.html'));
+app.get(['/pv11/vsl', '/pv11/vsl.html', '/cash-club-en/pv11/vsl'], servirArquivoFunil('pv11/vsl.html'));
+app.get(['/pv11/withdraw', '/pv11/withdraw.html', '/cash-club-en/pv11/withdraw'], servirArquivoFunil('pv11/withdraw.html'));
+['up1', 'up2', 'up3'].forEach((passo) => {
+  app.get(['/pay/' + passo, '/pay/' + passo + '/', '/cash-club-en/pay/' + passo], servirArquivoFunil('pay/' + passo + '/index.html'));
+});
+app.get(['/r', '/r/', '/cash-club-en/r'], servirArquivoFunil('r/index.html'));
+app.get(['/back', '/back/', '/cash-club-en/back'], servirArquivoFunil('back.html'));
+app.get(['/app/sw.js', '/cash-club-en/app/sw.js'], (_req, res) => {
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.set('Service-Worker-Allowed', '/app/');
+  res.type('application/javascript');
+  res.sendFile(path.join(PUBLIC, 'funis/cash-club-en/sw.js'));
+});
+app.get('/cash-club-en/sw.js', (_req, res) => {
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.set('Service-Worker-Allowed', '/cash-club-en/');
+  res.type('application/javascript');
+  res.sendFile(path.join(PUBLIC, 'funis/cash-club-en/sw.js'));
+});
+function manifestCashClub(producao) {
+  return {
+    name: 'Cash Club',
+    short_name: 'Cash Club',
+    description: 'Your AI trading app: lessons, accelerator and signals.',
+    id: producao ? '/app/inicio' : '/cash-club-en/app/inicio.html',
+    start_url: producao ? '/app/inicio' : '/cash-club-en/app/inicio.html',
+    scope: producao ? '/app/' : '/cash-club-en/',
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#090909',
+    theme_color: '#090909',
+    lang: 'en',
+    icons: [
+      { src: '/cash-club-en/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/cash-club-en/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/cash-club-en/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  };
+}
+app.get(['/app/manifest.webmanifest', '/cash-club-en/app/manifest.webmanifest'], (_req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.type('application/manifest+json');
+  res.json(manifestCashClub(true));
+});
+app.get('/cash-club-en/manifest.webmanifest', (_req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.type('application/manifest+json');
+  res.json(manifestCashClub(false));
+});
+['login', 'inicio', 'trade', 'perfil', 'ranking', 'accelerator'].forEach((nome) => {
+  app.get(['/app/' + nome + '.html', '/app/' + nome], (req, res, next) => {
+    if (req.path.startsWith('/cash-club-en')) return next();
+    res.sendFile(path.join(PUBLIC, 'funis/cash-club-en/app', nome + '.html'));
+  });
+});
 app.get(['/cash-club-en/app', '/cash-club-en/app/'], (req, res) => {
   const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
   const caminho = String(req.originalUrl || '').split('?')[0];
   const dest = (caminho === '/app' || caminho === '/app/')
-    ? '/app/login.html'
+    ? '/app/inicio'
     : '/cash-club-en/app/login.html';
   res.redirect(dest + q);
 });
@@ -115,6 +178,7 @@ async function iniciar() {
     catchUpPurchases().catch((err) => console.error('catch-up', err.message));
   }, 5 * 60 * 1000);
   emailScheduler.start();
+  sinaisCron.start();
   app.listen(PORT, () => {
     console.log(`cupula-catalogo em http://localhost:${PORT}`);
   });
@@ -127,4 +191,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, iniciar };
+module.exports = { app, iniciar, PUBLIC };

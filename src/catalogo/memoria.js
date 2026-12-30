@@ -14,6 +14,14 @@ const sessoes = new Map();
 const segredos = new Map();
 const membros = new Map();
 const progresso = new Map();
+const sinais = [];
+const demoContas = new Map();
+const demoTrades = [];
+const pushSubs = new Map();
+const referrals = [];
+let sinalSeq = 1;
+let demoTradeSeq = 1;
+let referralSeq = 1;
 
 module.exports = {
   funis,
@@ -30,4 +38,12 @@ module.exports = {
   segredos,
   membros,
   progresso,
+  sinais,
+  demoContas,
+  demoTrades,
+  pushSubs,
+  referrals,
+  nextSinalId() { return sinalSeq++; },
+  nextDemoTradeId() { return demoTradeSeq++; },
+  nextReferralId() { return referralSeq++; },
 };

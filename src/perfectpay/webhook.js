@@ -7,6 +7,7 @@ const { gravarAfiliado, codigoValido, codigoNorm } = require('../afiliados/store
 const { jornadaPorVisitor, jornadaPorEmail } = require('../jornada/store');
 const { enviarCapi, userDataDe } = require('../capi/enviar');
 const { sincronizarAcessoDaVenda } = require('../membros/store');
+const { creditarReferral } = require('../membros/referral-store');
 const { registrarEvento } = require('../funis/eventos');
 const { tratarEmailCashClub } = require('../email/fluxo');
 
@@ -178,6 +179,13 @@ async function processarPostback(body) {
   };
   await upsertVenda(venda);
   await sincronizarAcessoDaVenda(venda, produto);
+  if (venda.status === 'approved' && venda.funil_id === 'cash-club-en') {
+    try {
+      await creditarReferral({ buyerEmail: venda.email_comprador, src: venda.src, tx: venda.transaction_id });
+    } catch (err) {
+      console.error('[referral]', err.message);
+    }
+  }
   try {
     await tratarEmailCashClub(venda);
   } catch (err) {

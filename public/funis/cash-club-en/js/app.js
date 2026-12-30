@@ -59,7 +59,18 @@
     { id: 'mid', icon: '⏳', label: '20–30 min', note: '5–10 trades', weight: 2 },
     { id: 'high', icon: '🔥', label: '30–60 min', note: '10–15 trades', weight: 3 },
   ];
-  var POCKET = 'https://u3.shortink.io/register?utm_campaign=871380&utm_source=affiliate&utm_medium=sr&a=5kBIfGDhwORb5u&al=1809430&ac=treinamento&cid=990125';
+  var POCKET = 'https://u3.shortink.io/register?utm_campaign=873304&utm_source=affiliate&utm_medium=sr&a=YcZvjDSLJIoxsC&al=1826048&ac=teste2&cid=1002823&code=50START';
+  var ASSETS = [
+    { ticker: 'BTC', name: 'Bitcoin', glyph: '₿', tint: '247,147,26' },
+    { ticker: 'ETH', name: 'Ethereum', glyph: 'Ξ', tint: '98,126,234' },
+    { ticker: 'SOL', name: 'Solana', glyph: '◎', tint: '153,69,255' },
+    { ticker: 'BNB', name: 'BNB', glyph: 'B', tint: '243,186,47' },
+    { ticker: 'XRP', name: 'XRP', glyph: 'X', tint: '0,170,230' },
+    { ticker: 'ADA', name: 'Cardano', glyph: '₳', tint: '0,51,173' },
+    { ticker: 'DOGE', name: 'Dogecoin', glyph: 'Ð', tint: '194,166,76' },
+    { ticker: 'AVAX', name: 'Avalanche', glyph: 'A', tint: '232,65,66' },
+    { ticker: 'LINK', name: 'Chainlink', glyph: '⬡', tint: '42,90,222' },
+  ];
   var HOTWT_HOSTS = ['go.centerpag.com', 'checkout.centerpag.com', 'go.perfectpay.com.br'];
 
   function money(n) {
@@ -83,8 +94,49 @@
     return P.ls('cc_email') || P.ls('cc_lead_email') || '';
   }
 
+  function shortHash(s) {
+    var h = 5381;
+    var str = String(s || '');
+    for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+
   function pocketUrl(email) {
-    return email ? POCKET + '&sub_id1=' + encodeURIComponent(email) : POCKET;
+    return email ? POCKET + '&sub_id1=' + encodeURIComponent(shortHash(email)) : POCKET;
+  }
+
+  function appBase() {
+    return (location.pathname || '').indexOf('/app') === 0 ? '/app' : '/cash-club-en/app';
+  }
+
+  function ligarPwa() {
+    var noApp = (location.pathname || '').indexOf('/app') === 0;
+    var man = document.querySelector('link[rel="manifest"]');
+    if (!man) {
+      man = document.createElement('link');
+      man.rel = 'manifest';
+      document.head.appendChild(man);
+    }
+    man.href = noApp ? '/app/manifest.webmanifest' : '/cash-club-en/manifest.webmanifest';
+    if ('serviceWorker' in navigator) {
+      if (noApp) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(function () {});
+      else navigator.serviceWorker.register('/cash-club-en/sw.js', { scope: '/cash-club-en/' }).catch(function () {});
+    }
+  }
+
+  function capturarRef() {
+    try {
+      var ref = new URLSearchParams(location.search).get('ref') || P.ls('cc_ref');
+      if (!ref) return;
+      P.setLs('cc_ref', ref);
+      var vid = P.ls('cc_vid') || ('v' + Date.now().toString(36));
+      P.setLs('cc_vid', vid);
+      fetch('/api/membro/ref/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: ref, visitor_id: vid }),
+      }).catch(function () {});
+    } catch (e) {}
   }
 
   function ss(chave) {
@@ -159,6 +211,9 @@
       })
       .catch(function () { ir('/cash-club-en/pay/up1/'); });
   }
+
+  capturarRef();
+  if (page === 'login' || document.body.getAttribute('data-membro')) ligarPwa();
 
   if (page === 'pv11') {
     var startBtn = document.querySelector('button.mc-cta');
@@ -260,6 +315,13 @@
         P.setLs('cc_lead_email', email);
         P.setLs('cc_email', email);
         P.lead({ email: email });
+        if (P.ls('cc_ref')) {
+          fetch('/api/membro/ref/lead', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: P.ls('cc_ref'), email: email }),
+          }).catch(function () {});
+        }
         if (window.CCPixel) window.CCPixel.lead();
         ir('/cash-club-en/pv11/vsl.html');
       });
@@ -635,7 +697,7 @@
           if (yes && yes.click) yes.click();
           return;
         }
-        ir('/cash-club-en/app/login.html');
+        ir(appBase() + (appBase() === '/app' ? '/login' : '/login.html'));
       });
     }
     if (window.CCUpsellCliente) {
@@ -772,17 +834,78 @@
         if (!r.ok) {
           if (r.status === 400) erroLogin('Enter the e-mail from your purchase.');
           else if (r.status === 401) erroLogin('We could not find an approved purchase with this e-mail.');
+          else if (r.status === 429) erroLogin('Too many attempts. Try again in a few minutes.');
           else erroLogin('Access denied.');
           return;
         }
-        ir('/cash-club-en/app/inicio.html');
+        ir(appBase() + '/inicio.html');
       });
     }
     if (form) form.addEventListener('submit', entrar);
     var loginBtn = document.getElementById('loginBtn');
     if (loginBtn) loginBtn.addEventListener('click', entrar);
+    if (form && !document.getElementById('findEmailBtn')) {
+      var findBtn = document.createElement('button');
+      findBtn.type = 'button';
+      findBtn.id = 'findEmailBtn';
+      findBtn.className = 'w-full rounded-[16px] border border-[#303030] bg-[#111111] py-3 text-[12.5px] font-semibold text-white';
+      findBtn.textContent = "Can't find my e-mail? Find it by name →";
+      var box = document.createElement('div');
+      box.id = 'findEmailBox';
+      box.hidden = true;
+      box.className = 'ma-card mt-3 p-4';
+      box.innerHTML = '<p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#666666]">Find my e-mail</p>' +
+        '<p class="mt-2 text-[11.5px] leading-relaxed text-[#888888]">Type the name you used at checkout or part of your e-mail. We show a masked hint.</p>' +
+        '<input id="findEmailInput" type="text" placeholder="Your name or e-mail used at checkout" class="mt-3 w-full rounded-[18px] border border-[#303030] bg-[#111111] px-4 py-3 text-[14px] text-white placeholder:text-[#666666] focus:border-[#a8ff16]/60 focus:outline-none">' +
+        '<p id="findEmailMsg" class="mt-2 text-[11.5px] leading-relaxed text-[#cccccc]" hidden></p>' +
+        '<button type="button" id="findEmailGo" class="mt-3 w-full rounded-[16px] border border-[#303030] bg-[#1b1b1d] py-3 text-[12.5px] font-semibold text-white">Find my e-mail</button>';
+      form.appendChild(findBtn);
+      form.appendChild(box);
+      findBtn.addEventListener('click', function () { box.hidden = !box.hidden; });
+      document.getElementById('findEmailGo').addEventListener('click', function () {
+        var q = (document.getElementById('findEmailInput').value || '').trim();
+        var msg = document.getElementById('findEmailMsg');
+        window.CCMembro.findEmail(q).then(function (r) {
+          msg.hidden = false;
+          if (r.status === 429) msg.textContent = 'Too many attempts. Try again later.';
+          else if (!r.ok) msg.textContent = 'Type your checkout name or part of the e-mail.';
+          else if (!(r.body.matches || []).length) msg.textContent = 'No approved purchase matched that search.';
+          else msg.textContent = 'Possible e-mails: ' + r.body.matches.join(', ');
+        });
+      });
+    }
     ligarAlertas();
     ligarInstalar();
+  }
+
+  function urlB64ToUint8Array(base64String) {
+    var padding = '='.repeat((4 - base64String.length % 4) % 4);
+    var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(base64);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  function ligarPushCliente() {
+    var pedir = window.Notification ? Notification.requestPermission() : Promise.resolve('denied');
+    return pedir.then(function (perm) {
+      if (perm !== 'granted' || !('serviceWorker' in navigator) || !window.CCMembro) return;
+      return navigator.serviceWorker.ready.then(function (reg) {
+        return window.CCMembro.get('/api/membro/push/key').then(function (r) {
+          if (!r.ok || !r.body.key) return;
+          return reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlB64ToUint8Array(r.body.key),
+          }).then(function (sub) {
+            return window.CCMembro.post('/api/membro/push/subscribe', {
+              sub: sub.toJSON(),
+              tz: new Date().getTimezoneOffset(),
+            });
+          });
+        });
+      });
+    }).catch(function () {});
   }
 
   function ligarAlertas() {
@@ -810,6 +933,7 @@
       visto = true;
       P.setLs('cc_alerts_seen', '1');
       pintar();
+      ligarPushCliente();
     });
   }
 
@@ -963,19 +1087,24 @@
     var aberto = null;
     var playHtml = [];
 
+    function marcarPasso(i) {
+      var roadmap = document.querySelectorAll('.ma-card ul li');
+      if (!roadmap[i]) return;
+      var marca = roadmap[i].querySelector('span');
+      if (marca) {
+        marca.className = 'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-black bg-[#a8ff16] text-[#090909]';
+        marca.textContent = '✓';
+      }
+    }
+
     function atualizarContagem() {
       var p = Array.prototype.find.call(document.querySelectorAll('p'), function (el) {
         return /lessons watched/.test(el.textContent || '');
       });
       if (p) p.innerHTML = watched.length + '/5 lessons watched. Open your broker account with the same e-mail to trade with the signals.';
-      var roadmap = document.querySelectorAll('.ma-card ul li');
-      if (roadmap[0] && watched.length >= 5) {
-        var marca = roadmap[0].querySelector('span');
-        if (marca) {
-          marca.className = 'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-black bg-[#a8ff16] text-[#090909]';
-          marca.textContent = '✓';
-        }
-      }
+      if (watched.length >= 5) marcarPasso(0);
+      if (progresso.plano) marcarPasso(1);
+      if (progresso.pocket && progresso.pocket.deposit) marcarPasso(2);
     }
 
     function marcar(id) {
@@ -1028,6 +1157,8 @@
     Array.prototype.forEach.call(artigos, function (art, i) {
       var lesson = LESSONS[i];
       if (!lesson) return;
+      var titulo = art.querySelector('h2');
+      if (titulo) titulo.textContent = lesson.track;
       var box = art.querySelector('.relative.mx-4');
       playHtml[i] = box ? box.innerHTML : '';
       if (watched.indexOf(lesson.id) >= 0) marcar(lesson.id);
@@ -1040,16 +1171,114 @@
     if (pocket) {
       pocket.href = pocketUrl(eu.email);
       pocket.addEventListener('click', function () {
-        window.CCMembro.progresso('pocket', { clicked: true });
+        window.CCMembro.progresso('pocket', Object.assign({}, progresso.pocket || {}, { clicked: true }));
+      });
+    }
+    var pocketCard = pocket && pocket.closest('.ma-card');
+    if (pocketCard && !document.getElementById('pocketConfirmBtn')) {
+      var hint = document.createElement('p');
+      hint.className = 'mt-2 text-center text-[11px] text-[#888888]';
+      hint.innerHTML = 'Bonus code <b class="text-white">50START</b> applied automatically';
+      pocket.insertAdjacentElement('afterend', hint);
+      var confirmBtn = document.createElement('button');
+      confirmBtn.type = 'button';
+      confirmBtn.id = 'pocketConfirmBtn';
+      confirmBtn.className = 'mt-3 w-full rounded-[16px] border border-[#303030] bg-[#1b1b1d] py-3 text-[12.5px] font-semibold text-white';
+      confirmBtn.textContent = (progresso.pocket && progresso.pocket.deposit)
+        ? 'Pocket deposit confirmed'
+        : 'I already created my account & deposited';
+      confirmBtn.disabled = Boolean(progresso.pocket && progresso.pocket.deposit);
+      hint.insertAdjacentElement('afterend', confirmBtn);
+      confirmBtn.addEventListener('click', function () {
+        window.CCMembro.post('/api/membro/pocket/deposit', {}).then(function (r) {
+          if (!r.ok) return;
+          progresso.pocket = { clicked: true, deposit: true };
+          eu.pro = true;
+          confirmBtn.textContent = 'Pocket deposit confirmed';
+          confirmBtn.disabled = true;
+          atualizarContagem();
+        });
       });
     }
 
     var notif = botoesPorTexto('Turn on notifications')[0];
     if (notif) {
       notif.addEventListener('click', function () {
-        P.setLs('cc_push', '1');
-        notif.textContent = 'Notifications on';
-        try { if (window.Notification) Notification.requestPermission(); } catch (e) {}
+        ligarPushCliente().then(function () {
+          P.setLs('cc_push', '1');
+          notif.textContent = 'Notifications on';
+        });
+      });
+    }
+
+    if (eu.streak >= 2 && !document.getElementById('ccStreakPill')) {
+      var pill = document.createElement('p');
+      pill.id = 'ccStreakPill';
+      pill.className = 'mt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#a8ff16]';
+      pill.textContent = eu.streak + '-day streak';
+      var h1s = document.querySelector('h1');
+      if (h1s) h1s.insertAdjacentElement('afterend', pill);
+    }
+
+    var mainInicio = document.querySelector('main .mx-auto');
+    if (mainInicio && !document.getElementById('ccDemoCard')) {
+      var demoCard = document.createElement('div');
+      demoCard.id = 'ccDemoCard';
+      demoCard.className = 'ma-card ma-in mt-3 p-4';
+      demoCard.innerHTML = '<p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#666666]">Demo account</p>' +
+        '<p class="mt-1 text-[13px] font-bold text-white">Practice with $50</p>' +
+        '<p id="ccDemoBal" class="mt-1 text-[11.5px] text-[#888888]">Open a virtual bankroll and trade the next signal with $1.</p>' +
+        '<button type="button" id="ccDemoStart" class="mt-3 rounded-full border border-[#303030] bg-[#1b1b1d] px-3 py-1.5 text-[11px] font-bold text-white">Start demo</button>';
+      var roadmapCard = document.querySelector('.ma-card');
+      if (roadmapCard) roadmapCard.insertAdjacentElement('afterend', demoCard);
+      document.getElementById('ccDemoStart').addEventListener('click', function () {
+        window.CCMembro.post('/api/membro/demo/start', {}).then(function (r) {
+          if (r.ok && r.body.account) {
+            document.getElementById('ccDemoBal').textContent = 'Balance $' + Number(r.body.account.balance).toFixed(2) + ' · simulated results';
+          }
+        });
+      });
+      window.CCMembro.get('/api/membro/demo').then(function (r) {
+        if (r.ok && r.body.account) {
+          document.getElementById('ccDemoBal').textContent = 'Balance $' + Number(r.body.account.balance).toFixed(2) + ' · simulated results';
+        }
+      });
+    }
+    if (mainInicio && !document.getElementById('ccBriefCard')) {
+      var brief = document.createElement('div');
+      brief.id = 'ccBriefCard';
+      brief.className = 'ma-card ma-in mt-3 p-4';
+      brief.innerHTML = '<p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#666666]">Daily briefing</p><p id="ccBriefTxt" class="mt-2 text-[12.5px] leading-relaxed text-[#cccccc]">Loading live markets…</p>';
+      var demoEl = document.getElementById('ccDemoCard');
+      if (demoEl) demoEl.insertAdjacentElement('afterend', brief);
+      window.CCMembro.get('/api/membro/sinais/briefing').then(function (r) {
+        var el = document.getElementById('ccBriefTxt');
+        if (!el) return;
+        if (!r.ok) { el.textContent = 'Market briefing is unavailable right now.'; return; }
+        var btc = r.body.btc;
+        var top = r.body.top;
+        el.textContent = (btc ? ('BTC ' + (btc.change24h > 0 ? '+' : '') + btc.change24h + '% · ') : '') +
+          (top ? (top.ticker + ' leads the free markets today.') : 'Live crypto markets are open.');
+      });
+    }
+    if (mainInicio && !document.getElementById('ccFeedCard')) {
+      var feed = document.createElement('div');
+      feed.id = 'ccFeedCard';
+      feed.className = 'ma-card ma-in mt-3 p-4';
+      feed.innerHTML = '<p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#666666]">Community</p><p class="mt-1 text-[13px] font-bold text-white">Live signals</p><ul id="ccFeedList" class="mt-3 space-y-2"></ul>';
+      var briefEl = document.getElementById('ccBriefCard');
+      if (briefEl) briefEl.insertAdjacentElement('afterend', feed);
+      window.CCMembro.get('/api/membro/sinais/feed').then(function (r) {
+        var list = document.getElementById('ccFeedList');
+        if (!list) return;
+        var items = (r.body && r.body.items) || [];
+        if (!items.length) {
+          list.innerHTML = '<li class="text-[11.5px] text-[#888888]">Signals from members will show up here.</li>';
+          return;
+        }
+        list.innerHTML = items.slice(0, 8).map(function (it) {
+          return '<li class="flex items-center justify-between text-[12px]"><span class="text-white">' + it.name + ' · ' + it.ticker + ' ' + it.direction + '</span><span class="' + (it.result === 'win' ? 'text-[#a8ff16]' : 'text-[#ff6b6b]') + '">' + String(it.result || '').toUpperCase() + '</span></li>';
+        }).join('');
       });
     }
 
@@ -1081,9 +1310,11 @@
     var SCAN_MS = 3600;
     var phase = 'idle';
     var signal = null;
+    var signalId = null;
     var cursor = 0;
     var active = 0;
     var left = 60;
+    var cooldownUntil = Number(P.ls('cc_cd') || 0);
     var grid = document.querySelector('main .grid.grid-cols-3');
     var tiles = document.querySelectorAll('main .grid.grid-cols-3 > div');
     var motores = document.querySelectorAll('main .ma-card .relative.flex.items-start.justify-between > div');
@@ -1092,30 +1323,95 @@
       return /Engines in sync/.test(el.textContent || '');
     });
     var barra = document.querySelector('main .h-\\[3px\\]') || document.querySelector('main div.mt-2');
-    var btn = botoesPorTexto('Generate signal')[0];
-    var btnIdle = btn ? btn.innerHTML : '';
-    var idleTimer = setInterval(function () {
-      if (phase !== 'idle') return;
-      cursor = (cursor + 1) % STOCKS.length;
-    }, 900);
+    var btn = botoesPorTexto('Generate signal')[0] || botoesPorTexto('Generate signal with AI')[0];
     var clock = null;
+    var lista = eu.pro ? ASSETS.concat([
+      { ticker: 'LTC', name: 'Litecoin', glyph: 'Ł', tint: '191,187,187' },
+      { ticker: 'DOT', name: 'Polkadot', glyph: '●', tint: '230,0,122' },
+      { ticker: 'POL', name: 'Polygon', glyph: '⬟', tint: '130,71,229' },
+    ]) : ASSETS;
 
-    function novoSinal() {
-      var stock = STOCKS[Math.floor(Math.random() * STOCKS.length)];
-      return {
-        ticker: stock.ticker,
-        name: stock.name,
-        direction: Math.random() > 0.5 ? 'BUY' : 'SELL',
-        timeframe: 'M1 · 1 minute',
-        confidence: 90 + Math.floor(Math.random() * 8),
-        score: 84 + Math.floor(Math.random() * 9),
-        strength: 87 + Math.floor(Math.random() * 9),
-      };
+    Array.prototype.forEach.call(tiles, function (tile, i) {
+      var asset = lista[i] || ASSETS[i % ASSETS.length];
+      if (!asset) return;
+      tile.style.setProperty('--tint', asset.tint);
+      var spans = tile.querySelectorAll('span');
+      var ico = tile.querySelector('span.relative.z-10.mb-1\\.5') || spans[1];
+      if (ico) ico.innerHTML = '<span style="font-size:18px;font-weight:900;color:rgb(' + asset.tint + ')">' + asset.glyph + '</span>';
+      if (spans[2]) spans[2].textContent = asset.ticker;
+      if (spans[3]) spans[3].textContent = asset.name;
+    });
+    tiles = document.querySelectorAll('main .grid.grid-cols-3 > div');
+
+    if (!document.getElementById('ccTradeHist')) {
+      var hist = document.createElement('div');
+      hist.id = 'ccTradeHist';
+      hist.className = 'ma-card ma-in mt-4 p-4';
+      hist.innerHTML = '<p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#666666]">History</p><ul id="ccTradeHistList" class="mt-2 space-y-1.5"></ul>';
+      var help = document.querySelector('main a[href*="inicio"]');
+      if (help) help.insertAdjacentElement('beforebegin', hist);
+      else if (btn) btn.insertAdjacentElement('afterend', hist);
+    }
+    if (!document.getElementById('ccCooldown')) {
+      var cd = document.createElement('p');
+      cd.id = 'ccCooldown';
+      cd.className = 'mt-2 text-center text-[11px] text-[#888888]';
+      cd.hidden = true;
+      if (btn) btn.insertAdjacentElement('afterend', cd);
+    }
+    if (!document.getElementById('ccDemoBanner')) {
+      var ban = document.createElement('p');
+      ban.id = 'ccDemoBanner';
+      ban.className = 'mb-3 text-center text-[11px] text-[#888888]';
+      ban.hidden = true;
+      var wrap = document.querySelector('main .mx-auto');
+      if (wrap) wrap.insertBefore(ban, wrap.firstChild);
+    }
+
+    function pintarHistorico() {
+      window.CCMembro.get('/api/membro/sinais/history').then(function (r) {
+        var list = document.getElementById('ccTradeHistList');
+        if (!list) return;
+        var items = (r.body && r.body.items) || [];
+        if (!items.length) {
+          list.innerHTML = '<li class="text-[11.5px] text-[#888888]">No signals yet.</li>';
+          return;
+        }
+        list.innerHTML = items.slice(0, 8).map(function (it) {
+          var res = it.result ? String(it.result).toUpperCase() : 'OPEN';
+          var cor = it.result === 'win' ? 'text-[#a8ff16]' : it.result === 'loss' ? 'text-[#ff6b6b]' : 'text-[#888888]';
+          return '<li class="flex items-center justify-between text-[12px]"><span class="text-white">' + it.ticker + ' ' + it.direction + '</span><span class="' + cor + '">' + res + '</span></li>';
+        }).join('');
+      });
+    }
+
+    function pintarDemo() {
+      window.CCMembro.get('/api/membro/demo').then(function (r) {
+        var el = document.getElementById('ccDemoBanner');
+        if (!el) return;
+        if (r.ok && r.body.account) {
+          el.hidden = false;
+          el.textContent = 'DEMO account · balance $' + Number(r.body.account.balance).toFixed(2) + ' · simulated results';
+        }
+      });
+    }
+
+    function tickCooldown() {
+      var leftCd = Math.ceil((cooldownUntil - Date.now()) / 1000);
+      var el = document.getElementById('ccCooldown');
+      if (!btn) return;
+      if (!eu.pro && leftCd > 0 && phase === 'idle') {
+        btn.disabled = true;
+        if (el) { el.hidden = false; el.textContent = 'Next signal in 00:' + String(leftCd).padStart(2, '0'); }
+      } else {
+        if (el) el.hidden = true;
+        if (phase === 'idle') btn.disabled = false;
+      }
     }
 
     function glifo(ticker, size) {
-      var d = STOCK_PATHS[ticker] || '';
-      return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="currentColor" aria-hidden="true"><path d="' + d + '"></path></svg>';
+      var asset = lista.find(function (a) { return a.ticker === ticker; }) || { glyph: ticker, tint: '168,255,22' };
+      return '<span style="font-size:' + size + 'px;font-weight:900;color:rgb(' + asset.tint + ')">' + asset.glyph + '</span>';
     }
 
     function countUp(el, to) {
@@ -1157,8 +1453,9 @@
 
     function pintarTiles() {
       Array.prototype.forEach.call(tiles, function (tile, i) {
-        var on = phase === 'scanning' && i === cursor % STOCKS.length;
-        var locked = phase !== 'scanning' && signal && signal.ticker === STOCKS[i].ticker;
+        var asset = lista[i] || ASSETS[i % ASSETS.length];
+        var on = phase === 'scanning' && i === cursor % tiles.length;
+        var locked = phase !== 'scanning' && signal && asset && signal.ticker === asset.ticker;
         tile.className = 'relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border p-3 transition-all ' +
           (on ? 'ma-tile-on ma-tile-hit' : locked ? 'ma-tile-on ma-tile-lock cursor-pointer' : phase === 'scanning' ? 'ma-tile-idle' : 'border-[#303030] bg-[#111111]');
         var ticker = tile.querySelectorAll('span')[2];
@@ -1176,6 +1473,21 @@
       pintarMotores();
     }
 
+    function resolverAtual() {
+      if (!signalId) return;
+      window.CCMembro.post('/api/membro/sinais/resolve', { id: signalId }).then(function (r) {
+        if (r.body && r.body.pending) {
+          setTimeout(resolverAtual, r.body.waitMs || 5000);
+          return;
+        }
+        if (r.ok && r.body.result) {
+          window.CCMembro.post('/api/membro/demo/resolve', { id: signalId }).catch(function () {});
+          pintarHistorico();
+          pintarDemo();
+        }
+      });
+    }
+
     function mostrarSinal() {
       if (!signal) return;
       phase = 'signal';
@@ -1191,21 +1503,22 @@
         '<button type="button" id="sinalClose" aria-label="Close signal" class="absolute right-3.5 top-3.5 text-[#666666]">' +
         '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>' +
         '<div class="flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-[#303030] bg-[#1b1b1d] text-white">' + glifo(signal.ticker, 24) + '</span>' +
-        '<div><h2 class="text-[15px] font-bold text-white">' + signal.name + '</h2><p class="text-[10px] uppercase tracking-[0.14em] text-[#666666]">' + signal.ticker + ' · OTC</p></div></div></div>' +
+        '<div><h2 class="text-[15px] font-bold text-white">' + (signal.name || signal.ticker) + '</h2><p class="text-[10px] uppercase tracking-[0.14em] text-[#666666]">' + signal.ticker + ' · M1</p></div></div></div>' +
         '<div class="ma-hairline mx-4"></div>' +
         '<div class="relative flex flex-col items-center px-6 py-6" style="background:' + (sell ? 'radial-gradient(70% 80%, rgba(255,107,107,.16), transparent 70%)' : 'radial-gradient(70% 80%, rgba(168,255,22,.16), transparent 70%)') + '">' +
         '<span class="relative mb-3 flex h-14 w-14 items-center justify-center"><span class="ma-flash pointer-events-none absolute -inset-6 rounded-full' + (sell ? ' ma-flash-sell' : '') + '"></span>' +
         '<span class="ma-pop relative flex h-14 w-14 items-center justify-center rounded-2xl text-[#090909] ' + (sell ? 'bg-[linear-gradient(160deg,#ff8f8f,#ff6b6b_55%,#c81f1f)] shadow-[0_12px_30px_-8px_rgba(255,107,107,.7)]' : 'bg-[linear-gradient(160deg,#c6ff6b,#a8ff16_55%,#6fbf00)] shadow-[0_12px_30px_-8px_rgba(168,255,22,.7)]') + '">' +
         '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + (sell ? '<path d="M12 19V5M5 12l7 7 7-7"></path>' : '<path d="M12 5v14M19 12l-7-7-7 7"></path>') + '</svg></span></span>' +
         '<p class="ma-title-in text-[42px] font-black leading-none tracking-tight ' + (sell ? 'text-[#ff6b6b]' : 'text-[#a8ff16]') + '">' + signal.direction + '</p>' +
-        '<p class="ma-line-in mt-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#888888]">' + signal.timeframe + '</p>' +
+        '<p class="ma-line-in mt-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#888888]">' + (signal.timeframe || 'M1 · 1 minute') + '</p>' +
         '<div class="mt-4 grid w-full grid-cols-3 gap-2">' +
         [['Confidence', signal.confidence, 0], ['Score', signal.score, 90], ['Strength', signal.strength, 180]].map(function (m) {
           return '<div class="ma-metric-in rounded-xl border border-[#303030] bg-[#0d0d0d] py-2 text-center" style="animation-delay:' + m[2] + 'ms"><p class="tabular text-[15px] font-bold leading-none text-white" data-count="' + m[1] + '">0%</p><p class="mt-1 text-[8.5px] font-bold uppercase tracking-[0.12em] text-[#666666]">' + m[0] + '</p></div>';
         }).join('') + '</div></div><div class="ma-hairline mx-4"></div><div class="p-4">' +
         '<div class="mb-2.5 flex items-center justify-between"><span class="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#888888]"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>Entry window</span><span class="tabular text-[15px] font-bold text-white" id="sinalClock">00:60</span></div>' +
         '<div class="h-2 overflow-hidden rounded-full bg-[#1b1b1d]"><div id="sinalBar" class="ma-bar h-full rounded-full bg-[linear-gradient(90deg,#a8ff16,#6fbf00)] transition-all duration-1000 ease-linear" style="width:100%"></div></div>' +
-        '<a href="' + pocketUrl(eu.email) + '" target="_blank" rel="noreferrer" class="mc-cta mt-3.5 flex w-full items-center justify-center gap-2 rounded-[16px] py-3.5 text-[14.5px] font-bold">Open in Pocket<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></a>' +
+        '<a href="' + pocketUrl(eu.email) + '" target="_blank" rel="noreferrer" class="mc-cta mt-3.5 flex w-full items-center justify-center gap-2 rounded-[16px] py-3.5 text-[14.5px] font-bold">Open in Pocket</a>' +
+        '<button type="button" id="sinalDemo" class="mt-2 w-full rounded-[16px] border border-[#303030] bg-[#1b1b1d] py-3 text-[12.5px] font-semibold text-white">Trade on demo · $1</button>' +
         '<button type="button" id="sinalBack" class="mt-2 w-full py-1 text-center text-[11.5px] text-[#666666] underline decoration-[#303030] underline-offset-4">Back to the grid</button></div></div>';
       document.body.appendChild(modal);
       function fechar() {
@@ -1219,12 +1532,22 @@
         }
         if (status) status.innerHTML = '<span class="text-[#a8ff16]">Last signal · ' + signal.ticker + ' ' + signal.direction + '</span>';
         pintarTiles();
+        tickCooldown();
       }
       Array.prototype.forEach.call(modal.querySelectorAll('[data-count]'), function (el) {
         countUp(el, Number(el.getAttribute('data-count') || '0'));
       });
       document.getElementById('sinalClose').addEventListener('click', fechar);
       document.getElementById('sinalBack').addEventListener('click', fechar);
+      document.getElementById('sinalDemo').addEventListener('click', function () {
+        window.CCMembro.post('/api/membro/demo/start', {}).then(function () {
+          return window.CCMembro.post('/api/membro/demo/trade', { id: signalId });
+        }).then(function (r) {
+          var b = document.getElementById('sinalDemo');
+          if (b) b.textContent = r.ok ? 'Demo trade opened' : 'Could not open demo trade';
+          pintarDemo();
+        });
+      });
       if (clock) clearInterval(clock);
       clock = setInterval(function () {
         left = Math.max(0, left - 1);
@@ -1232,6 +1555,7 @@
         var b = document.getElementById('sinalBar');
         if (c) c.textContent = '00:' + String(left).padStart(2, '0');
         if (b) b.style.width = ((left / 60) * 100) + '%';
+        if (left === 0) resolverAtual();
       }, 1000);
       if (btn) {
         btn.disabled = false;
@@ -1243,13 +1567,15 @@
     if (btn) {
       btn.addEventListener('click', function () {
         if (phase === 'scanning') return;
+        if (!eu.pro && Date.now() < cooldownUntil) return;
         phase = 'scanning';
         signal = null;
+        signalId = null;
         cursor = 0;
         btn.disabled = true;
         btn.className = (btn.className || '') + ' mc-cta-busy';
         btn.innerHTML = '<svg class="ma-spin" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.5"></path></svg>Scanning market…<span class="ma-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
-        if (status) status.innerHTML = '<span class="text-[#a8ff16]">Scanning · ' + (480 + Math.floor(Math.random() * 260)) + ' assets</span>';
+        if (status) status.innerHTML = '<span class="text-[#a8ff16]">Scanning live crypto markets</span>';
         if (barra) {
           barra.className = 'mt-2 h-[3px] overflow-hidden rounded-full bg-[#1b1b1d] transition-opacity opacity-100';
           barra.innerHTML = '<div class="ma-progress h-full rounded-full bg-[linear-gradient(90deg,#6fbf00,#a8ff16)]"></div>';
@@ -1264,32 +1590,59 @@
         }
         var n = 0;
         var tick = setInterval(function () {
-          cursor = n % STOCKS.length;
+          cursor = n % tiles.length;
           pintarTiles();
           n += 1;
-        }, Math.round(SCAN_MS / STOCKS.length));
+        }, Math.round(SCAN_MS / Math.max(1, tiles.length)));
+        var pedido = window.CCMembro.get('/api/membro/sinais/best');
         setTimeout(function () {
           clearInterval(tick);
-          signal = novoSinal();
-          cursor = Math.max(0, STOCKS.findIndex(function (s) { return s.ticker === signal.ticker; }));
-          active = Math.floor(Math.random() * 3);
-          var sinais = ((eu && eu.progresso && eu.progresso.sinais) || {});
-          var nSinais = Number(sinais.n || 0) + 1;
-          if (eu && eu.progresso) eu.progresso.sinais = { n: nSinais, wins: Number(sinais.wins || 0), losses: Number(sinais.losses || 0) };
-          window.CCMembro.progresso('sinais', { n: nSinais, wins: Number(sinais.wins || 0), losses: Number(sinais.losses || 0) });
-          if (barra) barra.className = 'mt-2 h-[3px] overflow-hidden rounded-full bg-[#1b1b1d] transition-opacity opacity-0';
-          if (grid) {
-            grid.classList.remove('ma-grid-busy');
-            var sw = grid.querySelector('.ma-sweep');
-            if (sw) sw.remove();
-          }
-          mostrarSinal();
+          pedido.then(function (r) {
+            if (barra) barra.className = 'mt-2 h-[3px] overflow-hidden rounded-full bg-[#1b1b1d] transition-opacity opacity-0';
+            if (grid) {
+              grid.classList.remove('ma-grid-busy');
+              var sw = grid.querySelector('.ma-sweep');
+              if (sw) sw.remove();
+            }
+            if (!r.ok) {
+              phase = 'idle';
+              if (btn) {
+                btn.disabled = false;
+                btn.className = btn.className.replace(' mc-cta-busy', '');
+                btn.innerHTML = ROCKET + 'Generate signal with AI';
+              }
+              if (status) status.textContent = r.status === 429 ? 'Wait for the cooldown to finish.' : 'Market data is unavailable right now.';
+              if (r.status === 429 && r.body.waitMs) {
+                cooldownUntil = Date.now() + r.body.waitMs;
+                P.setLs('cc_cd', String(cooldownUntil));
+              }
+              tickCooldown();
+              pintarTiles();
+              return;
+            }
+            signal = r.body.signal;
+            signalId = r.body.id;
+            cursor = Math.max(0, lista.findIndex(function (s) { return s.ticker === signal.ticker; }));
+            active = Math.floor(Math.random() * 3);
+            if (!eu.pro) {
+              cooldownUntil = Date.now() + 60000;
+              P.setLs('cc_cd', String(cooldownUntil));
+            }
+            var sinais = ((eu && eu.progresso && eu.progresso.sinais) || {});
+            var nSinais = Number(sinais.n || 0) + 1;
+            if (eu && eu.progresso) eu.progresso.sinais = { n: nSinais, wins: Number(sinais.wins || 0), losses: Number(sinais.losses || 0) };
+            window.CCMembro.progresso('sinais', { n: nSinais, wins: Number(sinais.wins || 0), losses: Number(sinais.losses || 0) });
+            mostrarSinal();
+            pintarHistorico();
+          });
         }, SCAN_MS);
       });
     }
     pintarTiles();
-    void idleTimer;
-    void active;
+    pintarHistorico();
+    pintarDemo();
+    tickCooldown();
+    setInterval(tickCooldown, 1000);
   }
 
   function ligarAccelerator(eu) {
@@ -1301,6 +1654,7 @@
     var time = null;
     var plan = null;
     try { plan = JSON.parse(P.ls('cc_accel') || 'null'); } catch (e) { plan = null; }
+    if (!plan && eu.progresso && eu.progresso.plano) plan = eu.progresso.plano;
 
     function recommendCapital(g, weightPace, weightDedication) {
       var paceFactor = weightPace === 3 ? 1.8 : weightPace === 2 ? 1 : 0.6;
@@ -1415,6 +1769,39 @@
     if (inicial) inicial.textContent = nome.slice(0, 1).toUpperCase();
     var titulo = card.querySelector('p');
     if (titulo) titulo.innerHTML = nome + ' <span class="font-medium text-[#666666]">(you)</span>';
+    var sub = card.querySelectorAll('p')[1];
+    if (sub) sub.textContent = 'Your weekly win rate';
+    var lead = Array.prototype.find.call(document.querySelectorAll('main p'), function (el) {
+      return /Top users this month/.test(el.textContent || '');
+    });
+    if (lead) lead.textContent = 'Top win rates this week.';
+    window.CCMembro.get('/api/membro/sinais/ranking').then(function (r) {
+      if (!r.ok) return;
+      var me = r.body.me || {};
+      var pos = card.querySelector('.tabular');
+      var of = card.querySelectorAll('p')[card.querySelectorAll('p').length - 1];
+      if (pos) pos.textContent = me.position ? ('#' + me.position) : '—';
+      if (of) of.textContent = me.position ? ('of ' + (r.body.total || 0)) : ((me.need || 0) + ' more resolved signals to enter');
+      var ul = document.querySelector('main ul');
+      if (!ul) return;
+      var top = r.body.top || [];
+      if (!top.length) {
+        ul.innerHTML = '<li class="ma-card-flat p-3 text-[12px] text-[#888888]">The weekly ranking fills after members resolve at least 3 signals.</li>';
+        return;
+      }
+      ul.innerHTML = top.map(function (row, i) {
+        var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(row.position);
+        return '<li class="ma-card-flat flex items-center gap-3 p-3"><span class="w-5 shrink-0 text-center text-[11.5px] font-bold text-[#666666]">' + medal + '</span>' +
+          '<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-black ' + (row.you ? 'bg-[#a8ff16] text-[#090909]' : 'border border-[#303030] bg-[#1b1b1d] text-white') + '">' + String(row.name || 'M').slice(0, 1) + '</span>' +
+          '<div class="min-w-0 flex-1"><p class="truncate text-[12.5px] font-semibold text-white">' + row.name + (row.you ? ' (you)' : '') + '</p>' +
+          '<p class="text-[9px] font-bold uppercase tracking-[0.14em] text-[#666666]">' + row.wins + 'W · ' + row.losses + 'L</p></div>' +
+          '<span class="tabular text-[12.5px] font-bold text-[#a8ff16]">' + row.winRate + '%</span></li>';
+      }).join('');
+      var more = Array.prototype.find.call(document.querySelectorAll('main p'), function (el) {
+        return /more users/.test(el.textContent || '');
+      });
+      if (more) more.textContent = (r.body.total || top.length) + ' members on this week’s board';
+    });
   }
 
   function ligarPerfil(eu) {
@@ -1444,11 +1831,40 @@
     pintarPush();
     if (sw) {
       sw.addEventListener('click', function () {
-        P.setLs('cc_push', P.ls('cc_push') === '1' ? '0' : '1');
+        var ligar = P.ls('cc_push') !== '1';
+        P.setLs('cc_push', ligar ? '1' : '0');
         pintarPush();
-        if (P.ls('cc_push') === '1') {
-          try { if (window.Notification) Notification.requestPermission(); } catch (e) {}
+        if (ligar) ligarPushCliente();
+        else if (navigator.serviceWorker) {
+          navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+            if (!sub) return;
+            window.CCMembro.post('/api/membro/push/unsubscribe', { endpoint: sub.endpoint });
+            return sub.unsubscribe();
+          }).catch(function () {});
         }
+      });
+    }
+    var rankTxt = Array.prototype.find.call(document.querySelectorAll('p, span'), function (el) {
+      return /^Your rank:/.test((el.textContent || '').trim());
+    });
+    if (rankTxt) rankTxt.textContent = 'Day streak: ' + (eu.streak || 1);
+    var mainPerfil = document.querySelector('main .mx-auto') || document.querySelector('main');
+    if (mainPerfil && !document.getElementById('ccRefCard')) {
+      var refCard = document.createElement('div');
+      refCard.id = 'ccRefCard';
+      refCard.className = 'ma-card mt-3 p-4';
+      refCard.innerHTML = '<p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#666666]">Invite friends · get Pro</p>' +
+        '<p class="mt-1 text-[13px] font-bold text-white">7 days of Pro per friend</p>' +
+        '<p id="ccRefLink" class="mt-2 break-all text-[11.5px] text-[#888888]">cashclubai.com/?ref=…</p>' +
+        '<button type="button" id="ccRefCopy" class="mt-3 rounded-full border border-[#303030] bg-[#1b1b1d] px-3 py-1.5 text-[11px] font-bold text-white">Copy link</button>';
+      mainPerfil.appendChild(refCard);
+      window.CCMembro.get('/api/membro/ref').then(function (r) {
+        if (!r.ok) return;
+        var link = r.body.link || ('https://cashclubai.com/?ref=' + r.body.code);
+        document.getElementById('ccRefLink').textContent = link.replace(/^https?:\/\//, '');
+        document.getElementById('ccRefCopy').addEventListener('click', function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(link);
+        });
       });
     }
     var install = document.querySelector('.mf-row-app');
@@ -1456,7 +1872,7 @@
       install.addEventListener('click', function () {
         var b = instalarPronto();
         if (b.canInstall) promptInstall();
-        else ir('/cash-club-en/app/inicio.html');
+        else ir(appBase() + (appBase() === '/app' ? '/inicio' : '/inicio.html'));
       });
     }
     if (eu.vip) {
@@ -1479,7 +1895,7 @@
       if (sair) {
         sair.addEventListener('click', function () {
           fetch('/api/membro/sair', { method: 'POST', credentials: 'same-origin' }).finally(function () {
-            ir('/cash-club-en/app/login.html');
+            ir(appBase() + '/login.html');
           });
         });
       }

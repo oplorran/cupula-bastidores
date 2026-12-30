@@ -17,7 +17,7 @@ describe('email cash club', () => {
     process.env.PUBLIC_SITE_URL = 'https://cashclubai.com';
     assert.equal(sitePublico(), 'https://cashclubai.com');
     const html = accessEmailHtml('Ana');
-    assert.equal(html.includes('https://cashclubai.com/app/login.html'), true);
+    assert.equal(html.includes('https://cashclubai.com/app/login'), true);
     const rec = recoveryEmail(1, 'Ana', 'PPU38CQIEA9', '12', 'ana@exemplo.com');
     assert.equal(rec.subject, 'You left before finishing');
     assert.equal(rec.html.includes('https://cashclubai.com/r?src=recovery1'), true);
