@@ -594,9 +594,10 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ marcacao: cor })
           });
-          var p = (cache.funil && cache.funil.produtos || []).find(function(x){ return x.id === id; });
+          var lista = (cache.funil && cache.funil.funil && cache.funil.funil.produtos) || [];
+          var p = lista.find(function(x){ return x.id === id; });
           if (p) p.marcacao = cor;
-          pintarFunil();
+          await renderFunil();
         } catch (e) { alert('Não foi possível salvar a marcação.'); }
       };
     });
