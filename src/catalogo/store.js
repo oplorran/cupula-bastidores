@@ -124,6 +124,19 @@ async function produtosDoFunilAdmin(funilId) {
   return r.rows;
 }
 
+async function atualizarMarcacaoProduto(id, marcacao) {
+  const valor = ['vermelho', 'amarelo'].includes(marcacao) ? marcacao : null;
+  if (!temBanco()) {
+    const atual = memoria.produtos.get(id);
+    if (!atual) return null;
+    const row = { ...atual, marcacao: valor };
+    memoria.produtos.set(id, row);
+    return row;
+  }
+  const r = await query('UPDATE produtos SET marcacao = $2 WHERE id = $1 RETURNING *', [id, valor]);
+  return r.rows[0] || null;
+}
+
 async function atualizarFunil(id, dados) {
   const atual = await funilPorId(id);
   if (!atual) return null;
@@ -253,6 +266,7 @@ module.exports = {
   funilDoCaminhoPublico,
   produtosDoFunil,
   produtosDoFunilAdmin,
+  atualizarMarcacaoProduto,
   produtoPorCheckout,
   codigosDoProduto,
   produtoCasaCodigo,

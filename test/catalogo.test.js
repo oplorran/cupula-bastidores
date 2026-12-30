@@ -269,6 +269,17 @@ describe('catalogo', () => {
     assert.equal(link, 'https://lovetrackinsta.com/credits/upsell/cu2/?v=20261230b&cliente=1');
   });
 
+  it('salva e limpa a marcacao de cor do produto', async () => {
+    await semearCatalogo();
+    const { atualizarMarcacaoProduto } = require('../src/catalogo/store');
+    const marcado = await atualizarMarcacaoProduto('whatsapp-en-basic', 'vermelho');
+    assert.equal(marcado.marcacao, 'vermelho');
+    const amarelo = await atualizarMarcacaoProduto('whatsapp-en-basic', 'amarelo');
+    assert.equal(amarelo.marcacao, 'amarelo');
+    const limpo = await atualizarMarcacaoProduto('whatsapp-en-basic', null);
+    assert.equal(limpo.marcacao, null);
+  });
+
   it('reconhece genero de nomes reais do Instagram', () => {
     assert.equal(generoDoNome('Ana Laura', 'nalauravieira'), 'female');
     assert.equal(generoDoNome('Carlos Roberto Gomes', 'betinho1213'), 'male');

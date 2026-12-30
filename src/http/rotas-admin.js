@@ -5,6 +5,7 @@ const {
   listarFunisAdmin,
   funilPorId,
   produtosDoFunilAdmin,
+  atualizarMarcacaoProduto,
   urlPublicaFunil,
   atualizarFunil,
 } = require('../catalogo/store');
@@ -58,6 +59,7 @@ async function fichaFunil(funil) {
       checkout_codigo: p.checkout_codigo,
       checkout_url: p.checkout_url,
       link: linkDoProduto(funil, p),
+      marcacao: p.marcacao || '',
       ativo: p.ativo !== false,
     })),
   };
@@ -159,6 +161,16 @@ function montarRotasAdmin(app) {
       metricas: await metricas({ funilId: funil.id, ...faixa }),
       vendas: await listarVendas({ funilId: funil.id, ...faixa }),
     });
+  });
+
+  app.patch('/admin/api/produtos/:id/marcacao', exigirAdmin, async (req, res) => {
+    const marcacao = String((req.body && req.body.marcacao) || '').toLowerCase();
+    if (marcacao && !['vermelho', 'amarelo'].includes(marcacao)) {
+      return res.status(400).json({ error: 'Marcação inválida.' });
+    }
+    const atualizado = await atualizarMarcacaoProduto(req.params.id, marcacao || null);
+    if (!atualizado) return res.status(404).json({ error: 'Produto não encontrado.' });
+    res.json({ ok: true, marcacao: atualizado.marcacao || '' });
   });
 
   app.patch('/admin/api/funis/:id', exigirAdmin, async (req, res) => {

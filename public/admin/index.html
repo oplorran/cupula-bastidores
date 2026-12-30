@@ -129,6 +129,13 @@
   td.acoes-linha{white-space:nowrap}
   .btn2.copiar{font-size:12px;padding:5px 10px}
   .btn2.copiado{border-color:var(--ok);color:var(--ok)}
+  .marcas{display:inline-flex;gap:4px;vertical-align:middle}
+  .marca{width:14px;height:14px;border-radius:50%;border:1px solid var(--line-hover);background:transparent;padding:0;cursor:pointer;display:inline-block}
+  .marca.amarelo{background:#facc15;border-color:#eab308}
+  .marca.vermelho{background:#ef4444;border-color:#dc2626}
+  .marca.ativa{box-shadow:0 0 0 2px var(--txt)}
+  td.col-marcada-amarelo,tr.marcado-amarelo td{background:rgba(250,204,21,.12)}
+  td.col-marcada-vermelho,tr.marcado-vermelho td{background:rgba(239,68,68,.12)}
   td.link-url{max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
   .selo{display:inline-flex;border-radius:999px;padding:2px 8px;font-size:12px;border:1px solid var(--line)}
   .selo.ok{color:var(--ok);border-color:var(--ok)}
@@ -577,6 +584,22 @@
     document.querySelectorAll('[data-copiar]').forEach(function(btn){
       btn.onclick = function(){ copiarTexto(btn.getAttribute('data-copiar'), btn); };
     });
+    document.querySelectorAll('[data-marcar]').forEach(function(btn){
+      btn.onclick = async function(){
+        var id = btn.getAttribute('data-marcar');
+        var cor = btn.getAttribute('data-cor') || '';
+        try {
+          await api('/admin/api/produtos/' + encodeURIComponent(id) + '/marcacao', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ marcacao: cor })
+          });
+          var p = (cache.funil && cache.funil.produtos || []).find(function(x){ return x.id === id; });
+          if (p) p.marcacao = cor;
+          pintarFunil();
+        } catch (e) { alert('Não foi possível salvar a marcação.'); }
+      };
+    });
   }
 
   async function carregarFunisNav(){
@@ -692,10 +715,16 @@
       '<button class="btn2" type="button" data-filtrar="produtos">Filtrar</button></div>';
     if (!produtos.length) html += '<div class="vazio-bloco">Nenhum produto neste filtro.</div>';
     else {
-      html += '<table><thead><tr><th>Nome</th><th>Tipo</th><th>Plano</th><th>Preço</th><th>Checkout</th><th>Link</th></tr></thead><tbody>';
+      html += '<table><thead><tr><th>Nome</th><th>Tipo</th><th>Plano</th><th>Preço</th><th>Checkout</th><th>Marcação</th><th>Link</th></tr></thead><tbody>';
       produtos.forEach(function(p){
-        html += '<tr><td>' + esc(p.nome) + '</td><td>' + esc(p.tipo) + '</td><td>' + esc(p.plano || '—') + '</td><td>' +
-          dinheiro(p.preco, p.moeda) + '</td><td>' + esc(p.checkout_codigo) + '</td><td class="acoes-linha">' +
+        var marca = p.marcacao === 'vermelho' || p.marcacao === 'amarelo' ? p.marcacao : '';
+        var cls = marca ? ' class="marcado-' + marca + '"' : '';
+        html += '<tr' + cls + '><td>' + esc(p.nome) + '</td><td>' + esc(p.tipo) + '</td><td>' + esc(p.plano || '—') + '</td><td>' +
+          dinheiro(p.preco, p.moeda) + '</td><td>' + esc(p.checkout_codigo) + '</td><td class="acoes-linha col-marcacao"><span class="marcas">' +
+          '<button class="marca amarelo' + (marca === 'amarelo' ? ' ativa' : '') + '" type="button" title="Amarelo" data-marcar="' + esc(p.id) + '" data-cor="amarelo"></button>' +
+          '<button class="marca vermelho' + (marca === 'vermelho' ? ' ativa' : '') + '" type="button" title="Vermelho" data-marcar="' + esc(p.id) + '" data-cor="vermelho"></button>' +
+          (marca ? '<button class="btn2" type="button" title="Limpar marcação" data-marcar="' + esc(p.id) + '" data-cor="">limpar</button>' : '') +
+          '</span></td><td class="acoes-linha">' +
           '<button class="btn2 copiar" type="button" data-copiar="' + esc(p.link || '') + '">Copiar link</button></td></tr>';
       });
       html += '</tbody></table>';
