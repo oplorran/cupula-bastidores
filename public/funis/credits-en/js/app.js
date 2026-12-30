@@ -24,8 +24,6 @@
       try { localStorage.setItem(CHAVE, '1'); } catch (e) {}
       document.documentElement.classList.add('organic');
       if (decline) decline.style.display = 'block';
-      var priceBox = porId('price-box');
-      if (priceBox) priceBox.style.display = 'none';
     }
 
     if (P && P.organico && P.organico()) document.documentElement.classList.add('organic');
