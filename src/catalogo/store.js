@@ -131,7 +131,7 @@ async function produtosDoFunilAdmin(funilId) {
 }
 
 async function atualizarMarcacaoProduto(id, marcacao) {
-  const valor = ['vermelho', 'amarelo'].includes(marcacao) ? marcacao : null;
+  const valor = ['vermelho', 'amarelo', 'verde'].includes(marcacao) ? marcacao : null;
   if (!temBanco()) {
     const atual = memoria.produtos.get(id);
     if (!atual) return null;

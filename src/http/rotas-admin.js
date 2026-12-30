@@ -165,7 +165,7 @@ function montarRotasAdmin(app) {
 
   app.patch('/admin/api/produtos/:id/marcacao', exigirAdmin, async (req, res) => {
     const marcacao = String((req.body && req.body.marcacao) || '').toLowerCase();
-    if (marcacao && !['vermelho', 'amarelo'].includes(marcacao)) {
+    if (marcacao && !['vermelho', 'amarelo', 'verde'].includes(marcacao)) {
       return res.status(400).json({ error: 'Marcação inválida.' });
     }
     const atualizado = await atualizarMarcacaoProduto(req.params.id, marcacao || null);

@@ -291,12 +291,18 @@ describe('catalogo', () => {
 
   it('admin so preenche a bolinha da cor marcada', () => {
     const html = fs.readFileSync(path.join(__dirname, '../public/admin/index.html'), 'utf8');
+    assert.match(html, /\.marca\.verde\{border-color:#16a34a;background:transparent\}/);
     assert.match(html, /\.marca\.amarelo\{border-color:#eab308;background:transparent\}/);
     assert.match(html, /\.marca\.vermelho\{border-color:#dc2626;background:transparent\}/);
+    assert.match(html, /\.marca\.verde\.ativa\{background:#22c55e/);
     assert.match(html, /\.marca\.amarelo\.ativa\{background:#facc15/);
     assert.match(html, /\.marca\.vermelho\.ativa\{background:#ef4444/);
+    assert.match(html, /tr\.marcado-verde td/);
     assert.match(html, /tr\.marcado-amarelo td/);
     assert.match(html, /tr\.marcado-vermelho td/);
+    assert.match(html, /class="marca-x"/);
+    assert.match(html, /<th class="col-marcacao">Marcação<\/th><th>Nome<\/th>/);
+    assert.equal(html.includes('>limpar<'), false);
   });
 
   it('salva e limpa a marcacao de cor do produto', async () => {
@@ -306,6 +312,8 @@ describe('catalogo', () => {
     assert.equal(marcado.marcacao, 'vermelho');
     const amarelo = await atualizarMarcacaoProduto('whatsapp-en-basic', 'amarelo');
     assert.equal(amarelo.marcacao, 'amarelo');
+    const verde = await atualizarMarcacaoProduto('whatsapp-en-basic', 'verde');
+    assert.equal(verde.marcacao, 'verde');
     const limpo = await atualizarMarcacaoProduto('whatsapp-en-basic', null);
     assert.equal(limpo.marcacao, null);
   });

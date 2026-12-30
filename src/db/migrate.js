@@ -13,6 +13,7 @@ async function migrate() {
   }
   const sql = fs.readFileSync(path.join(__dirname, '../../sql/schema.sql'), 'utf8');
   await query(sql);
+  await query('ALTER TABLE produtos ADD COLUMN IF NOT EXISTS marcacao TEXT');
   await semearCatalogo();
   console.log('Schema e catálogo aplicados.');
 }
