@@ -331,9 +331,6 @@ function scriptsCatalogo(pagina) {
   if (pagina.membro) lista.push('<script src="/vireon-en/js/conteudo-dict.js"></script>');
   if (pagina.membro) lista.push('<script src="/vireon-en/js/membro-ui.js" defer></script>');
   lista.push('<script src="/vireon-en/js/app.js" defer></script>');
-  if (pagina.vsl === 'quiz') {
-    lista.push('<script type="text/javascript">(function(){ var s=document.createElement("script"); s.src="https://scripts.converteai.net/d331dfa7-f65a-427e-934f-2c0eb96fde35/players/6af4af893b8119193afcee74/v4/player.js"; s.async=!0; document.head.appendChild(s); })();</script>');
-  }
   if (pagina.vsl === 'offer') {
     lista.push('<script type="text/javascript">(function(){ var s=document.createElement("script"); s.src="https://scripts.converteai.net/d331dfa7-f65a-427e-934f-2c0eb96fde35/players/6af363ef05e11b886f13c5ea/v4/player.js"; s.async=!0; document.head.appendChild(s); })();</script>');
   }

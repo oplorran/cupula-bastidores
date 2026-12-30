@@ -352,6 +352,35 @@
       raizQuiz().innerHTML = html;
     }
 
+    function montarVslQuiz() {
+      var id = '6af4af893b8119193afcee74';
+      if (!document.getElementById('vid-' + id)) return;
+      var antigo = document.getElementById('vturb-quiz-player');
+      if (antigo) antigo.remove();
+      var s = document.createElement('script');
+      s.id = 'vturb-quiz-player';
+      s.src = 'https://scripts.converteai.net/d331dfa7-f65a-427e-934f-2c0eb96fde35/players/' + id + '/v4/player.js';
+      s.async = true;
+      document.head.appendChild(s);
+    }
+
+    function liberarVsl() {
+      vslUnlocked = true;
+      if (stage.kind !== 'vsl') return;
+      var root = document.getElementById('quizRoot');
+      if (!root || root.querySelector('[data-advance]')) return;
+      var player = document.getElementById('vid-6af4af893b8119193afcee74');
+      var col = player && player.parentNode && player.parentNode.parentNode;
+      if (!col) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-advance', '');
+      btn.className = 'mt-3 w-full rounded-xl bg-[#2a9d6f] py-3.5 text-[16px] font-semibold text-white';
+      btn.textContent = 'Continue';
+      btn.addEventListener('click', advance);
+      col.appendChild(btn);
+    }
+
     function render() {
       limparTimers();
       if (stage.kind === 'age') pintar(renderAge());
@@ -366,11 +395,12 @@
       else if (stage.kind === 'loading') pintar(renderLoading());
       else if (stage.kind === 'guarantee') pintar(renderGuarantee());
       bind();
+      if (stage.kind === 'vsl') montarVslQuiz();
       if ((stage.kind === 'saved' || stage.kind === 'confirmed' || stage.kind === 'calibrated') && !recipeReady) {
         timers.push(setTimeout(function () { recipeReady = true; render(); }, 600));
       }
       if (stage.kind === 'vsl' && !vslUnlocked) {
-        timers.push(setTimeout(function () { vslUnlocked = true; render(); }, 75000));
+        timers.push(setTimeout(liberarVsl, 75000));
       }
       if (stage.kind === 'loading') {
         percent = 0; line = 0;

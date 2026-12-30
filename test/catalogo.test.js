@@ -320,6 +320,14 @@ describe('catalogo', () => {
     assert.equal(limpo.marcacao, null);
   });
 
+  it('monta o player da VSL do quiz depois do elemento existir', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../public/funis/vireon-en/quiz.html'), 'utf8');
+    const app = fs.readFileSync(path.join(__dirname, '../public/funis/vireon-en/js/app.js'), 'utf8');
+    assert.equal(html.includes('players/6af4af893b8119193afcee74/v4/player.js'), false);
+    assert.match(app, /function montarVslQuiz/);
+    assert.match(app, /if \(stage\.kind === 'vsl'\) montarVslQuiz\(\)/);
+  });
+
   it('reconhece genero de nomes reais do Instagram', () => {
     assert.equal(generoDoNome('Ana Laura', 'nalauravieira'), 'female');
     assert.equal(generoDoNome('Carlos Roberto Gomes', 'betinho1213'), 'male');
