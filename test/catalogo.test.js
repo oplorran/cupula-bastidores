@@ -218,6 +218,7 @@ describe('catalogo', () => {
       'funis/whatsapp-en/zap/js/app.js',
       'funis/vireon-en/js/app.js',
       'funis/cash-club-en/js/app.js',
+      'funis/credits-en/js/app.js',
     ];
     arquivos.forEach((rel) => {
       const src = fs.readFileSync(path.join(raiz, rel), 'utf8');
@@ -230,6 +231,14 @@ describe('catalogo', () => {
     const cash = fs.readFileSync(path.join(raiz, 'funis/cash-club-en/js/app.js'), 'utf8');
     assert.match(cash, /aplicarCashClub/);
     assert.match(cash, /\$24\.90/);
+    const credits = fs.readFileSync(path.join(raiz, 'funis/credits-en/js/app.js'), 'utf8');
+    assert.match(credits, /price-box/);
+    assert.match(credits, /CCUpsellCliente\.recusaCompraAgora/);
+    for (let n = 1; n <= 7; n += 1) {
+      const html = fs.readFileSync(path.join(raiz, `funis/credits-en/upsell/cu${n}/index.html`), 'utf8');
+      assert.match(html, /html\.organic \.decline\{display:block;\}/);
+      assert.match(html, /html\.upsell-customer #price-box\{display:none;\}/);
+    }
   });
 
   it('monta links de produto com a versao para copiar no admin', () => {
