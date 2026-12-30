@@ -26,7 +26,7 @@ const {
 const { senhaValida, hashSenha, conferirSenha } = require('../auth/senha');
 const { criarSessao, apagarSessao, apagarSessoesDoEmail, cookieNome, cookieOpts } = require('../auth/sessao');
 const { gravarTokenCapi, statusTokenCapi } = require('../catalogo/segredos');
-const { adminPorEmail, listarVendas, listarEventos, fichaEvento, metricas, webhookRecentes } = require('../admin/store');
+const { adminPorEmail, listarVendas, listarEventos, fichaEvento, metricas, webhookRecentes, paginar } = require('../admin/store');
 const { bloqueado, registrarFalha, limparFalhas, exigirAdmin } = require('./guarda');
 const { temBanco } = require('../db/pool');
 const { linkDoProduto, linksDoFunil } = require('../catalogo/links');
@@ -69,6 +69,18 @@ async function fichaAfiliado(row) {
   return { ...pub, codigos };
 }
 
+function filtroPeriodo(req) {
+  return {
+    periodo: String(req.query.periodo || '7d'),
+    de: String(req.query.de || ''),
+    ate: String(req.query.ate || ''),
+  };
+}
+
+function querPagina(req) {
+  return req.query.pagina != null || req.query.por_pagina != null;
+}
+
 function montarRotasAdmin(app) {
   app.get(['/admin', '/admin/'], (_req, res) => {
     res.sendFile(path.join(__dirname, '../../public/admin/index.html'));
@@ -102,30 +114,30 @@ function montarRotasAdmin(app) {
   });
 
   app.get('/admin/api/resumo', exigirAdmin, async (req, res) => {
-    const periodo = String(req.query.periodo || '7d');
+    const faixa = filtroPeriodo(req);
     const funis = await listarFunisAdmin();
     const afiliados = await listarAfiliados();
-    const metricasGerais = await metricas({ periodo });
+    const metricasGerais = await metricas(faixa);
     const porFunil = [];
     for (const f of funis) {
       porFunil.push({
         id: f.id,
         nome: f.nome,
         canal: f.canal,
-        ...(await metricas({ funilId: f.id, periodo })),
+        ...(await metricas({ funilId: f.id, ...faixa })),
         pixel_id: f.pixel_id || '',
         ...(await statusTokenCapi(f)),
       });
     }
-    const vendas = await listarVendas({ periodo });
+    const vendas = await listarVendas(faixa);
     res.json({
-      periodo,
+      ...faixa,
       memoria: !temBanco(),
       afiliados_ativos: afiliados.filter((a) => !a.removido).length,
       afiliados_sem_senha: afiliados.filter((a) => !a.removido && !a.senha_hash).length,
       metricas: metricasGerais,
       funis: porFunil,
-      ultimas_vendas: vendas.slice(0, 8),
+      ultimas_vendas: vendas,
       webhooks: await webhookRecentes(),
       webhook_perfectpay_configurado: Boolean(process.env.PERFECTPAY_WEBHOOK_TOKEN),
     });
@@ -141,11 +153,11 @@ function montarRotasAdmin(app) {
   app.get('/admin/api/funis/:id', exigirAdmin, async (req, res) => {
     const funil = await funilPorId(req.params.id);
     if (!funil) return res.status(404).json({ error: 'Funil não encontrado.' });
-    const periodo = String(req.query.periodo || '7d');
+    const faixa = filtroPeriodo(req);
     res.json({
       funil: await fichaFunil(funil),
-      metricas: await metricas({ funilId: funil.id, periodo }),
-      vendas: await listarVendas({ funilId: funil.id, periodo }),
+      metricas: await metricas({ funilId: funil.id, ...faixa }),
+      vendas: await listarVendas({ funilId: funil.id, ...faixa }),
     });
   });
 
@@ -243,36 +255,42 @@ function montarRotasAdmin(app) {
   });
 
   app.get('/admin/api/vendas', exigirAdmin, async (req, res) => {
+    const faixa = filtroPeriodo(req);
     const vendas = await listarVendas({
       funilId: req.query.funil || '',
       status: req.query.status || '',
-      periodo: req.query.periodo || '7d',
       busca: req.query.q || '',
+      ...faixa,
     });
-    res.json({ vendas });
+    if (!querPagina(req)) return res.json({ ...faixa, vendas, total: vendas.length });
+    const pagina = paginar(vendas, req.query.pagina, req.query.por_pagina);
+    res.json({ ...faixa, vendas: pagina.itens, ...pagina, itens: undefined });
   });
 
   app.get('/admin/api/eventos', exigirAdmin, async (req, res) => {
-    const periodo = String(req.query.periodo || '7d');
+    const faixa = filtroPeriodo(req);
     const funilId = String(req.query.funil || '');
     const nome = String(req.query.nome || '');
-    const todos = await listarEventos({ funilId, periodo });
-    const filtrados = nome ? todos.filter((e) => e.nome === nome) : todos;
+    const busca = String(req.query.q || '');
+    const noPeriodo = await listarEventos({ funilId, ...faixa });
+    const filtrados = await listarEventos({ funilId, nome, busca, ...faixa });
     const totais = {};
-    todos.forEach((e) => {
+    noPeriodo.forEach((e) => {
       totais[e.nome] = (totais[e.nome] || 0) + 1;
     });
+    const fichas = filtrados.map(fichaEvento);
     res.json({
-      periodo,
+      ...faixa,
       totais,
-      eventos: filtrados.slice(0, 500).map(fichaEvento),
+      total: fichas.length,
+      eventos: fichas.slice(0, 500),
     });
   });
 
   app.get('/admin/api/metricas', exigirAdmin, async (req, res) => {
     res.json(await metricas({
       funilId: req.query.funil || '',
-      periodo: req.query.periodo || '7d',
+      ...filtroPeriodo(req),
     }));
   });
 }

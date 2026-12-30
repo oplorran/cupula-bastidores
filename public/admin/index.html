@@ -44,6 +44,7 @@
   body{margin:0;background:var(--bg);color:var(--txt);
     font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
     line-height:1.5;-webkit-font-smoothing:antialiased}
+  .boot{min-height:100vh;display:grid;place-items:center;color:var(--muted)}
   .login-wrap{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr}
   .login-marca{padding:48px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--side);border-right:1px solid var(--line)}
   .login-marca .olho,.olho{margin:0 0 10px;color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
@@ -110,7 +111,17 @@
   .chip.ativo{color:var(--btn-txt);background:var(--accent)}
   .barra{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
   .barra .chips{margin:0}
-  .barra .campo{min-width:220px;flex:1}
+  .barra .campo{min-width:180px;flex:1}
+  .periodos-wrap{display:flex;gap:10px;align-items:end;flex-wrap:wrap;justify-content:flex-end}
+  .datas{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+  .datas .campo{min-width:148px}
+  .datas input[type=date]{min-height:40px;padding:8px 10px}
+  .btn2.aplicar{height:40px}
+  .btn2:disabled{opacity:.45;cursor:not-allowed}
+  .paginacao{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .paginacao .muted{font-size:13px}
+  .paginacao .acoes{margin:0}
+  .filtros-tabela{margin:0 0 12px}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
   th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
@@ -125,7 +136,11 @@
   .selo.ic{color:var(--txt);border-color:var(--line-hover)}
   tr.destaque td{font-weight:600}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .funil-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;align-items:start}
+  .funil-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;align-items:stretch;margin-bottom:12px}
+  .funil-grid > .card{margin-bottom:0}
+  .funil-grid > .card-produtos{align-self:start}
+  .funil-grid > .card-links{display:flex;flex-direction:column;height:0;min-height:100%;overflow:hidden}
+  .funil-grid > .card-links .card-corpo{flex:1;min-height:0;overflow-y:auto;overflow-x:auto}
   .bloco{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
   .bloco h3{margin:0 0 12px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
   .aviso{border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--muted);margin-bottom:12px;background:var(--panel)}
@@ -150,12 +165,18 @@
   }
   @media (max-width:640px){
     .kpis,.grid2,.funil-grid{grid-template-columns:1fr}
+    .funil-grid > .card-produtos{align-self:stretch}
+    .funil-grid > .card-links{height:auto;min-height:0;overflow:visible}
+    .funil-grid > .card-links .card-corpo{overflow:visible;flex:none}
     .login-lado{padding:20px 16px 32px}
+    .periodos-wrap,.datas{width:100%}
+    .datas .campo{min-width:0;flex:1}
   }
 </style>
 </head>
 <body>
-  <div class="login-wrap" id="login">
+  <div class="boot" id="boot">Carregando…</div>
+  <div class="login-wrap" id="login" hidden>
     <section class="login-marca">
       <p class="olho">Catálogo</p>
       <h1>Painel administrativo</h1>
@@ -209,11 +230,25 @@
           <p class="olho" id="olho">Painel</p>
           <h1 id="titulo">Visão geral</h1>
         </div>
-        <div class="chips" id="periodos">
-          <button class="chip" data-periodo="hoje" type="button">Hoje</button>
-          <button class="chip ativo" data-periodo="7d" type="button">7 dias</button>
-          <button class="chip" data-periodo="30d" type="button">30 dias</button>
-          <button class="chip" data-periodo="tudo" type="button">Tudo</button>
+        <div class="periodos-wrap" id="periodos-wrap">
+          <div class="chips" id="periodos">
+            <button class="chip" data-periodo="hoje" type="button">Hoje</button>
+            <button class="chip ativo" data-periodo="7d" type="button">7 dias</button>
+            <button class="chip" data-periodo="30d" type="button">30 dias</button>
+            <button class="chip" data-periodo="tudo" type="button">Tudo</button>
+            <button class="chip" data-periodo="custom" type="button">Personalizado</button>
+          </div>
+          <div class="datas" id="datas-periodo">
+            <div class="campo">
+              <label for="data-de">De</label>
+              <input id="data-de" type="date">
+            </div>
+            <div class="campo">
+              <label for="data-ate">Até</label>
+              <input id="data-ate" type="date">
+            </div>
+            <button class="btn2 aplicar" id="aplicar-datas" type="button">Aplicar</button>
+          </div>
         </div>
       </div>
       <div id="aviso-memoria" class="aviso" hidden>Catálogo em memória: os números zeram ao reiniciar.</div>
@@ -223,13 +258,34 @@
 <script>
 (function(){
   var periodo = '7d';
+  var dataDe = '';
+  var dataAte = '';
   var view = 'resumo';
   var funilAtual = '';
   var eventoNome = '';
   var eventoFunil = '';
   var funis = [];
+  var POR_PAGINA = 10;
+  var paginas = {};
+  var filtros = {
+    resumoFunis: { q: '', pixel: '', capi: '' },
+    resumoVendas: { q: '', status: '', funil: '' },
+    vendas: { q: '', status: '', funil: '' },
+    vendasFunil: { q: '', status: '' },
+    produtos: { q: '', tipo: '' },
+    links: { q: '' },
+    afiliados: { q: '', status: '', senha: '' },
+    eventos: { q: '' }
+  };
+  var cache = {};
+  var ignorarHash = false;
 
   function $(id){ return document.getElementById(id); }
+  function esc(v){
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
   function tema(){
     var atual = document.documentElement.getAttribute('data-tema') === 'claro' ? 'escuro' : 'claro';
     document.documentElement.setAttribute('data-tema', atual);
@@ -249,11 +305,25 @@
     if (!v) return '—';
     try { return new Date(v).toLocaleString('pt-BR'); } catch(e) { return String(v); }
   }
+  function hojeISO(){
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var dia = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + dia;
+  }
+  function queryPeriodo(){
+    var q = 'periodo=' + encodeURIComponent(periodo);
+    if (periodo === 'custom') {
+      if (dataDe) q += '&de=' + encodeURIComponent(dataDe);
+      if (dataAte) q += '&ate=' + encodeURIComponent(dataAte);
+    }
+    return q;
+  }
   function seloStatus(status){
     var s = String(status || '').toLowerCase();
     var cls = (s.indexOf('approv') >= 0 || s.indexOf('aprov') >= 0) ? 'ok' :
       ((s.indexOf('refund') >= 0 || s.indexOf('reemb') >= 0 || s.indexOf('charge') >= 0) ? 'erro' : '');
-    return '<span class="selo ' + cls + '">' + (status || '—') + '</span>';
+    return '<span class="selo ' + cls + '">' + esc(status || '—') + '</span>';
   }
   function copiarTexto(valor, btn){
     function ok(){
@@ -279,6 +349,82 @@
       } catch (e) {}
     }
   }
+  function paginaDe(id){ return paginas[id] || 1; }
+  function fatiar(lista, id){
+    var total = (lista || []).length;
+    var pags = Math.max(1, Math.ceil(total / POR_PAGINA) || 1);
+    var pag = Math.min(pags, Math.max(1, paginaDe(id)));
+    paginas[id] = pag;
+    var ini = (pag - 1) * POR_PAGINA;
+    return { itens: (lista || []).slice(ini, ini + POR_PAGINA), total: total, pagina: pag, paginas: pags, por_pagina: POR_PAGINA };
+  }
+  function htmlPaginacao(id, meta){
+    if (!meta || !meta.total) return '';
+    var por = meta.por_pagina || POR_PAGINA;
+    var de = (meta.pagina - 1) * por + 1;
+    var ate = Math.min(meta.total, meta.pagina * por);
+    return '<div class="paginacao"><span class="muted">' + de + '–' + ate + ' de ' + meta.total + '</span>' +
+      '<div class="acoes">' +
+      '<button class="btn2" type="button" data-pag="' + id + '" data-ir="' + (meta.pagina - 1) + '"' + (meta.pagina <= 1 ? ' disabled' : '') + '>Anterior</button>' +
+      '<span class="muted">Página ' + meta.pagina + ' de ' + meta.paginas + '</span>' +
+      '<button class="btn2" type="button" data-pag="' + id + '" data-ir="' + (meta.pagina + 1) + '"' + (meta.pagina >= meta.paginas ? ' disabled' : '') + '>Próxima</button>' +
+      '</div></div>';
+  }
+  function campoBusca(id, valor, placeholder){
+    return '<div class="campo"><label for="' + id + '">Buscar</label><input id="' + id + '" type="search" value="' + esc(valor || '') + '" placeholder="' + esc(placeholder || 'Buscar') + '"></div>';
+  }
+  function campoSelect(id, label, valor, opcoes){
+    var html = '<div class="campo"><label for="' + id + '">' + label + '</label><select id="' + id + '">';
+    opcoes.forEach(function(op){
+      html += '<option value="' + esc(op[0]) + '"' + (String(valor || '') === String(op[0]) ? ' selected' : '') + '>' + esc(op[1]) + '</option>';
+    });
+    return html + '</select></div>';
+  }
+  function htmlDatas(prefixo){
+    return '<div class="barra filtros-tabela">' +
+      '<div class="chips" id="' + prefixo + '-periodos">' +
+      [['hoje','Hoje'],['7d','7 dias'],['30d','30 dias'],['tudo','Tudo'],['custom','Personalizado']].map(function(par){
+        return '<button class="chip' + (periodo === par[0] ? ' ativo' : '') + '" data-periodo="' + par[0] + '" type="button">' + par[1] + '</button>';
+      }).join('') +
+      '</div>' +
+      '<div class="datas">' +
+      '<div class="campo"><label for="' + prefixo + '-de">De</label><input id="' + prefixo + '-de" type="date" value="' + esc(dataDe) + '"></div>' +
+      '<div class="campo"><label for="' + prefixo + '-ate">Até</label><input id="' + prefixo + '-ate" type="date" value="' + esc(dataAte) + '"></div>' +
+      '<button class="btn2 aplicar" id="' + prefixo + '-aplicar" type="button">Aplicar datas</button>' +
+      '</div></div>';
+  }
+  function marcarPeriodoUI(){
+    document.querySelectorAll('#periodos .chip, #funil-periodos .chip').forEach(function(c){
+      c.classList.toggle('ativo', c.getAttribute('data-periodo') === periodo);
+    });
+    if ($('data-de')) $('data-de').value = dataDe;
+    if ($('data-ate')) $('data-ate').value = dataAte;
+  }
+  function aplicarDatas(de, ate){
+    dataDe = de || '';
+    dataAte = ate || '';
+    if (!dataDe && !dataAte) return;
+    periodo = 'custom';
+    marcarPeriodoUI();
+    gravarRota(true);
+    render();
+  }
+  function escolherPeriodo(valor){
+    periodo = valor;
+    if (valor !== 'custom') {
+      dataDe = '';
+      dataAte = '';
+    } else if (!dataDe && !dataAte) {
+      dataAte = hojeISO();
+      var d = new Date();
+      d.setDate(d.getDate() - 6);
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      dataDe = d.getFullYear() + '-' + m + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    marcarPeriodoUI();
+    gravarRota(true);
+    render();
+  }
 
   async function api(url, opts){
     var r = await fetch(url, opts);
@@ -289,10 +435,64 @@
     return d;
   }
   function mostrarLogin(msg){
+    $('boot').hidden = true;
     $('app').hidden = true;
     $('login').hidden = false;
     $('erro-login').hidden = !msg;
     $('erro-login').textContent = msg || '';
+  }
+  function hashDaRota(){
+    var caminho = view === 'funil' && funilAtual ? ('funil/' + encodeURIComponent(funilAtual)) : view;
+    var q = 'periodo=' + encodeURIComponent(periodo);
+    if (periodo === 'custom') {
+      if (dataDe) q += '&de=' + encodeURIComponent(dataDe);
+      if (dataAte) q += '&ate=' + encodeURIComponent(dataAte);
+    }
+    return '#/' + caminho + '?' + q;
+  }
+  function lerRota(){
+    var bruto = String(location.hash || '').replace(/^#\/?/, '');
+    var partes = bruto.split('?');
+    var segs = String(partes[0] || '').split('/').filter(Boolean);
+    var qs = {};
+    String(partes[1] || '').split('&').forEach(function(par){
+      if (!par) return;
+      var kv = par.split('=');
+      qs[decodeURIComponent(kv[0] || '')] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
+    });
+    var v = segs[0] || 'resumo';
+    var fid = v === 'funil' ? decodeURIComponent(segs[1] || '') : '';
+    if (['resumo', 'funil', 'afiliados', 'vendas', 'eventos'].indexOf(v) < 0) {
+      v = 'resumo';
+      fid = '';
+    }
+    return { view: v, funil: fid, periodo: qs.periodo || '', de: qs.de || '', ate: qs.ate || '' };
+  }
+  function aplicarRota(rota){
+    view = rota.view || 'resumo';
+    funilAtual = rota.funil || '';
+    if (view === 'funil' && funilAtual && funis.length && !funis.some(function(f){ return f.id === funilAtual; })) {
+      view = 'resumo';
+      funilAtual = '';
+    }
+    if (rota.periodo === 'hoje' || rota.periodo === '7d' || rota.periodo === '30d' || rota.periodo === 'tudo' || rota.periodo === 'custom') {
+      periodo = rota.periodo;
+    }
+    if (periodo === 'custom') {
+      dataDe = rota.de || dataDe;
+      dataAte = rota.ate || dataAte;
+    } else if (rota.periodo) {
+      dataDe = '';
+      dataAte = '';
+    }
+  }
+  function gravarRota(substituir){
+    var alvo = hashDaRota();
+    if (location.hash === alvo) return;
+    ignorarHash = true;
+    if (substituir) history.replaceState(null, '', alvo);
+    else history.pushState(null, '', alvo);
+    ignorarHash = false;
   }
   function marcarNav(){
     document.querySelectorAll('.navbtn').forEach(function(b){
@@ -300,7 +500,8 @@
       var fid = b.getAttribute('data-funil') || '';
       b.classList.toggle('ativo', alvo === view && fid === funilAtual);
     });
-    $('periodos').hidden = view === 'afiliados';
+    $('periodos-wrap').hidden = view === 'afiliados' || view === 'funil';
+    marcarPeriodoUI();
   }
   function kpis(m){
     return '<div class="kpis">' +
@@ -310,22 +511,79 @@
       '<div class="card kpi"><div class="rotulo">Reembolsos + chargebacks</div><div class="num">' + ((m.reembolsos || 0) + (m.chargebacks || 0)) + '</div></div>' +
       '</div>';
   }
-  function tabelaVendas(lista){
-    if (!lista || !lista.length) return '<div class="vazio-bloco">Nenhuma venda neste período.</div>';
+  function filtrarVendas(lista, f){
+    var q = String(f.q || '').trim().toLowerCase();
+    return (lista || []).filter(function(v){
+      if (f.status && v.status !== f.status) return false;
+      if (f.funil && (v.funil_id || '') !== f.funil) return false;
+      if (!q) return true;
+      return [v.transaction_id, v.email_comprador, v.affiliate_code, v.nome_comprador, v.funil_id, v.status]
+        .join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function htmlTabelaVendas(lista){
+    if (!lista || !lista.length) return '<div class="vazio-bloco">Nenhuma venda neste filtro.</div>';
     var rows = lista.map(function(v){
-      return '<tr><td>' + dataTxt(v.criado_em) + '</td><td>' + (v.transaction_id || '') + '</td><td>' +
-        (v.funil_id || 'sem funil') + '</td><td>' + dinheiro(v.valor, v.moeda) + '</td><td>' +
-        (v.affiliate_code || '—') + '</td><td>' + (v.email_comprador || '—') + '</td><td>' +
+      return '<tr><td>' + dataTxt(v.criado_em) + '</td><td>' + esc(v.transaction_id || '') + '</td><td>' +
+        esc(v.funil_id || 'sem funil') + '</td><td>' + dinheiro(v.valor, v.moeda) + '</td><td>' +
+        esc(v.affiliate_code || '—') + '</td><td>' + esc(v.email_comprador || '—') + '</td><td>' +
         seloStatus(v.status) + '</td></tr>';
     }).join('');
     return '<table><thead><tr><th>Data</th><th>Transação</th><th>Funil</th><th>Valor</th><th>Afiliado</th><th>Comprador</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  function opcoesFunil(){
+    var ops = [['', 'Todos os funis']];
+    funis.forEach(function(f){ ops.push([f.id, f.nome]); });
+    return ops;
+  }
+  function opcoesStatusVenda(){
+    return [['', 'Todos os status'], ['approved', 'Aprovada'], ['pending', 'Pendente'], ['refunded', 'Reembolso'], ['chargeback', 'Chargeback']];
+  }
+  function blocoVendas(id, lista, filtro, comFunil){
+    var filtrada = filtrarVendas(lista, filtro);
+    var meta = fatiar(filtrada, id);
+    var html = '<div class="barra filtros-tabela">' +
+      campoBusca(id + '-q', filtro.q, 'Transação, e-mail ou afiliado') +
+      campoSelect(id + '-status', 'Status', filtro.status, opcoesStatusVenda());
+    if (comFunil) html += campoSelect(id + '-funil', 'Funil', filtro.funil, opcoesFunil());
+    html += '<button class="btn2" type="button" data-filtrar="' + id + '">Filtrar</button></div>';
+    html += '<div id="' + id + '-tabela">' + htmlTabelaVendas(meta.itens) + htmlPaginacao(id, meta) + '</div>';
+    return html;
+  }
+  function bindBlocoVendas(id, filtro, redesenhar){
+    var aplicar = function(){
+      filtro.q = $(id + '-q') ? $(id + '-q').value : '';
+      filtro.status = $(id + '-status') ? $(id + '-status').value : '';
+      if ($(id + '-funil')) filtro.funil = $(id + '-funil').value;
+      paginas[id] = 1;
+      redesenhar();
+    };
+    if ($(id + '-q')) $(id + '-q').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); aplicar(); } });
+    if ($(id + '-status')) $(id + '-status').onchange = aplicar;
+    if ($(id + '-funil')) $(id + '-funil').onchange = aplicar;
+    document.querySelectorAll('[data-filtrar="' + id + '"]').forEach(function(btn){ btn.onclick = aplicar; });
+  }
+  function bindPaginacao(mapa){
+    document.querySelectorAll('[data-pag]').forEach(function(btn){
+      btn.onclick = function(){
+        if (btn.disabled) return;
+        var id = btn.getAttribute('data-pag');
+        paginas[id] = Number(btn.getAttribute('data-ir'));
+        if (mapa[id]) mapa[id]();
+      };
+    });
+  }
+  function bindCopiar(){
+    document.querySelectorAll('[data-copiar]').forEach(function(btn){
+      btn.onclick = function(){ copiarTexto(btn.getAttribute('data-copiar'), btn); };
+    });
   }
 
   async function carregarFunisNav(){
     var d = await api('/admin/api/funis');
     funis = d.funis || [];
     $('nav-funis').innerHTML = funis.map(function(f){
-      return '<button class="navbtn" data-view="funil" data-funil="' + f.id + '" type="button">' + f.nome + '</button>';
+      return '<button class="navbtn" data-view="funil" data-funil="' + esc(f.id) + '" type="button">' + esc(f.nome) + '</button>';
     }).join('');
     document.querySelectorAll('.navbtn').forEach(bindNav);
   }
@@ -333,14 +591,13 @@
     b.onclick = function(){
       view = b.getAttribute('data-view');
       funilAtual = b.getAttribute('data-funil') || '';
+      gravarRota(false);
       render();
     };
   }
 
-  async function renderResumo(){
-    $('olho').textContent = 'Painel';
-    $('titulo').textContent = 'Visão geral';
-    var d = await api('/admin/api/resumo?periodo=' + encodeURIComponent(periodo));
+  function pintarResumo(){
+    var d = cache.resumo || {};
     $('aviso-memoria').hidden = !d.memoria;
     var html = kpis(d.metricas || {});
     html += '<div class="card"><div class="status-row">' +
@@ -348,55 +605,156 @@
       '<span class="pill' + ((d.afiliados_sem_senha || 0) ? ' erro' : '') + '">Sem senha: ' + (d.afiliados_sem_senha || 0) + '</span>' +
       '<span class="pill ' + (d.webhook_perfectpay_configurado ? 'ok' : 'erro') + '">Webhook PerfectPay: ' +
       (d.webhook_perfectpay_configurado ? 'configurado' : 'ausente') + '</span></div></div>';
-    html += '<div class="card"><div class="card-topo"><h2>Por funil</h2></div><table><thead><tr><th>Funil</th><th>Pixel</th><th>Token CAPI</th><th>Aprovadas</th><th>Receita</th></tr></thead><tbody>';
-    (d.funis || []).forEach(function(f){
-      html += '<tr><td>' + f.nome + '</td><td>' + (f.pixel_id || 'pendente') + '</td><td>' +
-        (f.capi_configurado ? ('configurado ' + (f.capi_mascara || '')) : 'ausente') + '</td><td>' +
-        (f.aprovadas || 0) + '</td><td>' + receitaTxt(f.receita_por_moeda) + '</td></tr>';
+
+    var fFunis = filtros.resumoFunis;
+    var listaFunis = (d.funis || []).filter(function(f){
+      var q = String(fFunis.q || '').trim().toLowerCase();
+      if (q && String(f.nome || '').toLowerCase().indexOf(q) < 0 && String(f.id || '').toLowerCase().indexOf(q) < 0) return false;
+      if (fFunis.pixel === 'ok' && !f.pixel_id) return false;
+      if (fFunis.pixel === 'pendente' && f.pixel_id) return false;
+      if (fFunis.capi === 'ok' && !f.capi_configurado) return false;
+      if (fFunis.capi === 'ausente' && f.capi_configurado) return false;
+      return true;
     });
-    html += '</tbody></table></div>';
-    html += '<div class="card"><div class="card-topo"><h2>Últimas vendas</h2></div>' + tabelaVendas(d.ultimas_vendas) + '</div>';
+    html += '<div class="card"><div class="card-topo"><h2>Por funil</h2><span class="pill">' + listaFunis.length + ' funis</span></div>';
+    html += '<div class="barra filtros-tabela">' +
+      campoBusca('resumoFunis-q', fFunis.q, 'Nome do funil') +
+      campoSelect('resumoFunis-pixel', 'Pixel', fFunis.pixel, [['', 'Todos'], ['ok', 'Configurado'], ['pendente', 'Pendente']]) +
+      campoSelect('resumoFunis-capi', 'Token CAPI', fFunis.capi, [['', 'Todos'], ['ok', 'Configurado'], ['ausente', 'Ausente']]) +
+      '<button class="btn2" type="button" data-filtrar="resumoFunis">Filtrar</button></div>';
+    if (!listaFunis.length) html += '<div class="vazio-bloco">Nenhum funil neste filtro.</div>';
+    else {
+      html += '<table><thead><tr><th>Funil</th><th>Pixel</th><th>Token CAPI</th><th>Aprovadas</th><th>Receita</th></tr></thead><tbody>';
+      listaFunis.forEach(function(f){
+        html += '<tr><td>' + esc(f.nome) + '</td><td>' + esc(f.pixel_id || 'pendente') + '</td><td>' +
+          (f.capi_configurado ? ('configurado ' + esc(f.capi_mascara || '')) : 'ausente') + '</td><td>' +
+          (f.aprovadas || 0) + '</td><td>' + receitaTxt(f.receita_por_moeda) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+    html += '<div class="card"><div class="card-topo"><h2>Vendas do período</h2></div>' +
+      blocoVendas('resumoVendas', d.ultimas_vendas || [], filtros.resumoVendas, true) + '</div>';
     $('view').innerHTML = html;
+    bindResumo();
+  }
+  function bindResumo(){
+    var aplicarFunis = function(){
+      filtros.resumoFunis.q = $('resumoFunis-q').value;
+      filtros.resumoFunis.pixel = $('resumoFunis-pixel').value;
+      filtros.resumoFunis.capi = $('resumoFunis-capi').value;
+      pintarResumo();
+    };
+    $('resumoFunis-q').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); aplicarFunis(); } });
+    $('resumoFunis-pixel').onchange = aplicarFunis;
+    $('resumoFunis-capi').onchange = aplicarFunis;
+    document.querySelectorAll('[data-filtrar="resumoFunis"]').forEach(function(btn){ btn.onclick = aplicarFunis; });
+    bindBlocoVendas('resumoVendas', filtros.resumoVendas, pintarResumo);
+    bindPaginacao({ resumoVendas: pintarResumo });
+  }
+  async function renderResumo(){
+    $('olho').textContent = 'Painel';
+    $('titulo').textContent = 'Visão geral';
+    cache.resumo = await api('/admin/api/resumo?' + queryPeriodo());
+    pintarResumo();
   }
 
-  async function renderFunil(){
-    var d = await api('/admin/api/funis/' + encodeURIComponent(funilAtual) + '?periodo=' + encodeURIComponent(periodo));
-    var f = d.funil;
+  function pintarFunil(){
+    var d = cache.funil || {};
+    var f = d.funil || {};
     $('olho').textContent = 'Funil';
-    $('titulo').textContent = f.nome;
-    var html = '<div class="card"><div class="status-row"><span class="pill ' + (f.ativo ? 'ok' : 'erro') + '">' +
-      (f.ativo ? 'Ativo' : 'Inativo') + '</span><span class="pill">' + (f.url_canonica || 'Sem URL canônica') + '</span></div></div>';
+    $('titulo').textContent = f.nome || 'Funil';
+    var html = '<div class="card"><div class="card-topo"><h2>Período</h2></div>' + htmlDatas('funil') + '</div>';
+    html += '<div class="card"><div class="status-row"><span class="pill ' + (f.ativo ? 'ok' : 'erro') + '">' +
+      (f.ativo ? 'Ativo' : 'Inativo') + '</span><span class="pill">' + esc(f.url_canonica || 'Sem URL canônica') + '</span></div></div>';
     html += kpis(d.metricas || {});
-    html += '<div class="card"><div class="card-topo"><h2>Vendas do funil</h2></div>' + tabelaVendas(d.vendas) + '</div>';
-    html += '<div class="funil-grid"><div class="card"><div class="card-topo"><h2>Produtos</h2></div><table><thead><tr><th>Nome</th><th>Tipo</th><th>Plano</th><th>Preço</th><th>Checkout</th><th>Link</th></tr></thead><tbody>';
-    (f.produtos || []).forEach(function(p){
-      html += '<tr><td>' + p.nome + '</td><td>' + p.tipo + '</td><td>' + (p.plano || '—') + '</td><td>' +
-        dinheiro(p.preco, p.moeda) + '</td><td>' + p.checkout_codigo + '</td><td class="acoes-linha">' +
-        '<button class="btn2 copiar" type="button" data-copiar="' + (p.link || '') + '">Copiar link</button></td></tr>';
+
+    var fProd = filtros.produtos;
+    var produtos = (f.produtos || []).filter(function(p){
+      var q = String(fProd.q || '').trim().toLowerCase();
+      if (fProd.tipo && p.tipo !== fProd.tipo) return false;
+      if (!q) return true;
+      return [p.nome, p.tipo, p.plano, p.checkout_codigo].join(' ').toLowerCase().indexOf(q) >= 0;
     });
-    html += '</tbody></table></div>';
-    html += '<div class="card"><div class="card-topo"><h2>Links do funil</h2><span class="pill">' + ((f.links || []).length) + ' links</span></div>';
-    html += '<table><thead><tr><th>Página</th><th>Link</th><th></th></tr></thead><tbody>';
-    (f.links || []).forEach(function(l){
-      html += '<tr><td>' + l.rotulo + '</td><td class="link-url">' + l.url + '</td><td class="acoes-linha">' +
-        '<button class="btn2 copiar" type="button" data-copiar="' + l.url + '">Copiar</button></td></tr>';
+    var tipos = [['', 'Todos os tipos']];
+    var vistos = {};
+    (f.produtos || []).forEach(function(p){ if (p.tipo && !vistos[p.tipo]) { vistos[p.tipo] = true; tipos.push([p.tipo, p.tipo]); } });
+
+    var fLinks = filtros.links;
+    var links = (f.links || []).filter(function(l){
+      var q = String(fLinks.q || '').trim().toLowerCase();
+      if (!q) return true;
+      return [l.rotulo, l.url].join(' ').toLowerCase().indexOf(q) >= 0;
     });
-    html += '</tbody></table></div>';
+    html += '<div class="funil-grid"><div class="card card-produtos"><div class="card-topo"><h2>Produtos</h2><span class="pill">' + produtos.length + '</span></div>';
+    html += '<div class="barra filtros-tabela">' + campoBusca('produtos-q', fProd.q, 'Nome, plano ou checkout') +
+      campoSelect('produtos-tipo', 'Tipo', fProd.tipo, tipos) +
+      '<button class="btn2" type="button" data-filtrar="produtos">Filtrar</button></div>';
+    if (!produtos.length) html += '<div class="vazio-bloco">Nenhum produto neste filtro.</div>';
+    else {
+      html += '<table><thead><tr><th>Nome</th><th>Tipo</th><th>Plano</th><th>Preço</th><th>Checkout</th><th>Link</th></tr></thead><tbody>';
+      produtos.forEach(function(p){
+        html += '<tr><td>' + esc(p.nome) + '</td><td>' + esc(p.tipo) + '</td><td>' + esc(p.plano || '—') + '</td><td>' +
+          dinheiro(p.preco, p.moeda) + '</td><td>' + esc(p.checkout_codigo) + '</td><td class="acoes-linha">' +
+          '<button class="btn2 copiar" type="button" data-copiar="' + esc(p.link || '') + '">Copiar link</button></td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+    html += '<div class="card card-links"><div class="card-topo"><h2>Links do funil</h2><span class="pill">' + links.length + ' links</span></div>';
+    html += '<div class="barra filtros-tabela">' + campoBusca('links-q', fLinks.q, 'Página ou URL') +
+      '<button class="btn2" type="button" data-filtrar="links">Filtrar</button></div>';
+    html += '<div class="card-corpo">';
+    if (!links.length) html += '<div class="vazio-bloco">Nenhum link neste filtro.</div>';
+    else {
+      html += '<table><thead><tr><th>Página</th><th>Link</th><th></th></tr></thead><tbody>';
+      links.forEach(function(l){
+        html += '<tr><td>' + esc(l.rotulo) + '</td><td class="link-url">' + esc(l.url) + '</td><td class="acoes-linha">' +
+          '<button class="btn2 copiar" type="button" data-copiar="' + esc(l.url) + '">Copiar</button></td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div></div></div>';
+
     html += '<div class="card"><div class="card-topo"><h2>Cadastro, pixel e token</h2></div>';
     html += '<form id="form-funil"><div class="grid2">';
     html += '<div><label>Nome</label><input name="nome" value=""></div>';
     html += '<div><label>Domínio</label><input name="dominio" placeholder="lovetrackzap.com"></div>';
     html += '<div><label>Pixel ID</label><input name="pixel_id"></div>';
     html += '<div><label>Token CAPI</label><input name="capi_token" type="password" autocomplete="new-password" placeholder="' +
-      (f.capi_configurado ? ('Manter atual ' + (f.capi_mascara || '')) : 'Colar token') + '"></div>';
-    html += '</div><p class="muted">Token atual: ' + (f.capi_configurado ? ('configurado ' + (f.capi_mascara || '') + ' · origem ' + f.capi_origem) : 'ausente') +
+      (f.capi_configurado ? ('Manter atual ' + esc(f.capi_mascara || '')) : 'Colar token') + '"></div>';
+    html += '</div><p class="muted">Token atual: ' + (f.capi_configurado ? ('configurado ' + esc(f.capi_mascara || '') + ' · origem ' + esc(f.capi_origem || '')) : 'ausente') +
       '. Deixe em branco para manter.</p>';
     html += '<label style="margin-top:12px"><input type="checkbox" name="ativo" ' + (f.ativo ? 'checked' : '') + '> Funil ativo</label>';
-    html += '<div class="acoes"><button class="btn" type="submit">Salvar funil</button></div><p class="erro" id="erro-funil" hidden></p></form></div></div>';
+    html += '<div class="acoes"><button class="btn" type="submit">Salvar funil</button></div><p class="erro" id="erro-funil" hidden></p></form></div>';
+
+    html += '<div class="card"><div class="card-topo"><h2>Vendas do funil</h2></div>' +
+      blocoVendas('vendasFunil', d.vendas || [], filtros.vendasFunil, false) + '</div>';
     $('view').innerHTML = html;
-    document.querySelectorAll('[data-copiar]').forEach(function(btn){
-      btn.onclick = function(){ copiarTexto(btn.getAttribute('data-copiar'), btn); };
+    bindFunil(f);
+  }
+  function bindFunil(f){
+    document.querySelectorAll('#funil-periodos .chip').forEach(function(chip){
+      chip.onclick = function(){ escolherPeriodo(chip.getAttribute('data-periodo')); };
     });
+    $('funil-aplicar').onclick = function(){ aplicarDatas($('funil-de').value, $('funil-ate').value); };
+    var aplicarProd = function(){
+      filtros.produtos.q = $('produtos-q').value;
+      filtros.produtos.tipo = $('produtos-tipo').value;
+      pintarFunil();
+    };
+    $('produtos-q').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); aplicarProd(); } });
+    $('produtos-tipo').onchange = aplicarProd;
+    document.querySelectorAll('[data-filtrar="produtos"]').forEach(function(btn){ btn.onclick = aplicarProd; });
+    var aplicarLinks = function(){
+      filtros.links.q = $('links-q').value;
+      pintarFunil();
+    };
+    $('links-q').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); aplicarLinks(); } });
+    document.querySelectorAll('[data-filtrar="links"]').forEach(function(btn){ btn.onclick = aplicarLinks; });
+    bindBlocoVendas('vendasFunil', filtros.vendasFunil, pintarFunil);
+    bindPaginacao({ vendasFunil: pintarFunil });
+    bindCopiar();
     var form = $('form-funil');
     form.nome.value = f.nome || '';
     form.dominio.value = f.dominio || '';
@@ -425,22 +783,40 @@
       }
     });
   }
+  async function renderFunil(){
+    cache.funil = await api('/admin/api/funis/' + encodeURIComponent(funilAtual) + '?' + queryPeriodo());
+    pintarFunil();
+  }
 
-  async function renderAfiliados(){
-    $('olho').textContent = 'Operação';
-    $('titulo').textContent = 'Afiliados';
-    var d = await api('/admin/api/afiliados');
-    var html = '<div class="card"><div class="card-topo"><h2>Cadastro</h2><span class="pill">' + ((d.afiliados || []).length) + ' afiliados</span></div>';
+  function pintarAfiliados(){
+    var d = cache.afiliados || {};
+    var f = filtros.afiliados;
+    var lista = (d.afiliados || []).filter(function(a){
+      var q = String(f.q || '').trim().toLowerCase();
+      if (f.status === 'ativo' && a.removido) return false;
+      if (f.status === 'encerrado' && !a.removido) return false;
+      if (f.senha === 'definida' && !a.tem_senha) return false;
+      if (f.senha === 'pendente' && a.tem_senha) return false;
+      if (!q) return true;
+      return [a.nome, a.email, (a.codigos || []).map(function(c){ return c.codigo; }).join(' ')].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    var html = '<div class="card"><div class="card-topo"><h2>Cadastro</h2><span class="pill">' + lista.length + ' afiliados</span></div>';
+    html += '<div class="barra filtros-tabela">' +
+      campoBusca('afiliados-q', f.q, 'Nome, e-mail ou PPA') +
+      campoSelect('afiliados-status', 'Status', f.status, [['', 'Todos'], ['ativo', 'Ativo'], ['encerrado', 'Encerrado']]) +
+      campoSelect('afiliados-senha', 'Senha', f.senha, [['', 'Todas'], ['definida', 'Definida'], ['pendente', 'Pendente']]) +
+      '<button class="btn2" type="button" data-filtrar="afiliados">Filtrar</button></div>';
     if (!(d.afiliados || []).length) html += '<div class="vazio-bloco">Nenhum afiliado cadastrado.</div>';
+    else if (!lista.length) html += '<div class="vazio-bloco">Nenhum afiliado neste filtro.</div>';
     else {
       html += '<table><thead><tr><th>Nome</th><th>E-mail</th><th>PPA</th><th>Senha</th><th>Status</th><th></th></tr></thead><tbody>';
-      d.afiliados.forEach(function(a){
-        html += '<tr><td>' + (a.nome || '—') + '</td><td>' + a.email + '</td><td>' +
-          ((a.codigos || []).map(function(c){ return c.codigo; }).join(', ') || '—') + '</td><td>' +
+      lista.forEach(function(a){
+        html += '<tr><td>' + esc(a.nome || '—') + '</td><td>' + esc(a.email) + '</td><td>' +
+          esc((a.codigos || []).map(function(c){ return c.codigo; }).join(', ') || '—') + '</td><td>' +
           (a.tem_senha ? 'definida' : 'pendente') + '</td><td>' +
           '<span class="selo ' + (a.removido ? 'erro' : 'ok') + '">' + (a.removido ? 'encerrado' : 'ativo') + '</span>' +
-          '</td><td class="acoes-linha"><button class="btn2" data-reset="' + a.email + '" type="button">Redefinir senha</button> ' +
-          '<button class="btn2" data-toggle="' + a.email + '" data-removido="' + (a.removido ? '0' : '1') + '" type="button">' +
+          '</td><td class="acoes-linha"><button class="btn2" data-reset="' + esc(a.email) + '" type="button">Redefinir senha</button> ' +
+          '<button class="btn2" data-toggle="' + esc(a.email) + '" data-removido="' + (a.removido ? '0' : '1') + '" type="button">' +
           (a.removido ? 'Reativar' : 'Encerrar') + '</button></td></tr>';
       });
       html += '</tbody></table>';
@@ -457,6 +833,19 @@
     html += '<div><label>PPA Cash Club EN</label><input name="ppa_cc" placeholder="PPA..."></div></div></div>';
     html += '<div class="acoes"><button class="btn" type="submit">Cadastrar</button></div><p class="erro" id="erro-afl" hidden></p></form></div>';
     $('view').innerHTML = html;
+    bindAfiliados();
+  }
+  function bindAfiliados(){
+    var aplicar = function(){
+      filtros.afiliados.q = $('afiliados-q').value;
+      filtros.afiliados.status = $('afiliados-status').value;
+      filtros.afiliados.senha = $('afiliados-senha').value;
+      pintarAfiliados();
+    };
+    $('afiliados-q').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); aplicar(); } });
+    $('afiliados-status').onchange = aplicar;
+    $('afiliados-senha').onchange = aplicar;
+    document.querySelectorAll('[data-filtrar="afiliados"]').forEach(function(btn){ btn.onclick = aplicar; });
     $('form-afl').addEventListener('submit', async function(ev){
       ev.preventDefault();
       var form = ev.target;
@@ -510,37 +899,45 @@
       };
     });
   }
+  async function renderAfiliados(){
+    $('olho').textContent = 'Operação';
+    $('titulo').textContent = 'Afiliados';
+    cache.afiliados = await api('/admin/api/afiliados');
+    pintarAfiliados();
+  }
 
+  function pintarVendas(){
+    var d = cache.vendas || {};
+    $('view').innerHTML = '<div class="card"><div class="card-topo"><h2>Vendas do período</h2></div>' +
+      blocoVendas('vendas', d.vendas || [], filtros.vendas, true) + '</div>';
+    bindBlocoVendas('vendas', filtros.vendas, pintarVendas);
+    bindPaginacao({ vendas: pintarVendas });
+  }
   async function renderVendas(){
     $('olho').textContent = 'Operação';
     $('titulo').textContent = 'Vendas';
-    var d = await api('/admin/api/vendas?periodo=' + encodeURIComponent(periodo));
-    $('view').innerHTML = '<div class="card"><div class="card-topo"><h2>Vendas do período</h2></div>' + tabelaVendas(d.vendas) + '</div>';
+    cache.vendas = await api('/admin/api/vendas?' + queryPeriodo());
+    pintarVendas();
   }
 
   function seloEvento(nome){
     var cls = nome === 'Purchase' ? 'ok' : (nome === 'InitiateCheckout' ? 'ic' : (nome === 'Refund' ? 'erro' : ''));
-    return '<span class="selo ' + cls + '">' + (nome || '') + '</span>';
+    return '<span class="selo ' + cls + '">' + esc(nome || '') + '</span>';
   }
-  function tabelaEventos(lista){
-    if (!lista || !lista.length) return '<div class="vazio-bloco">Nenhum evento neste período.</div>';
+  function htmlTabelaEventos(lista){
+    if (!lista || !lista.length) return '<div class="vazio-bloco">Nenhum evento neste filtro.</div>';
     var rows = lista.map(function(e){
       var destaque = e.nome === 'InitiateCheckout' || e.nome === 'Purchase' ? ' class="destaque"' : '';
       var valor = e.valor != null && e.valor !== '' ? dinheiro(e.valor, e.moeda || 'USD') : '—';
       return '<tr' + destaque + '><td>' + dataTxt(e.criado_em) + '</td><td>' + seloEvento(e.nome) + '</td><td>' +
-        (e.funil_id || 'sem funil') + '</td><td>' + (e.visitor_id || '—') + '</td><td>' +
-        (e.checkout_codigo || '—') + '</td><td>' + valor + '</td><td>' +
-        (e.email || e.transaction_id || '—') + '</td><td>' + (e.page_url || '—') + '</td></tr>';
+        esc(e.funil_id || 'sem funil') + '</td><td>' + esc(e.visitor_id || '—') + '</td><td>' +
+        esc(e.checkout_codigo || '—') + '</td><td>' + valor + '</td><td>' +
+        esc(e.email || e.transaction_id || '—') + '</td><td>' + esc(e.page_url || '—') + '</td></tr>';
     }).join('');
     return '<table><thead><tr><th>Data</th><th>Evento</th><th>Funil</th><th>Visitante</th><th>Checkout</th><th>Valor</th><th>Compra</th><th>Página</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
-  async function renderEventos(){
-    $('olho').textContent = 'Operação';
-    $('titulo').textContent = 'Eventos';
-    var url = '/admin/api/eventos?periodo=' + encodeURIComponent(periodo);
-    if (eventoFunil) url += '&funil=' + encodeURIComponent(eventoFunil);
-    if (eventoNome) url += '&nome=' + encodeURIComponent(eventoNome);
-    var d = await api(url);
+  function pintarEventos(){
+    var d = cache.eventos || {};
     var t = d.totais || {};
     var html = '<div class="kpis">' +
       '<div class="card kpi destaque"><div class="rotulo">Compra</div><div class="num">' + (t.Purchase || 0) + '</div></div>' +
@@ -552,12 +949,10 @@
     [['', 'Todos'], ['PageView', 'PageView'], ['Lead', 'Lead'], ['InitiateCheckout', 'Início de checkout'], ['Purchase', 'Compra'], ['Refund', 'Reembolso']].forEach(function(par){
       html += '<button class="chip' + (eventoNome === par[0] ? ' ativo' : '') + '" data-nome="' + par[0] + '" type="button">' + par[1] + '</button>';
     });
-    html += '</div><div class="campo"><label for="filtro-funil-evento">Funil</label><select id="filtro-funil-evento"><option value="">Todos os funis</option>';
-    funis.forEach(function(f){
-      html += '<option value="' + f.id + '"' + (eventoFunil === f.id ? ' selected' : '') + '>' + f.nome + '</option>';
-    });
-    html += '</select></div></div>';
-    html += '<div class="card">' + tabelaEventos(d.eventos) + '</div>';
+    html += '</div>' + campoSelect('filtro-funil-evento', 'Funil', eventoFunil, opcoesFunil()) +
+      campoBusca('eventos-q', filtros.eventos.q, 'Visitante, e-mail, checkout ou página') +
+      '<button class="btn2" type="button" id="filtrar-eventos">Filtrar</button></div>';
+    html += '<div class="card">' + htmlTabelaEventos(d.eventos) + '</div>';
     $('view').innerHTML = html;
     document.querySelectorAll('#filtro-eventos .chip').forEach(function(chip){
       chip.onclick = function(){
@@ -569,6 +964,22 @@
       eventoFunil = $('filtro-funil-evento').value;
       renderEventos();
     };
+    var aplicarBusca = function(){
+      filtros.eventos.q = $('eventos-q').value;
+      renderEventos();
+    };
+    $('eventos-q').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); aplicarBusca(); } });
+    $('filtrar-eventos').onclick = aplicarBusca;
+  }
+  async function renderEventos(){
+    $('olho').textContent = 'Operação';
+    $('titulo').textContent = 'Eventos';
+    var url = '/admin/api/eventos?' + queryPeriodo();
+    if (eventoFunil) url += '&funil=' + encodeURIComponent(eventoFunil);
+    if (eventoNome) url += '&nome=' + encodeURIComponent(eventoNome);
+    if (filtros.eventos.q) url += '&q=' + encodeURIComponent(filtros.eventos.q);
+    cache.eventos = await api(url);
+    pintarEventos();
   }
 
   async function render(){
@@ -581,17 +992,20 @@
       else if (view === 'eventos') await renderEventos();
       else await renderResumo();
     } catch (e) {
-      if (e.message !== 'auth') $('view').innerHTML = '<p class="erro">' + e.message + '</p>';
+      if (e.message !== 'auth') $('view').innerHTML = '<p class="erro">' + esc(e.message) + '</p>';
     }
   }
 
   async function abrirApp(){
-    $('login').hidden = true;
-    $('app').hidden = false;
     var eu = await api('/admin/api/eu');
     $('aviso-memoria').hidden = !eu.memoria;
     await carregarFunisNav();
     document.querySelectorAll('.navbtn').forEach(bindNav);
+    aplicarRota(lerRota());
+    gravarRota(true);
+    $('boot').hidden = true;
+    $('login').hidden = true;
+    $('app').hidden = false;
     await render();
   }
 
@@ -619,12 +1033,18 @@
   $('tema').addEventListener('click', tema);
   document.querySelectorAll('#periodos .chip').forEach(function(chip){
     chip.addEventListener('click', function(){
-      periodo = chip.getAttribute('data-periodo');
-      document.querySelectorAll('#periodos .chip').forEach(function(c){ c.classList.toggle('ativo', c === chip); });
-      render();
+      escolherPeriodo(chip.getAttribute('data-periodo'));
     });
   });
+  $('aplicar-datas').addEventListener('click', function(){
+    aplicarDatas($('data-de').value, $('data-ate').value);
+  });
   document.querySelectorAll('.navbtn').forEach(bindNav);
+  window.addEventListener('popstate', function(){
+    if (ignorarHash || $('app').hidden) return;
+    aplicarRota(lerRota());
+    render();
+  });
 
   api('/admin/api/eu').then(abrirApp).catch(function(){ mostrarLogin(''); });
 })();

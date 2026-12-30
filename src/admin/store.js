@@ -16,10 +16,56 @@ function inicioPeriodo(periodo) {
   return null;
 }
 
-function noPeriodo(iso, inicio) {
-  if (!inicio) return true;
+function parseDataDia(valor, fimDoDia) {
+  const s = String(valor || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const [ano, mes, dia] = s.split('-').map(Number);
+  const d = new Date(ano, mes - 1, dia, fimDoDia ? 23 : 0, fimDoDia ? 59 : 0, fimDoDia ? 59 : 0, fimDoDia ? 999 : 0);
+  return Number.isFinite(d.getTime()) ? d : null;
+}
+
+function intervaloPeriodo({ periodo, de, ate } = {}) {
+  const customDe = parseDataDia(de, false);
+  const customAte = parseDataDia(ate, true);
+  if (periodo === 'custom' || customDe || customAte) {
+    let inicio = customDe;
+    let fim = customAte;
+    if (inicio && fim && inicio.getTime() > fim.getTime()) {
+      inicio = parseDataDia(ate, false);
+      fim = parseDataDia(de, true);
+    }
+    return { inicio, fim };
+  }
+  return { inicio: inicioPeriodo(periodo), fim: null };
+}
+
+function noPeriodo(iso, inicio, fim) {
+  if (!inicio && !fim) return true;
   const t = new Date(iso).getTime();
-  return Number.isFinite(t) && t >= inicio.getTime();
+  if (!Number.isFinite(t)) return false;
+  if (inicio && t < inicio.getTime()) return false;
+  if (fim && t > fim.getTime()) return false;
+  return true;
+}
+
+function noIntervalo(iso, intervalo) {
+  const faixa = intervalo || {};
+  return noPeriodo(iso, faixa.inicio, faixa.fim);
+}
+
+function paginar(lista, pagina, porPagina) {
+  const por = Math.min(100, Math.max(5, Number(porPagina) || 20));
+  const total = Array.isArray(lista) ? lista.length : 0;
+  const paginas = Math.max(1, Math.ceil(total / por) || 1);
+  const pag = Math.min(paginas, Math.max(1, Number(pagina) || 1));
+  const inicio = (pag - 1) * por;
+  return {
+    itens: (lista || []).slice(inicio, inicio + por),
+    total,
+    pagina: pag,
+    por_pagina: por,
+    paginas,
+  };
 }
 
 async function adminPorEmail(email) {
@@ -44,8 +90,8 @@ function redigir(obj) {
   return copia;
 }
 
-async function listarVendas({ funilId, status, periodo, busca }) {
-  const inicio = inicioPeriodo(periodo);
+async function listarVendas({ funilId, status, periodo, busca, de, ate }) {
+  const intervalo = intervaloPeriodo({ periodo, de, ate });
   let rows;
   if (!temBanco()) {
     rows = [...memoria.vendas.values()];
@@ -57,7 +103,7 @@ async function listarVendas({ funilId, status, periodo, busca }) {
   return rows
     .filter((v) => !funilId || v.funil_id === funilId)
     .filter((v) => !status || v.status === status)
-    .filter((v) => noPeriodo(v.criado_em, inicio))
+    .filter((v) => noIntervalo(v.criado_em, intervalo))
     .filter((v) => {
       if (!q) return true;
       return [v.transaction_id, v.email_comprador, v.affiliate_code, v.nome_comprador]
@@ -81,8 +127,9 @@ async function listarVendas({ funilId, status, periodo, busca }) {
     }));
 }
 
-async function listarEventos({ funilId, periodo, nome }) {
-  const inicio = inicioPeriodo(periodo);
+async function listarEventos({ funilId, periodo, nome, de, ate, busca }) {
+  const intervalo = intervaloPeriodo({ periodo, de, ate });
+  const q = String(busca || '').trim().toLowerCase();
   let rows;
   if (!temBanco()) rows = memoria.eventos;
   else {
@@ -92,7 +139,15 @@ async function listarEventos({ funilId, periodo, nome }) {
     rows = r.rows;
   }
   return rows
-    .filter((e) => (!funilId || e.funil_id === funilId) && (!nome || e.nome === nome) && noPeriodo(e.criado_em || e.em, inicio))
+    .filter((e) => (!funilId || e.funil_id === funilId) && (!nome || e.nome === nome) && noIntervalo(e.criado_em || e.em, intervalo))
+    .filter((e) => {
+      if (!q) return true;
+      const ficha = fichaEvento(e);
+      return [ficha.visitor_id, ficha.page_url, ficha.email, ficha.transaction_id, ficha.checkout_codigo, ficha.funil_id, ficha.nome]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    })
     .sort((a, b) => new Date(b.criado_em || b.em) - new Date(a.criado_em || a.em));
 }
 
@@ -117,15 +172,15 @@ function fichaEvento(e) {
   };
 }
 
-async function listarCapi({ periodo }) {
-  const inicio = inicioPeriodo(periodo);
+async function listarCapi({ periodo, de, ate }) {
+  const intervalo = intervaloPeriodo({ periodo, de, ate });
   let rows;
   if (!temBanco()) rows = [...memoria.capi.values()].map((c) => ({ ...c, criado_em: c.criado_em || new Date().toISOString() }));
   else {
     const r = await query('SELECT event_name, event_id, transaction_id, pixel_id, sucesso, criado_em FROM capi_envios ORDER BY criado_em DESC LIMIT 5000');
     rows = r.rows;
   }
-  return rows.filter((c) => noPeriodo(c.criado_em, inicio));
+  return rows.filter((c) => noIntervalo(c.criado_em, intervalo));
 }
 
 function agregarVendas(vendas) {
@@ -156,10 +211,10 @@ function agregarVendas(vendas) {
   return out;
 }
 
-async function metricas({ funilId, periodo }) {
-  const vendas = await listarVendas({ funilId, periodo });
-  const eventos = await listarEventos({ funilId, periodo });
-  const capi = await listarCapi({ periodo });
+async function metricas({ funilId, periodo, de, ate }) {
+  const vendas = await listarVendas({ funilId, periodo, de, ate });
+  const eventos = await listarEventos({ funilId, periodo, de, ate });
+  const capi = await listarCapi({ periodo, de, ate });
   const pixelIds = new Set();
   if (funilId) {
     const { funilPorId } = require('../catalogo/store');
@@ -207,4 +262,6 @@ module.exports = {
   webhookRecentes,
   redigir,
   inicioPeriodo,
+  intervaloPeriodo,
+  paginar,
 };
