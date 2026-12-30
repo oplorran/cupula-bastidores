@@ -1,6 +1,5 @@
 (function () {
   'use strict';
-  var P = window.CCPagina;
   var BASE = '/credits/upsell';
   var CHAVE = 'cc_credits_upsell_customer';
   var page = document.body.getAttribute('data-page') || '';
@@ -8,114 +7,123 @@
   function setText(id, valor) { var el = porId(id); if (el && valor != null) el.textContent = valor; }
 
   if (page === 'upsell') {
-    if (P.organico()) document.documentElement.classList.add('organic');
-    else document.documentElement.classList.add('paid');
+    var P = window.CCPagina;
     var overlay = porId('loadingOverlay');
     var main = porId('mainPage');
-    var bar = porId('loBar');
-    var pctEl = porId('loPct');
-    var steps = document.querySelectorAll('.lo-steps li');
-    if (main) main.classList.add('hid');
-    var loadingMinDone = false, priceReady = false, revealed = false;
-    function revelar() {
-      if (revealed || !loadingMinDone || !priceReady) return;
-      revealed = true;
-      if (overlay) overlay.classList.add('fade');
-      if (main) { main.classList.remove('hid'); main.classList.add('rev'); }
-      setTimeout(function () { if (overlay) overlay.style.display = 'none'; }, 500);
-      try { window.scrollTo(0, 0); } catch (e) {}
-    }
-    function applyCustomer() {
+    var bar = porId('progressBar');
+    var pctEl = porId('progressPct');
+    var steps = document.querySelectorAll('.loading-steps .loading-step');
+    var revealed = false;
+    var mainCta = porId('mainCta');
+    var decline = porId('declineCta');
+
+    function aplicarModoCliente() {
       try { localStorage.setItem(CHAVE, '1'); } catch (e) {}
-      document.documentElement.classList.add('upsell-customer');
-      var mainCta = porId('mainCta');
-      if (mainCta) mainCta.textContent = '✅ Yes — Add to My Order';
-      var sticky = porId('stickyContinue');
-      if (sticky) sticky.textContent = 'Add to my order';
-      var decline = porId('declineCta');
+      document.documentElement.classList.add('organic');
+      if (mainCta) mainCta.textContent = 'Yes — Add to my order';
       if (decline) decline.style.display = 'block';
     }
+
+    if (P && P.organico && P.organico()) document.documentElement.classList.add('organic');
+
+    function revelar() {
+      if (revealed) return;
+      revealed = true;
+      if (overlay) {
+        overlay.classList.add('fade-out');
+        setTimeout(function () { overlay.style.display = 'none'; }, 500);
+      }
+      if (main) {
+        main.classList.remove('hidden-content');
+        main.classList.add('reveal-content');
+      }
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+
+    if (window.CCUpsellCliente && window.CCUpsellCliente.iniciar) {
+      window.CCUpsellCliente.iniciar({
+        chave: CHAVE,
+        aplicar: aplicarModoCliente,
+        pronto: function () {}
+      });
+    }
+
     var n = 0;
     var tm = setInterval(function () {
-      n = Math.min(n + 4, 100);
+      n = Math.min(n + 5, 100);
       if (bar) bar.style.width = n + '%';
       if (pctEl) pctEl.textContent = n + '%';
-      var idx = Math.min(Math.floor(n / 25), steps.length - 1);
+      var idx = Math.floor((n - 1) / 20);
       for (var k = 0; k < steps.length; k++) {
-        steps[k].classList.toggle('on', k === idx);
-        steps[k].classList.toggle('ok', k < idx);
+        steps[k].classList.toggle('active', k === idx && n < 100);
+        steps[k].classList.toggle('done', k < idx || n >= 100);
+        var icon = steps[k].querySelector('.step-icon');
+        if (icon) {
+          icon.classList.toggle('check', k < idx || n >= 100);
+          icon.classList.remove('pending');
+          icon.textContent = (k < idx || n >= 100) ? '✓' : '';
+        }
       }
       if (n >= 100) {
         clearInterval(tm);
-        loadingMinDone = true;
-        revelar();
+        setTimeout(revelar, 350);
       }
-    }, 140);
-    if (window.CCUpsellCliente) {
-      window.CCUpsellCliente.iniciar({
-        chave: CHAVE,
-        aplicar: applyCustomer,
-        pronto: function () { priceReady = true; revelar(); }
-      });
-    } else {
-      priceReady = true;
+    }, 90);
+
+    var yearEl = porId('year');
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    function irCheckout() {
+      var plano = document.body.getAttribute('data-plan') || undefined;
+      if (window.goToCheckout) { window.goToCheckout(plano); return; }
+      if (window.proceedToCheckout) { window.proceedToCheckout(); return; }
+      var href = mainCta && mainCta.getAttribute('href');
+      if (href && href !== '#checkout') window.location.href = href;
     }
-    var yes = porId('mainCta'), stickyContinue = porId('stickyContinue'), stickyCta = porId('stickyCta');
-    if (stickyContinue && yes) stickyContinue.addEventListener('click', function (e) { e.preventDefault(); yes.click(); });
-    if (stickyCta && yes && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) {
-        es.forEach(function (en) { stickyCta.classList.toggle('on', !en.isIntersecting && window.scrollY > 250); });
-      }, { threshold: 0 }).observe(yes);
-    }
+
+    // Captura no window antes do listener do checkout.js para mostrar o
+    // overlay de ativacao curto e depois abrir o checkout do catalogo.
     window.addEventListener('click', function (ev) {
-      var alvo = ev.target && ev.target.closest && ev.target.closest('#mainCta, #stickyContinue');
+      var alvo = ev.target && ev.target.closest && ev.target.closest('#mainCta');
       if (!alvo) return;
       ev.preventDefault();
-      ev.stopImmediatePropagation();
-      var lo = porId('payLoading');
-      if (lo) lo.style.display = 'flex';
+      ev.stopPropagation();
+      var payLoading = porId('payLoading');
       var paySteps = document.querySelectorAll('#paySteps li');
-      var idx = 0;
-      var iv = setInterval(function () {
-        if (idx < paySteps.length) paySteps[idx].classList.add('active');
-        else clearInterval(iv);
-        idx += 1;
-      }, 700);
-      setTimeout(function () {
-        if (window.proceedToCheckout) window.proceedToCheckout();
-      }, 1800);
+      if (payLoading) payLoading.style.display = 'flex';
+      if (paySteps.length) {
+        var idx = 0;
+        paySteps[0].classList.add('active');
+        var iv = setInterval(function () {
+          if (idx < paySteps.length) {
+            paySteps[idx].classList.remove('active');
+            paySteps[idx].classList.add('done');
+            idx += 1;
+            if (paySteps[idx]) paySteps[idx].classList.add('active');
+          } else {
+            clearInterval(iv);
+          }
+        }, 450);
+      }
+      setTimeout(irCheckout, 1500);
     }, true);
-    var decline = porId('declineCta');
+
     if (decline) {
       decline.addEventListener('click', function (ev) {
         ev.preventDefault();
+        ev.stopPropagation();
         var recusaCompra = window.CCUpsellCliente && window.CCUpsellCliente.recusaCompraAgora
           ? window.CCUpsellCliente.recusaCompraAgora(CHAVE)
           : true;
         if (recusaCompra) {
-          ev.stopImmediatePropagation();
-          var mainBtn = porId('mainCta');
-          if (mainBtn) mainBtn.click();
+          if (mainCta) mainCta.click();
           return;
         }
-        var href = decline.getAttribute('href') || '';
-        if (!href || href === '#checkout') {
-          var m = String(location.pathname || '').match(/\/cu([1-7])\//);
-          var nUp = m ? Number(m[1]) : 1;
-          href = nUp >= 7 ? BASE + '/thankyou/' : BASE + '/cu' + (nUp + 1) + '/';
-        }
-        P.ir(href);
+        var m = String(location.pathname || '').match(/\/cu([1-7])\//);
+        var nUp = m ? Number(m[1]) : 1;
+        var next = nUp >= 7 ? BASE + '/thankyou/' : BASE + '/cu' + (nUp + 1) + '/';
+        if (P && P.ir) P.ir(next); else window.location.href = next;
       });
-    }
-    var cd = porId('countdown');
-    if (cd) {
-      var left = 15 * 60;
-      setInterval(function () {
-        if (left <= 0) { cd.textContent = 'EXPIRED'; return; }
-        left--;
-        var m = Math.floor(left / 60), s = left % 60;
-        cd.textContent = m + ':' + (s < 10 ? '0' : '') + s;
-      }, 1000);
     }
   }
 

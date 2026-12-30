@@ -61,7 +61,7 @@
        a página vira "etapa de ativação" — só o Continue. */
     /* Escondido por padrão (anti-flash/pulo). Só aparece quando o JS decide que
        é orgânico (html.organic). Assim nunca renderiza visível pra depois sumir. */
-    .decline{display:block;text-align:center;margin:16px 0 0;font-size:13px;color:#9ca3af;text-decoration:none;}
+    .decline{display:none;text-align:center;margin:16px 0 0;font-size:13px;color:#9ca3af;text-decoration:none;}
     html.organic .decline{display:block;}
     .unlock-box{background:var(--green-weak);border:1px solid var(--green-border);border-radius:14px;padding:16px 18px;margin:0 0 22px;}
     .unlock-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#c2410c;margin:0 0 8px;}
@@ -129,7 +129,7 @@
     @media (max-width:480px){.headline{font-size:23px;}.wrap{padding-top:16px;}}
     </style>
 </head>
-<body class="">
+<body data-page="upsell" data-plan="cu4" data-up="4">
 <div class="loading-overlay" id="loadingOverlay">
         <div class="loading-container">
             <div class="loading-icon">&#128272;</div>
@@ -147,7 +147,7 @@
         </div>
     </div>
 
-    <div class="page" id="mainPage">
+    <div class="page hidden-content" id="mainPage">
         <div class="wrap">
             <div class="unlock-box">
                 <div class="unlock-badge">&#9889; New Service Unlocked</div>
