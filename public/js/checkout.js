@@ -75,11 +75,12 @@
       var n = Number(gram[2]);
       return n >= 7 ? gram[1] + 'thankyou/' : gram[1] + 'up' + (n + 1) + '/';
     }
-    var vireon = path.match(/\/vireon-en\/up([1-7])(?:\.html|\/|$)/);
+    var vireon = path.match(/^\/(vireon-en\/)?up([1-7])(?:\.html|\/|$)/);
     if (vireon) {
-      var nv = Number(vireon[1]);
-      if (nv === 3 || nv >= 7) return '/vireon-en/thanks.html';
-      return '/vireon-en/up' + (nv + 1) + '.html';
+      var nv = Number(vireon[2]);
+      var baseV = vireon[1] ? '/vireon-en' : '';
+      if (nv === 3 || nv >= 7) return baseV + '/thanks.html';
+      return baseV + '/up' + (nv + 1) + '.html';
     }
     var cash = path.match(/^(.*\/pay\/)up([1-3])(?:\/|$)/);
     if (cash) {

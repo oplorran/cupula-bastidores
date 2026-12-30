@@ -93,6 +93,10 @@ async function entradaDoHost(funil) {
 async function caminhoInternoDoHost(funilHost, pathname) {
   const p = String(pathname || '') || '/';
   if (!funilHost) return p;
+  if (funilHost.id === 'vireon-en') {
+    const upCurto = p.match(/^(?:\/vireon-en)?\/up([1-7])\/?$/);
+    if (upCurto) return '/vireon-en/up' + upCurto[1] + '.html';
+  }
   const prefixHost = prefixoDoFunil(funilHost);
   if (noPrefixo(p, prefixHost)) return p;
   if (funilHost.id === 'instagram-en' && noPrefixo(p, '/gram')) return '/instagram-en' + p;

@@ -112,10 +112,14 @@ describe('catalogo', () => {
     assert.equal(await caminhoInternoDoHost(wa, '/zap/planos.html'), '/whatsapp-en/zap/planos.html');
     assert.equal(await caminhoInternoDoHost(wa, '/whatsapp-en/upsell/up1/'), '/whatsapp-en/upsell/up1/');
     assert.equal(await caminhoInternoDoHost(vireon, '/up1.html'), '/vireon-en/up1.html');
+    assert.equal(await caminhoInternoDoHost(vireon, '/up1/'), '/vireon-en/up1.html');
+    assert.equal(await caminhoInternoDoHost(vireon, '/up1'), '/vireon-en/up1.html');
+    assert.equal(await caminhoInternoDoHost(vireon, '/up7/'), '/vireon-en/up7.html');
     assert.equal(await caminhoInternoDoHost(cash, '/hotwt/up1/'), '/cash-club-en/hotwt/up1/');
     assert.equal((await funilDoCaminhoPublico('/upsell/up1/', 'lovetrackinsta.com')).id, 'lovetrack-gram-en');
     assert.equal((await funilDoCaminhoPublico('/upsell/up1/', 'lovetrackzap.com')).id, 'lovetrack-zap-en');
     assert.equal((await funilDoCaminhoPublico('/up1.html', 'vireonmax.com')).id, 'vireon-en');
+    assert.equal((await funilDoCaminhoPublico('/up1/', 'vireonmax.com')).id, 'vireon-en');
     assert.equal((await funilDoCaminhoPublico('/hotwt/up1/', 'cashclub.example')).id, 'cash-club-en');
     assert.equal((await funilDoCaminhoPublico('/instagram-en/cta.html', 'lovetrackinsta.com')).id, 'instagram-en');
   });
