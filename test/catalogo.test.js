@@ -207,6 +207,8 @@ describe('catalogo', () => {
     assert.match(funilJs, /\/api\/upsell-mode/);
     assert.match(funilJs, /ehUpsell/);
     assert.match(funilJs, /recusaCompraAgora/);
+    assert.match(funilJs, /ehModoCliente/);
+    assert.match(funilJs, /possuiParametros/);
     assert.equal(/if \(!ehUp1\(\)\)/.test(funilJs), false);
     const arquivos = [
       'funis/instagram-en/js/app.js',

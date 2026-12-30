@@ -94,6 +94,13 @@
     (document.head || document.documentElement).appendChild(style);
   }
 
+  function possuiParametros() {
+    var busca = window.CCJornada && typeof window.CCJornada.searchOriginal === 'string'
+      ? window.CCJornada.searchOriginal
+      : location.search;
+    return busca.length > 1;
+  }
+
   function iniciarUpsellCliente(opts) {
     opts = opts || {};
     var chave = opts.chave || 'cc_upsell_customer';
@@ -117,6 +124,12 @@
       return;
     }
     if (ls(chave) === '1') {
+      marcarCliente();
+      return;
+    }
+    // Igual ao lovetrack-backend: chegou com parametros na URL (comprador
+    // vindo do checkout) esconde o preco e aplica o modo cliente.
+    if (possuiParametros()) {
       marcarCliente();
       return;
     }
@@ -183,6 +196,10 @@
     return ehUpsell();
   }
 
+  function ehModoCliente(chave) {
+    return ls(chave) === '1' || possuiParametros();
+  }
+
   function recusaCompra(chave, decline, mainCta) {
     if (!decline || !mainCta) return;
     decline.addEventListener('click', function (ev) {
@@ -209,6 +226,7 @@
     iniciar: iniciarUpsellCliente,
     recusaCompra: recusaCompra,
     recusaCompraAgora: recusaCompraAgora,
+    ehModoCliente: ehModoCliente,
     ehCliente: function (chave) { return ls(chave) === '1'; },
     ehUpsell: ehUpsell,
     ehUp1: ehUpsell

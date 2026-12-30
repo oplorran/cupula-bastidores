@@ -605,8 +605,14 @@
           }
           ir('/cash-club-en/pay/up3/');
         });
-        if (window.CCUpsellCliente && window.CCUpsellCliente.ehCliente('cc_cash_upsell_customer')) aplicarCashClub();
+        if (window.CCUpsellCliente && window.CCUpsellCliente.ehModoCliente && window.CCUpsellCliente.ehModoCliente('cc_cash_upsell_customer')) aplicarCashClub();
       }
+      // Oferta up2 e montada depois do quiz; reaplica o modo cliente nesse DOM novo.
+      var __renderOfferOld = renderOffer;
+      renderOffer = function () {
+        __renderOfferOld();
+        if (window.CCUpsellCliente && window.CCUpsellCliente.ehModoCliente && window.CCUpsellCliente.ehModoCliente('cc_cash_upsell_customer')) aplicarCashClub();
+      };
 
       ligarSurvey();
     }

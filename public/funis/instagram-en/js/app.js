@@ -1216,7 +1216,7 @@
     (function modoCliente() {
       var email = P.qs('email') || P.qs('e') || P.ls('cc_lead_email') || '';
       var ppayId = P.qs('ppayId') || P.qs('ppayid') || '';
-      if (P.ls('cc_ig_upsell_customer') === '1') { applyCustomer(); priceReady = true; revelarUpsell(); return; }
+      if (P.ls('cc_ig_upsell_customer') === '1' || (window.CCUpsellCliente && window.CCUpsellCliente.ehModoCliente && window.CCUpsellCliente.ehModoCliente('cc_ig_upsell_customer'))) { applyCustomer(); priceReady = true; revelarUpsell(); return; }
       if (!email && !ppayId) { priceReady = true; revelarUpsell(); return; }
       var started = Date.now();
       var settled = false;
