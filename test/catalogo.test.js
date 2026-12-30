@@ -14,6 +14,7 @@ const { registrarEvento } = require('../src/funis/eventos');
 const memoria = require('../src/catalogo/memoria');
 const fs = require('fs');
 const path = require('path');
+const { linkDoProduto, linksDoFunil } = require('../src/catalogo/links');
 
 describe('catalogo', () => {
   it('aceita codigo PPA e recusa outro formato', () => {
@@ -229,6 +230,23 @@ describe('catalogo', () => {
     const cash = fs.readFileSync(path.join(raiz, 'funis/cash-club-en/js/app.js'), 'utf8');
     assert.match(cash, /aplicarCashClub/);
     assert.match(cash, /\$24\.90/);
+  });
+
+  it('monta links de produto com a versao para copiar no admin', () => {
+    const gram = { id: 'lovetrack-gram-en', dominio: 'lovetrackinsta.com' };
+    const vireon = { id: 'vireon-en', dominio: 'vireonmax.com' };
+    const cash = { id: 'cash-club-en', dominio: 'cashclubai.com' };
+    assert.equal(linkDoProduto(gram, { plano: 'up1', tipo: 'upsell' }), 'https://lovetrackinsta.com/upsell/up1/?v=20261230b');
+    assert.equal(linkDoProduto(gram, { plano: 'basic', tipo: 'front' }), 'https://lovetrackinsta.com/?v=20261230b');
+    assert.equal(linkDoProduto(gram, { plano: 'backredirect', tipo: 'front' }), 'https://lovetrackinsta.com/backredirect.html?v=20261230b');
+    assert.equal(linkDoProduto(vireon, { plano: 'up2', tipo: 'upsell' }), 'https://vireonmax.com/up2.html?v=20261230b');
+    assert.equal(linkDoProduto(vireon, { plano: 'essential', tipo: 'front' }), 'https://vireonmax.com/offer.html?v=20261230b');
+    assert.equal(linkDoProduto(cash, { plano: 'up1', tipo: 'upsell' }), 'https://cashclubai.com/pay/up1?v=20261230b');
+    assert.equal(linkDoProduto(cash, { plano: 'vip', tipo: 'upsell' }), 'https://cashclubai.com/app/perfil?v=20261230b');
+    const links = linksDoFunil(gram);
+    assert.ok(links.some((l) => l.rotulo === 'Upsell 1' && l.url.includes('/upsell/up1/?v=20261230b')));
+    assert.ok(links.some((l) => l.rotulo === 'Upsell 7' && l.url.includes('/upsell/up7/?v=20261230b')));
+    assert.ok(links.some((l) => l.rotulo === 'Obrigado'));
   });
 
   it('reconhece genero de nomes reais do Instagram', () => {

@@ -1,0 +1,106 @@
+'use strict';
+
+// Versão usada nos links copiados no admin (cache-busting).
+const VERSAO_SCRIPTS = '20261230b';
+
+function basePublica(funil) {
+  const host = funil && funil.dominio
+    ? String(funil.dominio).replace(/^https?:\/\//, '').replace(/\/+$/, '')
+    : '';
+  if (host) return `https://${host}`;
+  return String(process.env.PUBLIC_CATALOG_HOST || 'http://localhost:3080').replace(/\/+$/, '');
+}
+
+function comVersao(base, caminho) {
+  const path = String(caminho || '/');
+  const sep = path.includes('?') ? '&' : '?';
+  return base + path + sep + 'v=' + encodeURIComponent(VERSAO_SCRIPTS);
+}
+
+function ehSlugGram(funil) {
+  return funil && funil.id === 'lovetrack-gram-en';
+}
+
+function ehSlugZap(funil) {
+  return funil && funil.id === 'lovetrack-zap-en';
+}
+
+// Caminhos públicos por funil. Usa caminhos curtos (query ?v) que o host
+// resolve para o funil de entrada.
+function caminhosDoFunil(funil) {
+  const id = funil && funil.id;
+  const up = (n) => {
+    if (id === 'vireon-en') return `/up${n}.html`;
+    if (id === 'cash-club-en') return `/pay/up${n}`;
+    if (id === 'instagram-en') return `/instagram-en/upsell/up${n}/`;
+    if (id === 'whatsapp-en') return `/whatsapp-en/upsell/up${n}/`;
+    return `/upsell/up${n}/`;
+  };
+  const thankyou = id === 'vireon-en'
+    ? '/thanks.html'
+    : (id === 'cash-club-en'
+      ? '/app/login.html'
+      : (id === 'instagram-en'
+        ? '/instagram-en/upsell/thankyou/'
+        : (id === 'whatsapp-en'
+          ? '/whatsapp-en/upsell/thankyou/'
+          : '/upsell/thankyou/')));
+  const backredirect = id === 'vireon-en'
+    ? '/backredirect.html'
+    : (id === 'cash-club-en'
+      ? '/back'
+      : (id === 'instagram-en'
+        ? '/instagram-en/backredirect.html'
+        : (id === 'whatsapp-en'
+          ? '/whatsapp-en/light/backredirect.html'
+          : '/backredirect.html')));
+  const entrada = id === 'instagram-en'
+    ? '/instagram-en/index.html'
+    : (id === 'whatsapp-en'
+      ? '/whatsapp-en/light/phone.html'
+      : (id === 'cash-club-en' ? '/pv11' : '/'));
+  const oferta = id === 'vireon-en' ? '/offer.html' : '';
+  return { entrada, oferta, up, thankyou, backredirect };
+}
+
+function linkDoProduto(funil, produto) {
+  const base = basePublica(funil);
+  const c = caminhosDoFunil(funil);
+  const plano = String((produto && produto.plano) || '').toLowerCase();
+  const tipo = String((produto && produto.tipo) || '').toLowerCase();
+  if (/^up[1-7]$/.test(plano)) return comVersao(base, c.up(Number(plano.slice(2))));
+  if (plano === 'backredirect' || plano === 'discount') return comVersao(base, c.backredirect);
+  if (plano === 'vip') return comVersao(base, '/app/perfil');
+  if (plano === 'essential' && c.oferta) return comVersao(base, c.oferta);
+  if (tipo === 'front' || plano === 'complete' || plano === 'basic' || /^front\d+$/.test(plano)) {
+    return comVersao(base, c.entrada);
+  }
+  return comVersao(base, c.entrada);
+}
+
+function linksDoFunil(funil) {
+  const base = basePublica(funil);
+  const c = caminhosDoFunil(funil);
+  const lista = [
+    { rotulo: 'Entrada', url: comVersao(base, c.entrada) },
+  ];
+  if (c.oferta) lista.push({ rotulo: 'Oferta', url: comVersao(base, c.oferta) });
+  if (funil && (ehSlugGram(funil) || ehSlugZap(funil))) {
+    lista.push({ rotulo: 'Planos', url: comVersao(base, '/planos.html') });
+  }
+  lista.push({ rotulo: 'Backredirect', url: comVersao(base, c.backredirect) });
+  for (let n = 1; n <= 7; n += 1) {
+    lista.push({ rotulo: 'Upsell ' + n, url: comVersao(base, c.up(n)) });
+  }
+  lista.push({ rotulo: 'Obrigado', url: comVersao(base, c.thankyou) });
+  if (funil && funil.id === 'cash-club-en') {
+    lista.push({ rotulo: 'VIP', url: comVersao(base, '/app/perfil') });
+  }
+  return lista;
+}
+
+module.exports = {
+  VERSAO_SCRIPTS,
+  linkDoProduto,
+  linksDoFunil,
+};

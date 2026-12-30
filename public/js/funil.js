@@ -98,7 +98,14 @@
     var busca = window.CCJornada && typeof window.CCJornada.searchOriginal === 'string'
       ? window.CCJornada.searchOriginal
       : location.search;
-    return busca.length > 1;
+    if (busca.length <= 1) return false;
+    try {
+      var q = new URLSearchParams(busca);
+      q.delete('v'); // versão/cache-busting não indica comprador
+      return Array.from(q.keys()).length > 0;
+    } catch (e) {
+      return true;
+    }
   }
 
   function iniciarUpsellCliente(opts) {

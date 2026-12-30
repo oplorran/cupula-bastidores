@@ -29,6 +29,7 @@ const { gravarTokenCapi, statusTokenCapi } = require('../catalogo/segredos');
 const { adminPorEmail, listarVendas, listarEventos, fichaEvento, metricas, webhookRecentes } = require('../admin/store');
 const { bloqueado, registrarFalha, limparFalhas, exigirAdmin } = require('./guarda');
 const { temBanco } = require('../db/pool');
+const { linkDoProduto, linksDoFunil } = require('../catalogo/links');
 
 async function fichaFunil(funil) {
   const produtos = await produtosDoFunilAdmin(funil.id);
@@ -46,6 +47,7 @@ async function fichaFunil(funil) {
     ativo: funil.ativo !== false,
     url_canonica: urlPublicaFunil(funil),
     ...token,
+    links: linksDoFunil(funil),
     produtos: produtos.map((p) => ({
       id: p.id,
       tipo: p.tipo,
@@ -55,6 +57,7 @@ async function fichaFunil(funil) {
       moeda: p.moeda,
       checkout_codigo: p.checkout_codigo,
       checkout_url: p.checkout_url,
+      link: linkDoProduto(funil, p),
       ativo: p.ativo !== false,
     })),
   };

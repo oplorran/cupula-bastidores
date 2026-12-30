@@ -116,6 +116,9 @@
   th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
   tbody tr:hover td{background:var(--panel2)}
   td.acoes-linha{white-space:nowrap}
+  .btn2.copiar{font-size:12px;padding:5px 10px}
+  .btn2.copiado{border-color:var(--ok);color:var(--ok)}
+  td.link-url{max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
   .selo{display:inline-flex;border-radius:999px;padding:2px 8px;font-size:12px;border:1px solid var(--line)}
   .selo.ok{color:var(--ok);border-color:var(--ok)}
   .selo.erro{color:var(--erro);border-color:var(--erro)}
@@ -252,6 +255,31 @@
       ((s.indexOf('refund') >= 0 || s.indexOf('reemb') >= 0 || s.indexOf('charge') >= 0) ? 'erro' : '');
     return '<span class="selo ' + cls + '">' + (status || '—') + '</span>';
   }
+  function copiarTexto(valor, btn){
+    function ok(){
+      if (!btn) return;
+      var antes = btn.textContent;
+      btn.textContent = 'Copiado';
+      btn.classList.add('copiado');
+      setTimeout(function(){ btn.textContent = antes; btn.classList.remove('copiado'); }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(valor).then(ok).catch(function(){
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = valor; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok();
+        } catch (e) {}
+      });
+    } else {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = valor; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok();
+      } catch (e) {}
+    }
+  }
+
   async function api(url, opts){
     var r = await fetch(url, opts);
     var d = {};
@@ -340,10 +368,18 @@
       (f.ativo ? 'Ativo' : 'Inativo') + '</span><span class="pill">' + (f.url_canonica || 'Sem URL canônica') + '</span></div></div>';
     html += kpis(d.metricas || {});
     html += '<div class="card"><div class="card-topo"><h2>Vendas do funil</h2></div>' + tabelaVendas(d.vendas) + '</div>';
-    html += '<div class="funil-grid"><div class="card"><div class="card-topo"><h2>Produtos</h2></div><table><thead><tr><th>Nome</th><th>Tipo</th><th>Plano</th><th>Preço</th><th>Checkout</th></tr></thead><tbody>';
+    html += '<div class="funil-grid"><div class="card"><div class="card-topo"><h2>Produtos</h2></div><table><thead><tr><th>Nome</th><th>Tipo</th><th>Plano</th><th>Preço</th><th>Checkout</th><th>Link</th></tr></thead><tbody>';
     (f.produtos || []).forEach(function(p){
       html += '<tr><td>' + p.nome + '</td><td>' + p.tipo + '</td><td>' + (p.plano || '—') + '</td><td>' +
-        dinheiro(p.preco, p.moeda) + '</td><td>' + p.checkout_codigo + '</td></tr>';
+        dinheiro(p.preco, p.moeda) + '</td><td>' + p.checkout_codigo + '</td><td class="acoes-linha">' +
+        '<button class="btn2 copiar" type="button" data-copiar="' + (p.link || '') + '">Copiar link</button></td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<div class="card"><div class="card-topo"><h2>Links do funil</h2><span class="pill">' + ((f.links || []).length) + ' links</span></div>';
+    html += '<table><thead><tr><th>Página</th><th>Link</th><th></th></tr></thead><tbody>';
+    (f.links || []).forEach(function(l){
+      html += '<tr><td>' + l.rotulo + '</td><td class="link-url">' + l.url + '</td><td class="acoes-linha">' +
+        '<button class="btn2 copiar" type="button" data-copiar="' + l.url + '">Copiar</button></td></tr>';
     });
     html += '</tbody></table></div>';
     html += '<div class="card"><div class="card-topo"><h2>Cadastro, pixel e token</h2></div>';
@@ -358,6 +394,9 @@
     html += '<label style="margin-top:12px"><input type="checkbox" name="ativo" ' + (f.ativo ? 'checked' : '') + '> Funil ativo</label>';
     html += '<div class="acoes"><button class="btn" type="submit">Salvar funil</button></div><p class="erro" id="erro-funil" hidden></p></form></div></div>';
     $('view').innerHTML = html;
+    document.querySelectorAll('[data-copiar]').forEach(function(btn){
+      btn.onclick = function(){ copiarTexto(btn.getAttribute('data-copiar'), btn); };
+    });
     var form = $('form-funil');
     form.nome.value = f.nome || '';
     form.dominio.value = f.dominio || '';
