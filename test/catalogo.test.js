@@ -258,7 +258,10 @@ describe('catalogo', () => {
     assert.equal((await funilPorCaminho('/credits-en/upsell/cu3/')).id, 'credits-en');
     const { produtos } = catalogoBase();
     const cu = produtos.filter((p) => p.funil_id === 'credits-en' && p.tipo === 'upsell').map((p) => p.checkout_codigo);
-    assert.deepEqual(cu.sort(), ['PPU38CQFJNL', 'PPU38CQFJNN', 'PPU38CQFJNP', 'PPU38CQFJNR', 'PPU38CQFJNT', 'PPU38CQFJO0', 'PPU38CQFJO2'].sort());
+    assert.deepEqual(cu.sort(), ['PPU38CQIE9S', 'PPU38CQIKR3', 'PPU38CQIKR7'].sort());
+    const front = produtos.find((p) => p.id === 'credits-en-front');
+    assert.equal(front.checkout_codigo, 'PPU38CQIKR0');
+    assert.equal(front.preco, 32.9);
     const urls = produtos.filter((p) => p.funil_id === 'credits-en').map((p) => p.checkout_url);
     urls.forEach((u) => assert.ok(u.startsWith('https://go.centerpag.com/'), u));
     assert.equal(urls.some((u) => /paggins/i.test(u)), false);

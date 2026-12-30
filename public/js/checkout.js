@@ -89,7 +89,7 @@
     var credits = path.match(/^(.*\/credits\/upsell\/)cu([1-7])(?:\/|$)/);
     if (credits) {
       var ncu = Number(credits[2]);
-      return ncu >= 7 ? credits[1] + 'thankyou/' : credits[1] + 'cu' + (ncu + 1) + '/';
+      return ncu >= 3 ? credits[1] + 'thankyou/' : credits[1] + 'cu' + (ncu + 1) + '/';
     }
     return '';
   }

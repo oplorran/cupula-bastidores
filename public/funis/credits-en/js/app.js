@@ -121,7 +121,7 @@
         }
         var m = String(location.pathname || '').match(/\/cu([1-7])\//);
         var nUp = m ? Number(m[1]) : 1;
-        var next = nUp >= 7 ? BASE + '/thankyou/' : BASE + '/cu' + (nUp + 1) + '/';
+        var next = nUp >= 3 ? BASE + '/thankyou/' : BASE + '/cu' + (nUp + 1) + '/';
         if (P && P.ir) P.ir(next); else window.location.href = next;
       });
     }
