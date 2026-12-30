@@ -302,8 +302,8 @@ describe('catalogo', () => {
     assert.match(html, /tr\.marcado-vermelho td/);
     assert.match(html, /class="marca-x"/);
     assert.match(html, /<th class="col-marcacao">Marcação<\/th><th>Nome<\/th>/);
-    assert.match(html, /\.funil-grid\{display:grid;grid-template-columns:1\.15fr \.85fr/);
-    assert.match(html, /\.funil-grid > \.card-links\{display:flex;flex-direction:column;height:0;min-height:100%/);
+    assert.match(html, /\.funil-grid\{display:grid;grid-template-columns:1fr/);
+    assert.match(html, /\.funil-grid > \.card-links\{display:flex;flex-direction:column;height:480px;min-height:480px/);
     assert.equal(html.includes('>limpar<'), false);
   });
 
