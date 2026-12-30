@@ -51,14 +51,18 @@ app.use(async (req, res, next) => {
   }
 });
 
-app.use('/js', express.static(path.join(PUBLIC, 'js')));
-app.use('/shared', express.static(path.join(PUBLIC, 'shared')));
-app.use('/afiliados', express.static(path.join(PUBLIC, 'afiliados')));
-app.use('/admin', express.static(path.join(PUBLIC, 'admin')));
-app.use('/css', express.static(path.join(PUBLIC, 'css')));
-app.use('/whatsapp-en', express.static(path.join(PUBLIC, 'funis/whatsapp-en')));
-app.use('/instagram-en', express.static(path.join(PUBLIC, 'funis/instagram-en')));
-app.use('/vireon-en', express.static(path.join(PUBLIC, 'funis/vireon-en')));
+const semCache = (res, filePath) => {
+  if (!/\.(?:js|css|html)$/i.test(filePath)) return;
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+};
+app.use('/js', express.static(path.join(PUBLIC, 'js'), { setHeaders: semCache }));
+app.use('/shared', express.static(path.join(PUBLIC, 'shared'), { setHeaders: semCache }));
+app.use('/afiliados', express.static(path.join(PUBLIC, 'afiliados'), { setHeaders: semCache }));
+app.use('/admin', express.static(path.join(PUBLIC, 'admin'), { setHeaders: semCache }));
+app.use('/css', express.static(path.join(PUBLIC, 'css'), { setHeaders: semCache }));
+app.use('/whatsapp-en', express.static(path.join(PUBLIC, 'funis/whatsapp-en'), { setHeaders: semCache }));
+app.use('/instagram-en', express.static(path.join(PUBLIC, 'funis/instagram-en'), { setHeaders: semCache }));
+app.use('/vireon-en', express.static(path.join(PUBLIC, 'funis/vireon-en'), { setHeaders: semCache }));
 app.get(['/cash-club-en', '/cash-club-en/'], (req, res) => {
   const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
   res.redirect('/cash-club-en/pv11/index.html' + q);
@@ -88,7 +92,7 @@ app.get(['/cash-club-en/app', '/cash-club-en/app/'], (req, res) => {
     res.sendFile(path.join(PUBLIC, 'funis/cash-club-en/app', nome + '.html'));
   });
 });
-app.use('/cash-club-en', express.static(path.join(PUBLIC, 'funis/cash-club-en')));
+app.use('/cash-club-en', express.static(path.join(PUBLIC, 'funis/cash-club-en'), { setHeaders: semCache }));
 
 app.get('/', (_req, res) => {
   res.redirect('/afiliados');
