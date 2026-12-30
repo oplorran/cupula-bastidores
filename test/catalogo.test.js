@@ -236,16 +236,16 @@ describe('catalogo', () => {
     const gram = { id: 'lovetrack-gram-en', dominio: 'lovetrackinsta.com' };
     const vireon = { id: 'vireon-en', dominio: 'vireonmax.com' };
     const cash = { id: 'cash-club-en', dominio: 'cashclubai.com' };
-    assert.equal(linkDoProduto(gram, { plano: 'up1', tipo: 'upsell' }), 'https://lovetrackinsta.com/upsell/up1/?v=20261230b');
+    assert.equal(linkDoProduto(gram, { plano: 'up1', tipo: 'upsell' }), 'https://lovetrackinsta.com/upsell/up1/?v=20261230b&cliente=1');
     assert.equal(linkDoProduto(gram, { plano: 'basic', tipo: 'front' }), 'https://lovetrackinsta.com/?v=20261230b');
     assert.equal(linkDoProduto(gram, { plano: 'backredirect', tipo: 'front' }), 'https://lovetrackinsta.com/backredirect.html?v=20261230b');
-    assert.equal(linkDoProduto(vireon, { plano: 'up2', tipo: 'upsell' }), 'https://vireonmax.com/up2.html?v=20261230b');
+    assert.equal(linkDoProduto(vireon, { plano: 'up2', tipo: 'upsell' }), 'https://vireonmax.com/up2.html?v=20261230b&cliente=1');
     assert.equal(linkDoProduto(vireon, { plano: 'essential', tipo: 'front' }), 'https://vireonmax.com/offer.html?v=20261230b');
-    assert.equal(linkDoProduto(cash, { plano: 'up1', tipo: 'upsell' }), 'https://cashclubai.com/pay/up1?v=20261230b');
+    assert.equal(linkDoProduto(cash, { plano: 'up1', tipo: 'upsell' }), 'https://cashclubai.com/pay/up1?v=20261230b&cliente=1');
     assert.equal(linkDoProduto(cash, { plano: 'vip', tipo: 'upsell' }), 'https://cashclubai.com/app/perfil?v=20261230b');
     const links = linksDoFunil(gram);
-    assert.ok(links.some((l) => l.rotulo === 'Upsell 1' && l.url.includes('/upsell/up1/?v=20261230b')));
-    assert.ok(links.some((l) => l.rotulo === 'Upsell 7' && l.url.includes('/upsell/up7/?v=20261230b')));
+    assert.ok(links.some((l) => l.rotulo === 'Upsell 1' && l.url.includes('/upsell/up1/?v=20261230b&cliente=1')));
+    assert.ok(links.some((l) => l.rotulo === 'Upsell 7' && l.url.includes('/upsell/up7/?v=20261230b&cliente=1')));
     assert.ok(links.some((l) => l.rotulo === 'Obrigado'));
   });
 
@@ -266,7 +266,7 @@ describe('catalogo', () => {
     urls.forEach((u) => assert.ok(u.startsWith('https://go.centerpag.com/'), u));
     assert.equal(urls.some((u) => /paggins/i.test(u)), false);
     const link = linkDoProduto({ id: 'credits-en', dominio: 'lovetrackinsta.com' }, { plano: 'cu2', tipo: 'upsell' });
-    assert.equal(link, 'https://lovetrackinsta.com/credits/upsell/cu2/?v=20261230b');
+    assert.equal(link, 'https://lovetrackinsta.com/credits/upsell/cu2/?v=20261230b&cliente=1');
   });
 
   it('reconhece genero de nomes reais do Instagram', () => {

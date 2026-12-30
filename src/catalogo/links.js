@@ -17,6 +17,12 @@ function comVersao(base, caminho) {
   return base + path + sep + 'v=' + encodeURIComponent(VERSAO_SCRIPTS);
 }
 
+// Param que ativa o modo cliente nos upsells (esconde preço e troca CTA).
+function comCliente(url) {
+  const sep = String(url).includes('?') ? '&' : '?';
+  return url + sep + 'cliente=1';
+}
+
 function ehSlugGram(funil) {
   return funil && funil.id === 'lovetrack-gram-en';
 }
@@ -72,8 +78,8 @@ function linkDoProduto(funil, produto) {
   const c = caminhosDoFunil(funil);
   const plano = String((produto && produto.plano) || '').toLowerCase();
   const tipo = String((produto && produto.tipo) || '').toLowerCase();
-  if (/^up[1-7]$/.test(plano)) return comVersao(base, c.up(Number(plano.slice(2))));
-  if (/^cu[1-7]$/.test(plano)) return comVersao(base, c.up(Number(plano.slice(2))));
+  if (/^up[1-7]$/.test(plano)) return comCliente(comVersao(base, c.up(Number(plano.slice(2)))));
+  if (/^cu[1-7]$/.test(plano)) return comCliente(comVersao(base, c.up(Number(plano.slice(2)))));
   if (plano === 'backredirect' || plano === 'discount') return comVersao(base, c.backredirect);
   if (plano === 'vip') return comVersao(base, '/app/perfil');
   if (plano === 'essential' && c.oferta) return comVersao(base, c.oferta);
@@ -95,7 +101,7 @@ function linksDoFunil(funil) {
   }
   if (funil && funil.id !== 'credits-en') lista.push({ rotulo: 'Backredirect', url: comVersao(base, c.backredirect) });
   for (let n = 1; n <= 7; n += 1) {
-    lista.push({ rotulo: 'Upsell ' + n, url: comVersao(base, c.up(n)) });
+    lista.push({ rotulo: 'Upsell ' + n, url: comCliente(comVersao(base, c.up(n))) });
   }
   lista.push({ rotulo: 'Obrigado', url: comVersao(base, c.thankyou) });
   if (funil && funil.id === 'cash-club-en') {
