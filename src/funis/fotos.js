@@ -257,19 +257,29 @@ function hostRealtime() {
   return 'real-time-instagram-scraper-api1.p.rapidapi.com';
 }
 
-async function realtimeGet(caminho, params) {
+// A API de similar/following as vezes devolve 200 vazio ou {"status":"error"}.
+// O original retenta ate 3x com backoff curto; sem isso a lista caia em vazio
+// e o funil partia para o acervo.
+async function realtimeGet(caminho, params, tentativas) {
   const key = chaveInstagram();
   if (!key) return null;
   const host = hostRealtime();
   const qs = new URLSearchParams(params || {}).toString();
-  const r = await fetchTimeout('https://' + host + caminho + (qs ? '?' + qs : ''), 15000, {
-    headers: { 'x-rapidapi-key': key, 'x-rapidapi-host': host },
-  });
-  if (!r || !r.ok) return null;
-  const j = await r.json().catch(() => null);
-  if (!j || j.status === 'error') return null;
-  if (j.data !== undefined && j.data !== null && j.data !== '') return j.data;
-  return j;
+  const total = Math.max(1, tentativas || 3);
+  for (let tentativa = 0; tentativa < total; tentativa += 1) {
+    if (tentativa > 0) await new Promise((ok) => setTimeout(ok, 1000 * tentativa));
+    try {
+      const r = await fetchTimeout('https://' + host + caminho + (qs ? '?' + qs : ''), 15000, {
+        headers: { 'x-rapidapi-key': key, 'x-rapidapi-host': host },
+      });
+      if (!r || !r.ok) continue;
+      const j = await r.json().catch(() => null);
+      if (!j || j.status === 'error') continue;
+      if (j.data !== undefined && j.data !== null && j.data !== '') return j.data;
+      if (j.users || j.items || j.following || j.followers) return j;
+    } catch { /* proxima tentativa */ }
+  }
+  return null;
 }
 
 async function montarHitPerfil(perfil) {
@@ -354,17 +364,35 @@ function listaSeguidores(j) {
   return [];
 }
 
+// Conta sem foto numa lista: o IG omite profile_pic_id em quem nao tem foto.
+// So da para inferir quando OUTROS itens da mesma lista trazem profile_pic_id.
+function listaTemPicIds(arr) {
+  return Array.isArray(arr) && arr.some((u) => u && u.profile_pic_id);
+}
+
 function normalizarPessoas(arr) {
+  const picIdConhecido = listaTemPicIds(arr);
   return (arr || []).map((item) => {
     const usernameSeg = String((item && item.username) || '').replace(/^@/, '').toLowerCase();
-    const pic = picDoUsuario(item);
+    const anon = !!(item && (item.has_anonymous_profile_picture === true
+      || (picIdConhecido && !item.profile_pic_id)));
+    const pic = anon ? '' : picDoUsuario(item);
     if (usernameSeg && pic) gravarCache('igpic:' + usernameSeg, { url: pic });
     return {
       username: usernameSeg,
       full_name: String((item && item.full_name) || '').trim(),
       pic,
+      is_verified: !!(item && item.is_verified),
+      is_private: !!(item && item.is_private),
+      has_anonymous_profile_picture: anon,
     };
   }).filter((item) => item.username);
+}
+
+function cursorDe(data) {
+  if (!data || typeof data !== 'object') return null;
+  return data.next_max_id || data.pagination_token || data.max_id
+    || (data.page_info && data.page_info.end_cursor) || null;
 }
 
 async function listaRealtime(caminho, id) {
@@ -375,6 +403,33 @@ async function listaRealtime(caminho, id) {
   } catch {
     return [];
   }
+}
+
+// Quem o alvo SEGUE, paginado (meia-duzia de paginas, como o original). A 1a
+// pagina com filtro de genero deixa poucos perfis uteis; sem paginar o funil
+// cai cedo no acervo. Grava progressivo e para quando o cursor repete.
+async function listaFollowingPaginada(id, maxPaginas) {
+  if (!id) return [];
+  const limite = Math.max(1, maxPaginas || 4);
+  let todos = [];
+  const vistos = new Set();
+  let cursor = null;
+  for (let pg = 0; pg < limite; pg += 1) {
+    const params = { username_or_id: id, count: '50' };
+    if (cursor) params.max_id = cursor;
+    const data = await realtimeGet('/v1/user_following', params);
+    const pagina = normalizarPessoas(listaSeguidores(data));
+    if (!pagina.length) break;
+    pagina.forEach((p) => {
+      if (vistos.has(p.username)) return;
+      vistos.add(p.username);
+      todos.push(p);
+    });
+    const prox = cursorDe(data);
+    if (!prox || String(prox) === String(cursor)) break;
+    cursor = prox;
+  }
+  return todos;
 }
 
 async function listaStable(username, data) {
@@ -419,32 +474,70 @@ function picDoUsuario(u) {
     || '';
 }
 
+// Busca quem o alvo SEGUE. "seguidores" (quem segue o alvo) nunca entram como
+// suspeitos: o lead reconhece na hora que ela nao segue aquela pessoa. Conta
+// privada usa similar users (o IG esconde as listas). A lista retornada pode
+// ser de "similares" e por isso e marcada em `fonte`.
 async function buscarSeguidoresInstagram(username, pk, privado) {
   const u = String(username || '').replace(/^@/, '').toLowerCase();
   const chave = 'igf:' + u;
   const cached = lerCache(chave);
-  if (cached) return cached.lista || [];
+  if (cached) {
+    if (Array.isArray(cached.lista)) cached.lista.forEach((p) => { p.fonte = cached.fonte || 'following'; });
+    return cached.lista || [];
+  }
   const key = chaveInstagram();
   if (!key || !u) return [];
   const id = String(pk || u);
   let lista = [];
+  let fonte = 'following';
   if (!privado) {
-    lista = await listaRealtime('/v1/user_following', id);
-    if (!lista.length && id !== u) lista = await listaRealtime('/v1/user_following', u);
+    lista = await listaFollowingPaginada(id, 4);
+    if (!lista.length && id !== u) lista = await listaFollowingPaginada(u, 4);
     if (!lista.length) lista = await listaStable(u, 'following');
-    if (!lista.length) lista = await listaRealtime('/v1/user_followers', id);
-    if (!lista.length) lista = await listaStable(u, 'followers');
+    if (lista.length) fonte = 'following';
   }
-  if (!lista.length) lista = await listaRealtime('/v1/similar_users_v2', id);
-  if (!lista.length && id !== u) lista = await listaRealtime('/v1/similar_users_v2', u);
-  if (lista.length) gravarCache(chave, { lista });
+  if (!lista.length) {
+    lista = await listaSimilar(id);
+    if (!lista.length && id !== u) lista = await listaSimilar(u);
+    if (lista.length) fonte = 'similar';
+  }
+  if (lista.length) {
+    lista.forEach((p) => { p.fonte = fonte; });
+    gravarCache(chave, { lista, fonte });
+  }
   return lista;
+}
+
+async function listaSimilar(id) {
+  if (!id) return [];
+  try {
+    const data = await realtimeGet('/v1/similar_users_v2', { username_or_id: id });
+    return normalizarPessoas(listaSeguidores(data));
+  } catch {
+    return [];
+  }
 }
 
 const SEMENTE_SIMILAR = {
   female: ['2730876', '29866126'],
   male: ['1565065195'],
 };
+
+// Semente de "pessoas comuns" (beco sem saida de conta privada/sem lista).
+// Só gente nao-verificada, com foto, sem cara de marca. O original embaralha os
+// seeds; aqui mantemos ordem estavel (cache) mas aplicamos os mesmos filtros.
+function filtroSemente(lista) {
+  const vistos = new Set();
+  return (lista || []).filter((p) => {
+    if (!p || !p.username || !p.pic || p.is_verified) return false;
+    if (p.pic.length < 20 || !/^https?:\/\//.test(p.pic)) return false;
+    const k = p.username.toLowerCase();
+    if (vistos.has(k)) return false;
+    vistos.add(k);
+    return true;
+  });
+}
 
 async function buscarSementeInstagram(wantGender) {
   const want = wantGender === 'male' ? 'male' : 'female';
@@ -454,12 +547,59 @@ async function buscarSementeInstagram(wantGender) {
   const seeds = SEMENTE_SIMILAR[want] || [];
   let lista = [];
   for (let i = 0; i < seeds.length; i += 1) {
-    const parte = await listaRealtime('/v1/similar_users_v2', seeds[i]);
+    const parte = await listaSimilar(seeds[i]);
     lista = lista.concat(parte);
     if (lista.length >= 24) break;
   }
+  lista = filtroSemente(lista).slice(0, 24);
   if (lista.length) gravarCache(chave, { lista });
   return lista;
+}
+
+// Acervo de nomes/fotos (ultimo recurso, como o FALLBACK_F/M do original).
+// Fotos fw01..fw16 / fm01..fm16 locais e nomes comuns do idioma do funil.
+const ACERVO_NOMES = {
+  en: {
+    female: ['Sophia Bennett', 'Emma Carter', 'Chloe Walker', 'Hannah Cole', 'Olivia Brooks', 'Mia Robinson', 'Ava Mitchell', 'Grace Turner', 'Lily Parker', 'Ella Hughes', 'Zoe Bennett', 'Lauren Scott', 'Nina Reed', 'Ruby Collins', 'Isla Morgan', 'Daisy Ward'],
+    male: ['Lucas Bennett', 'Ryan Cole', 'Marcus Johnson', 'Matthew Brooks', 'Ethan Carter', 'Noah Mitchell', 'Liam Turner', 'Jack Parker', 'Dylan Hughes', 'Nathan Scott', 'Caleb Reed', 'Owen Collins', 'Luke Morgan', 'Aaron Ward', 'Jacob Hayes', 'Connor Bell'],
+  },
+  pt: {
+    female: ['Mariana Silva', 'Júlia Ferreira', 'Amanda Rocha', 'Rafaela Oliveira', 'Isabela Moreira', 'Camila Torres', 'Larissa Souza', 'Beatriz Costa', 'Gabriela Lima', 'Letícia Alves', 'Fernanda Dias', 'Carolina Mendes', 'Aline Ramos', 'Natália Rocha', 'Patrícia Nunes', 'Bruna Martins'],
+    male: ['Lucas Oliveira', 'Thiago Alves', 'Bruno Costa', 'Rafael Lima', 'Pedro Alves', 'Caio Santos', 'Felipe Moreira', 'Gabriel Reis', 'Matheus Souza', 'Rodrigo Dias', 'André Santos', 'Vinícius Rocha', 'Diego Ramos', 'Leonardo Martins', 'Guilherme Nunes', 'Eduardo Lima'],
+  },
+  es: {
+    female: ['Sofía Martínez', 'Valentina Cruz', 'Camila Torres', 'Lucía Fernández', 'Daniela Gómez', 'Mariana López', 'Paula Ramírez', 'Carla Díaz', 'Andrea Morales', 'Natalia Castro', 'Elena Ruiz', 'Laura Jiménez', 'Marta Vargas', 'Sara Romero', 'Alba Navarro', 'Clara Ortega'],
+    male: ['Diego Ramírez', 'Mateo Torres', 'Javier Gómez', 'Carlos Fernández', 'Sergio Morales', 'Andrés López', 'Pablo Díaz', 'Alejandro Ruiz', 'Daniel Castro', 'Fernando Vargas', 'Hugo Romero', 'Álvaro Navarro', 'Iván Ortega', 'Rubén Jiménez', 'Marcos Herrera', 'Adrián Gil'],
+  },
+};
+
+function usuarioDeAcervo(nome) {
+  return semAcentoSimples(nome).replace(/[^a-z ]/g, '').trim().split(/\s+/).slice(0, 2).join('.');
+}
+
+function semAcentoSimples(texto) {
+  try {
+    return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  } catch {
+    return String(texto || '').toLowerCase();
+  }
+}
+
+function pessoasDeAcervo(gender, idioma) {
+  const g = generoAlvo(gender);
+  const set = ACERVO_NOMES[idioma] || ACERVO_NOMES.en;
+  const nomes = set[g] || ACERVO_NOMES.en[g];
+  const prefixo = g === 'female' ? 'fw' : 'fm';
+  return nomes.map((nome, i) => {
+    const num = (i + 1 < 10 ? '0' : '') + (i + 1);
+    return {
+      username: usuarioDeAcervo(nome),
+      full_name: nome,
+      pic: '/instagram-en/imagens/' + prefixo + num + '.jpg',
+      is_verified: false,
+      _acervo: true,
+    };
+  });
 }
 
 function enviarArquivo(res, canal, urlPath) {
@@ -538,6 +678,7 @@ module.exports = {
   buscarPerfilInstagram,
   buscarSeguidoresInstagram,
   buscarSementeInstagram,
+  pessoasDeAcervo,
   servirFotoWhatsapp,
   servirFotoInstagram,
   urlFotoWhatsapp,

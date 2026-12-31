@@ -8,8 +8,8 @@ const { funilPorCaminho, funilPorId, funilPorHost, entradaDoHost, urlPublicaFuni
 const { tokensValidos } = require('../src/perfectpay/webhook');
 const { senhaValida, hashSenha, conferirSenha } = require('../src/auth/senha');
 const { cifrar, decifrar, mascaraToken } = require('../src/auth/cifra');
-const { perfilWhatsapp, perfilInstagram } = require('../src/funis/consulta');
-const { generoDoNome } = require('../src/funis/genero-nome');
+const { perfilWhatsapp, perfilInstagram, escolherPessoasReais } = require('../src/funis/consulta');
+const { generoDoNome, pareceMarca } = require('../src/funis/genero-nome');
 const { registrarEvento } = require('../src/funis/eventos');
 const memoria = require('../src/catalogo/memoria');
 const fs = require('fs');
@@ -350,5 +350,56 @@ describe('catalogo', () => {
     assert.equal(generoDoNome('Douglas  Anjos', 'douglas_anjos01'), 'male');
     assert.equal(generoDoNome('glauberAntunesofc2reserva', 'glauberantunesofc2reserva'), 'male');
     assert.equal(generoDoNome('Gabi Gonçalves', 'gabgons'), 'female');
+  });
+
+  it('corrige nomes masculinos em -ano/-iano e femininos em -ana', () => {
+    assert.equal(generoDoNome('Juliano Silva', 'julianosilva'), 'male');
+    assert.equal(generoDoNome('Mariano Costa', 'marianocosta'), 'male');
+    assert.equal(generoDoNome('Emiliano Rocha', 'emiliano'), 'male');
+    assert.equal(generoDoNome('Fabiano Lima', 'fabiano'), 'male');
+    assert.equal(generoDoNome('Luciano Alves', 'lucianoalves'), 'male');
+    assert.equal(generoDoNome('Allana Souza', 'allanasouza'), 'female');
+    assert.equal(generoDoNome('Jader Pinheiro', 'jaderpinheiro'), 'male');
+    assert.equal(generoDoNome('Kaique Rocha', 'kaique.rocha'), 'male');
+  });
+
+  it('identifica nomes de marca/pagina', () => {
+    assert.equal(pareceMarca({ full_name: 'Loja Store', username: 'loja.store' }), true);
+    assert.equal(pareceMarca({ full_name: 'Mariana Silva', username: 'mariana.silva' }), false);
+  });
+
+  it('escolhe suspeitos so do genero oposto confirmado e completa com acervo', () => {
+    const foto = 'https://cdn.example.com/foto.jpg';
+    const lista = [
+      { username: 'juliano.silva', full_name: 'Juliano Silva', pic: foto, is_verified: false },
+      { username: 'carla.m', full_name: 'Carla Mendes', pic: foto, is_verified: false },
+      { username: 'allana.s', full_name: 'Allana Souza', pic: foto, is_verified: false },
+      { username: 'loja.store', full_name: 'Loja Store', pic: foto, is_verified: false },
+      { username: 'famosa', full_name: 'Mariana Silva', pic: foto, is_verified: true },
+      { username: 'semfoto', full_name: 'Pedro Alves', pic: '', is_verified: false },
+      { username: 'jader.p', full_name: 'Jader Pinheiro', pic: foto, is_verified: false },
+      { username: 'bruna.l', full_name: 'Bruna Lima', pic: foto, is_verified: false },
+    ];
+    // Alvo mulher: suspeitos devem ser homens (Juliano, Jader) e o resto acervo
+    // masculino; Carla/Allana/Bruna (mesmo genero) e a loja ficam de fora.
+    const contra = escolherPessoasReais(lista, 'female', 'alvo.mulher', { nomeAlvo: 'Ana Julia', seed: 'alvo.mulher' });
+    const nomesContra = contra.map((p) => p.full_name);
+    assert.equal(nomesContra.includes('Juliano Silva'), true);
+    assert.equal(nomesContra.includes('Jader Pinheiro'), true);
+    assert.equal(nomesContra.includes('Carla Mendes'), false);
+    assert.equal(nomesContra.includes('Allana Souza'), false);
+    assert.equal(nomesContra.includes('Bruna Lima'), false);
+    assert.equal(nomesContra.includes('Loja Store'), false);
+    assert.equal(contra.length, 12);
+    assert.equal(contra.some((p) => p._acervo), true);
+    // Alvo homem: suspeitas mulheres (Carla, Allana, Bruna) e acervo feminino.
+    const aFavor = escolherPessoasReais(lista, 'male', 'alvo.homem', { nomeAlvo: 'Carlos Silva', seed: 'alvo.homem' });
+    const nomesAFavor = aFavor.map((p) => p.full_name);
+    assert.equal(nomesAFavor.includes('Carla Mendes'), true);
+    assert.equal(nomesAFavor.includes('Allana Souza'), true);
+    assert.equal(nomesAFavor.includes('Bruna Lima'), true);
+    assert.equal(nomesAFavor.includes('Juliano Silva'), false);
+    assert.equal(nomesAFavor.includes('Jader Pinheiro'), false);
+    assert.equal(aFavor.length, 12);
   });
 });

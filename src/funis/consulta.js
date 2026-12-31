@@ -9,10 +9,11 @@ const {
   buscarPerfilInstagram,
   buscarSeguidoresInstagram,
   buscarSementeInstagram,
+  pessoasDeAcervo,
   urlFotoWhatsapp,
   urlFotoInstagram,
 } = require('./fotos');
-const { generoDoNome } = require('./genero-nome');
+const { generoDoNome, generoForte, pareceMarca, escritaCompativel } = require('./genero-nome');
 
 function hash(texto) {
   const s = String(texto || '');
@@ -134,32 +135,144 @@ function conversasInstagram(username, gender) {
   }));
 }
 
-function escolherPessoasReais(seguidores, gender, alvo) {
+// Sorteio estavel por alvo (mesmo target mostra sempre o mesmo conjunto,
+// alvos diferentes trazem gente diferente) + embaralhado por seed.
+function hashFnv(s) {
+  let h = 2166136261 >>> 0;
+  const str = String(s || '');
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(a) {
+  return function random() {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function embaralharPorSeed(lista, seed) {
+  const a = lista.slice();
+  const rnd = mulberry32(hashFnv(String(seed || 'catalogo')));
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rnd() * (i + 1));
+    const t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+  }
+  return a;
+}
+
+// Intercala o acervo entre as pessoas reais para nunca aparecerem em bloco.
+function espalharAcervo(reais, acervo) {
+  if (!acervo || !acervo.length) return reais.slice();
+  if (!reais || !reais.length) return acervo.slice();
+  const total = reais.length + acervo.length;
+  const gap = total / acervo.length;
+  const saida = [];
+  let ri = 0;
+  let ai = 0;
+  let proximoAcervo = gap - 1;
+  for (let i = 0; i < total; i += 1) {
+    if (ai < acervo.length && ri < reais.length && i >= Math.round(proximoAcervo)) {
+      saida.push(acervo[ai]);
+      ai += 1;
+      proximoAcervo += gap;
+    } else if (ri < reais.length) {
+      saida.push(reais[ri]);
+      ri += 1;
+    } else {
+      saida.push(acervo[ai]);
+      ai += 1;
+    }
+  }
+  return saida;
+}
+
+// Cobertura da "bandeja": quantas pessoas reais uteis (genero oposto ou nome
+// ambiguo, com foto valida) existem na lista. Igual ao followingCoversTray do
+// original: so vale completar com similares/semente se nao cobrir.
+function cobreBandeja(pessoas, want) {
+  let uteis = 0;
+  (pessoas || []).forEach((p) => {
+    if (!p || !p.username || !p.pic) return;
+    if (p.pic.length < 20 || !/^https?:\/\//.test(p.pic)) return;
+    if (!want) { uteis += 1; return; }
+    const lado = generoForte(p.full_name, p.username);
+    if (lado === want || lado === '') uteis += 1;
+  });
+  return uteis;
+}
+
+// Monta a fila de suspeitos igual ao getSuspects do original: so genero
+// OPOSTO confirmado (camadas: forte, fraco, verificados por ultimo), sem
+// marcas/paginas, e completa com acervo localizado quando faltar.
+// Ambiguos (desconhecidos) NAO entram no preenchimento: era o que vazava
+// homens no alvo homem e mulheres/marcas no alvo mulher.
+function escolherPessoasReais(seguidores, gender, alvo, opcoes) {
   const g = generoAlvo(gender);
   const want = g === 'female' ? 'male' : 'female';
   const alvoUser = String(alvo || '').replace(/^@/, '').toLowerCase();
+  const cfg = opcoes || {};
+  const nomeAlvo = cfg.nomeAlvo || '';
+  const min = cfg.min || 12;
+  const idioma = cfg.idioma || 'en';
+  const seed = cfg.seed || alvoUser || 'catalogo';
   const vistos = new Set();
+  const nomeVistos = new Set();
   const comFoto = [];
   (seguidores || []).forEach((p) => {
-    if (!p || !p.username || !p.pic || vistos.has(p.username) || p.username === alvoUser) return;
+    if (!p || !p.username || !p.pic) return;
+    if (vistos.has(p.username) || p.username === alvoUser) return;
+    // Foto valida: URL http(s) e nao-anonima.
+    if (p.pic.length < 20 || !/^https?:\/\//.test(p.pic)) return;
+    const nomeNorm = String(p.full_name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (nomeNorm.length >= 4 && nomeVistos.has(nomeNorm)) return;
     vistos.add(p.username);
+    if (nomeNorm.length >= 4) nomeVistos.add(nomeNorm);
     comFoto.push(p);
   });
-  const oposto = [];
-  const desconhecido = [];
-  comFoto.forEach((p) => {
+
+  // Filtra marcas/paginas e escrita incompativel com o alvo (igual ao original).
+  const pool = comFoto.filter((p) => !pareceMarca(p) && escritaCompativel(p, nomeAlvo));
+
+  const fortes = [];
+  const fracos = [];
+  const verificados = [];
+  pool.forEach((p) => {
+    if (p.is_verified) {
+      // Famosa/paga entra por ultimo se o genero for o oposto.
+      if (generoForte(p.full_name, p.username) === want) verificados.push(p);
+      return;
+    }
+    const forte = generoForte(p.full_name, p.username);
+    if (forte === want) { fortes.push(p); return; }
+    if (forte && forte !== 'unknown') return; // mesmo genero do alvo: fora
+    // Sem sinal forte: so aceita a terminacao quando ela nao contradiz o forte.
     const gd = generoDoNome(p.full_name, p.username);
-    if (gd === want) oposto.push(p);
-    else if (!gd && String(p.full_name || '').trim().split(/\s+/).filter(Boolean).length >= 2) desconhecido.push(p);
+    if (gd === want) fracos.push(p);
   });
-  return (oposto.length >= 6 ? oposto : oposto.concat(desconhecido)).slice(0, 12);
+
+  const reais = embaralharPorSeed(fortes, seed + '|f')
+    .concat(embaralharPorSeed(fracos, seed + '|w'))
+    .concat(embaralharPorSeed(verificados, seed + '|v'));
+  const nReal = Math.min(reais.length, min);
+  const acervo = embaralharPorSeed(pessoasDeAcervo(want, idioma), seed + '|fb')
+    .slice(0, Math.max(0, min - nReal));
+  return espalharAcervo(reais.slice(0, nReal), acervo);
 }
 
-function conversasDeSeguidores(username, gender, seguidores) {
+function conversasDeSeguidores(username, gender, seguidores, opcoes) {
   const u = String(username || 'perfil').replace(/^@/, '').toLowerCase() || 'perfil';
   const g = generoAlvo(gender);
-  return escolherPessoasReais(seguidores, g, u).map((pessoa, i) => {
-    const genderContato = generoDoNome(pessoa.full_name, pessoa.username) || (g === 'female' ? 'male' : 'female');
+  return escolherPessoasReais(seguidores, g, u, opcoes).map((pessoa, i) => {
+    const genderContato = generoForte(pessoa.full_name, pessoa.username) || (g === 'female' ? 'male' : 'female');
     return {
       id: 'd' + (i + 1),
       name: pessoa.username,
@@ -171,6 +284,7 @@ function conversasDeSeguidores(username, gender, seguidores) {
         ? urlFotoInstagram(pessoa.username, genderContato, true)
         : fotoEstoqueConversa('instagram', g, u + pessoa.username, i, genderContato),
       avatar_fonte: pessoa.pic ? 'real' : 'acervo',
+      fake: !!pessoa._acervo,
     };
   });
 }
@@ -273,16 +387,27 @@ async function consultaInstagram(username, gender) {
     if (perfil.found) {
       let seguidores = await buscarSeguidoresInstagram(perfil.username, perfil.pk, perfil.is_private);
       const want = perfil.gender === 'female' ? 'male' : 'female';
-      const opostos = seguidores.filter((p) => p && p.pic && generoDoNome(p.full_name, p.username) === want).length;
-      if (opostos < 6) {
+      const fonte = (seguidores[0] && seguidores[0].fonte) || 'following';
+      // Só completa com sementes/similares quando a bandeja NAO esta coberta,
+      // igual ao followingCoversTray do original (6 pessoas uteis).
+      if (cobreBandeja(seguidores, want) < 6) {
         const semente = await buscarSementeInstagram(want);
-        if (semente.length) seguidores = seguidores.concat(semente);
+        if (semente.length) {
+          const jaTem = new Set(seguidores.map((p) => p.username));
+          seguidores = seguidores.concat(semente.filter((p) => !jaTem.has(p.username)));
+        }
       }
-      const conversasReais = conversasDeSeguidores(perfil.username, perfil.gender, seguidores);
+      const conversasReais = conversasDeSeguidores(perfil.username, perfil.gender, seguidores, {
+        nomeAlvo: perfil.full_name || '',
+        seed: perfil.username,
+        idioma: 'en',
+        min: 12,
+      });
       if (conversasReais.length) {
         perfil.conversas = conversasReais;
         perfil.conversas_fonte = 'real';
       }
+      perfil.lista_fonte = fonte;
     }
   } catch {
     perfil.avatar_fonte = 'acervo';
@@ -298,4 +423,6 @@ module.exports = {
   perfilInstagram,
   consultaWhatsapp,
   consultaInstagram,
+  escolherPessoasReais,
+  cobreBandeja,
 };
