@@ -174,6 +174,7 @@
   function planoDe(plan) {
     var p = String(plan || '').toLowerCase();
     if (p === 'br' || p === 'backredirect' || p === 'basic') return p === 'basic' ? 'basic' : 'backredirect';
+    if (p === 'full') return 'full';
     if (/^up[1-7]$/.test(p)) return p;
     return 'complete';
   }
