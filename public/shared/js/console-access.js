@@ -63,7 +63,7 @@
             '<div class="ca-kicker">' + t.kicker + '</div>' +
             '<h2>' + t.title + '</h2>' +
             '<p class="ca-sub">' + t.sub + '</p>' +
-            (email ? '<span class="ca-email">' + email.replace(/</g, '') + '</span>' : '') +
+            (email ? '<span class="ca-email">' + email.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>' : '') +
             '<a class="ca-btn" id="consoleAccessBtn" href="' + href + '">' + t.cta + '</a>' +
             '<p class="ca-fb">' + t.fallback + '</p>';
 
