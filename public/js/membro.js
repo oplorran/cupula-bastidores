@@ -4,12 +4,14 @@
   function funilAtual() {
     var path = location.pathname || '';
     if (path.indexOf('/vireon-en') === 0) return 'vireon-en';
+    if (path.indexOf('/cash-club-pt') === 0) return 'cash-club-pt';
     if (path.indexOf('/cash-club-en') === 0) return 'cash-club-en';
     if (path.indexOf('/app') === 0) return 'cash-club-en';
     return '';
   }
 
   function loginUrl() {
+    if (funilAtual() === 'cash-club-pt') return '/cash-club-pt/app/login';
     if (funilAtual() !== 'cash-club-en') return '/vireon-en/login.html';
     return (location.pathname || '').indexOf('/app') === 0 ? '/app/login.html' : '/cash-club-en/app/login.html';
   }

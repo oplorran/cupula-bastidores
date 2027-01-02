@@ -39,19 +39,32 @@ function demais(mapa, ip, teto) {
   return rec.n > teto;
 }
 
+const { EN, PT, ehCashClub } = require('../catalogo/cashclub');
+const FUNIS_CC = [EN, PT];
+
+function funilPedido(req) {
+  const q = (req && req.query && (req.query.funil || req.query.caminho)) || '';
+  if (q) {
+    const raw = String(q).replace(/^\//, '');
+    const hit = FUNIS_CC.find((f) => raw === f || raw.startsWith(f + '/'));
+    if (hit) return hit;
+  }
+  return EN;
+}
+
 async function emailsCashClub() {
   if (!temBanco()) {
     const emails = new Set();
     for (const m of memoria.membros.values()) {
-      if (m.funil_id === 'cash-club-en' && m.email) emails.add(String(m.email).toLowerCase());
+      if (ehCashClub(m.funil_id) && m.email) emails.add(String(m.email).toLowerCase());
     }
     for (const v of memoria.vendas.values()) {
-      if (v.funil_id === 'cash-club-en' && v.email_comprador) emails.add(String(v.email_comprador).toLowerCase());
+      if (ehCashClub(v.funil_id) && v.email_comprador) emails.add(String(v.email_comprador).toLowerCase());
     }
     return [...emails];
   }
-  const membros = await query("SELECT email FROM membros WHERE funil_id = 'cash-club-en'");
-  const vendas = await query("SELECT DISTINCT email_comprador AS email FROM vendas WHERE funil_id = 'cash-club-en' AND email_comprador IS NOT NULL");
+  const membros = await query('SELECT email FROM membros WHERE funil_id = ANY($1)', [FUNIS_CC]);
+  const vendas = await query('SELECT DISTINCT email_comprador AS email FROM vendas WHERE funil_id = ANY($1) AND email_comprador IS NOT NULL', [FUNIS_CC]);
   return [...new Set(membros.rows.concat(vendas.rows).map((r) => String(r.email || '').toLowerCase()).filter(Boolean))];
 }
 
@@ -62,16 +75,19 @@ async function emailPorUid(uid) {
   return emails.find((email) => uidDoEmail(email) === alvo) || null;
 }
 
-async function membroAtivo(email) {
+async function membroAtivo(email, funilId) {
   const e = emailNorm(email);
   if (!e) return null;
-  const venda = await vendaAprovadaDoFront(e, 'cash-club-en');
+  const f = ehCashClub(funilId) ? funilId : EN;
+  let venda = await vendaAprovadaDoFront(e, f);
+  if (!venda && f === EN) venda = await vendaAprovadaDoFront(e, PT);
   if (!venda) return null;
-  let membro = await membroPorEmail(e, 'cash-club-en');
+  const funilVenda = venda.funil_id;
+  let membro = await membroPorEmail(e, funilVenda);
   if (!membro || membro.status !== 'ativo') {
     membro = await ativarMembro({
       email: e,
-      funilId: 'cash-club-en',
+      funilId: funilVenda,
       nome: venda.nome_comprador,
       vendaId: venda.transaction_id,
     });
@@ -82,8 +98,8 @@ async function membroAtivo(email) {
 async function anexarMembroProducao(req, res, next) {
   try {
     const sessao = await lerSessao(req, 'membro');
-    if (sessao && sessao.funil_id === 'cash-club-en') {
-      const membro = await membroAtivo(sessao.email);
+    if (sessao && ehCashClub(sessao.funil_id)) {
+      const membro = await membroAtivo(sessao.email, sessao.funil_id);
       if (membro) {
         req.membro = membro;
         return next();
@@ -92,7 +108,7 @@ async function anexarMembroProducao(req, res, next) {
     const emailPedido = emailNorm((req.query && req.query.email) || (req.body && req.body.email));
     const uidPedido = String((req.query && req.query.uid) || (req.body && req.body.uid) || '');
     const email = emailPedido || await emailPorUid(uidPedido);
-    const membro = await membroAtivo(email);
+    const membro = await membroAtivo(email, funilPedido(req));
     if (!membro) return res.status(401).json({ ok: false, error: 'not_a_member' });
     req.membro = membro;
     return next();
@@ -133,20 +149,21 @@ function progressoProducao(progresso, membro) {
 }
 
 async function gravarProgressoProducao(email, funilId, body) {
-  const atual = await lerProgresso(email, funilId);
+  const f = ehCashClub(funilId) ? funilId : EN;
+  const atual = await lerProgresso(email, f);
   const watched = Array.isArray(body.watched) ? body.watched : [];
   for (const n of watched) {
     const id = Number(n);
     if (Number.isInteger(id) && id >= 1 && id <= 20) {
-      await gravarProgresso(email, funilId, 'aula-' + id, { watched: true });
+      await gravarProgresso(email, f, 'aula-' + id, { watched: true });
     }
   }
   if (body.plan && typeof body.plan === 'object') {
-    await gravarProgresso(email, funilId, 'plano', body.plan);
+    await gravarProgresso(email, f, 'plano', body.plan);
   }
   if (body.signals != null) {
     const sinaisAtual = (atual && atual.sinais) || {};
-    await gravarProgresso(email, funilId, 'sinais', {
+    await gravarProgresso(email, f, 'sinais', {
       n: Math.max(Number(sinaisAtual.n || 0), Number(body.signals) || 0),
       wins: Number(sinaisAtual.wins || 0),
       losses: Number(sinaisAtual.losses || 0),
@@ -155,14 +172,14 @@ async function gravarProgressoProducao(email, funilId, body) {
   const steps = body.steps && typeof body.steps === 'object' ? body.steps : null;
   if (steps) {
     const pocket = (atual && atual.pocket) || {};
-    await gravarProgresso(email, funilId, 'pocket', {
+    await gravarProgresso(email, f, 'pocket', {
       ...pocket,
       clicked: Boolean(pocket.clicked || steps.pocket),
       deposit: Boolean(pocket.deposit || steps.pocket_deposit),
     });
   }
   if (body.name) {
-    await ativarMembro({ email, funilId, nome: String(body.name).slice(0, 120) });
+    await ativarMembro({ email, funilId: f, nome: String(body.name).slice(0, 120) });
   }
 }
 
@@ -185,26 +202,29 @@ function montarRotasCashClubAlias(app) {
     if (bloqueado(ip, email) || demais(LOGIN_TENTATIVAS, ip, 10)) {
       return res.status(429).json({ ok: false, error: 'too_many_attempts' });
     }
-    const venda = await vendaAprovadaDoFront(email, 'cash-club-en');
+    const f = funilPedido(req);
+    let venda = await vendaAprovadaDoFront(email, f);
+    if (!venda && f === EN) venda = await vendaAprovadaDoFront(email, PT);
     if (!venda) {
       registrarFalha(ip, email);
       return res.status(403).json({ ok: false, error: 'not_a_member' });
     }
+    const funilVenda = venda.funil_id;
     limparFalhas(ip, email);
     const membro = await ativarMembro({
       email,
-      funilId: 'cash-club-en',
+      funilId: funilVenda,
       nome: venda.nome_comprador,
       vendaId: venda.transaction_id,
     });
-    const atual = await lerProgresso(email, 'cash-club-en');
+    const atual = await lerProgresso(email, funilVenda);
     const login = (atual && atual.login) || {};
-    await gravarProgresso(email, 'cash-club-en', 'login', {
+    await gravarProgresso(email, funilVenda, 'login', {
       at: new Date().toISOString(),
       count: Number(login.count || 0) + 1,
     });
-    await tocarStreak(email, 'cash-club-en');
-    const id = await criarSessao('membro', email, { funil_id: 'cash-club-en' });
+    await tocarStreak(email, funilVenda);
+    const id = await criarSessao('membro', email, { funil_id: funilVenda });
     res.cookie(cookieNome('membro'), id, cookieOpts('membro'));
     const name = (membro && membro.nome) || venda.nome_comprador || null;
     res.json({ ok: true, email, name: name && !String(name).includes('@') ? name : null });

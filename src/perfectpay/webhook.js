@@ -3,16 +3,34 @@
 const { temBanco, query } = require('../db/pool');
 const memoria = require('../catalogo/memoria');
 const { produtoPorCheckout, funilPorId, urlPublicaFunil } = require('../catalogo/store');
-const { gravarAfiliado, codigoValido, codigoNorm } = require('../afiliados/store');
+const { gravarAfiliado } = require('../afiliados/store');
+const { itemAfiliado, codigoAfiliadoDaVenda } = require('./afiliado-venda');
 const { jornadaPorVisitor, jornadaPorEmail } = require('../jornada/store');
 const { enviarCapi, userDataDe } = require('../capi/enviar');
 const { sincronizarAcessoDaVenda } = require('../membros/store');
 const { creditarReferral } = require('../membros/referral-store');
 const { registrarEvento } = require('../funis/eventos');
 const { tratarEmailCashClub } = require('../email/fluxo');
+const recStore = require('../email/recuperacao-store');
+const { ehCashClub } = require('../catalogo/cashclub');
 
 const APROVADOS = new Set(['2', '8', '10']);
 const REEMBOLSO = new Set(['7', '9']);
+const RECUPERAVEIS = new Set(['5', '12']);
+
+async function tratarRecuperacaoMultifunil(venda, funil) {
+  const email = String(venda.email_comprador || '').trim().toLowerCase();
+  if (!email || !venda.funil_id) return;
+  const status = String(venda.status_enum || '');
+  if (RECUPERAVEIS.has(status)) {
+    const categoria = status === '5' ? 'sale_cancelled' : 'checkout_abandon';
+    await recStore.enfileirar({ email, funilId: venda.funil_id, categoria, status, tx: venda.transaction_id, nome: venda.nome_comprador });
+    return;
+  }
+  if (venda.status === 'approved') {
+    await recStore.marcarRecuperada(email, venda.funil_id);
+  }
+}
 
 function tokensValidos() {
   return [process.env.PERFECTPAY_WEBHOOK_TOKEN, process.env.PERFECTPAY_WEBHOOK_TOKEN_EXTRA]
@@ -61,9 +79,11 @@ async function upsertVenda(venda) {
   if (!temBanco()) {
     const atual = memoria.vendas.get(venda.transaction_id) || {};
     const agora = new Date().toISOString();
+    const comissaoInformada = Array.isArray(venda.raw_json && venda.raw_json.commission);
     memoria.vendas.set(venda.transaction_id, {
       ...atual,
       ...venda,
+      affiliate_code: comissaoInformada ? venda.affiliate_code : (venda.affiliate_code || atual.affiliate_code || null),
       criado_em: atual.criado_em || venda.criado_em || agora,
       atualizado_em: agora,
     });
@@ -82,7 +102,10 @@ async function upsertVenda(venda) {
         valor = EXCLUDED.valor,
         email_comprador = COALESCE(EXCLUDED.email_comprador, vendas.email_comprador),
         nome_comprador = COALESCE(EXCLUDED.nome_comprador, vendas.nome_comprador),
-        affiliate_code = COALESCE(EXCLUDED.affiliate_code, vendas.affiliate_code),
+        affiliate_code = CASE
+          WHEN jsonb_typeof(EXCLUDED.raw_json->'commission') = 'array' THEN EXCLUDED.affiliate_code
+          ELSE COALESCE(EXCLUDED.affiliate_code, vendas.affiliate_code)
+        END,
         funil_id = COALESCE(EXCLUDED.funil_id, vendas.funil_id),
         raw_json = EXCLUDED.raw_json,
         atualizado_em = NOW()`,
@@ -138,17 +161,13 @@ async function processarPostback(body) {
     || await produtoPorCheckout(product.code, jornadaPrevia.funil_id);
   const funil = produto ? await funilPorId(produto.funil_id) : null;
 
-  let affiliate = null;
-  if (commission[0] && commission[0].affiliation_code) {
-    affiliate = codigoNorm(commission[0].affiliation_code);
-  } else if (codigoValido(metadata.src)) {
-    affiliate = codigoNorm(metadata.src);
-  }
+  const afiliadoComissao = itemAfiliado({ commission, metadata, src: metadata.src });
+  const affiliate = codigoAfiliadoDaVenda({ commission, metadata, src: metadata.src });
 
-  if (affiliate && produto && commission[0] && commission[0].email) {
+  if (affiliate && produto && afiliadoComissao && afiliadoComissao.email) {
     await gravarAfiliado({
-      email: commission[0].email,
-      nome: commission[0].name,
+      email: afiliadoComissao.email,
+      nome: afiliadoComissao.name,
       codigo: affiliate,
       produtoId: produto.id,
     });
@@ -179,9 +198,9 @@ async function processarPostback(body) {
   };
   await upsertVenda(venda);
   await sincronizarAcessoDaVenda(venda, produto);
-  if (venda.status === 'approved' && venda.funil_id === 'cash-club-en') {
+  if (venda.status === 'approved' && ehCashClub(venda.funil_id)) {
     try {
-      await creditarReferral({ buyerEmail: venda.email_comprador, src: venda.src, tx: venda.transaction_id });
+      await creditarReferral({ buyerEmail: venda.email_comprador, src: venda.src, tx: venda.transaction_id, funilId: venda.funil_id });
     } catch (err) {
       console.error('[referral]', err.message);
     }
@@ -190,6 +209,13 @@ async function processarPostback(body) {
     await tratarEmailCashClub(venda);
   } catch (err) {
     console.error('[mailer]', err.message);
+  }
+  if (venda.funil_id && !ehCashClub(venda.funil_id)) {
+    try {
+      await tratarRecuperacaoMultifunil(venda, funil);
+    } catch (err) {
+      console.error('[recuperacao]', err.message);
+    }
   }
 
   const jornada = jornadaPrevia;
@@ -315,4 +341,42 @@ async function catchUpPurchases() {
   }
 }
 
-module.exports = { processarPostback, catchUpPurchases, tokensValidos };
+async function recalcularCodigosAfiliado() {
+  let rows;
+  if (!temBanco()) rows = [...memoria.vendas.values()];
+  else {
+    const r = await query('SELECT transaction_id, affiliate_code, src, raw_json, produto_codigo, plano_codigo, funil_id FROM vendas');
+    rows = r.rows;
+  }
+  const { produtoPorCheckout } = require('../catalogo/store');
+  let atualizadas = 0;
+  for (const venda of rows) {
+    const codigo = codigoAfiliadoDaVenda(venda);
+    const atual = venda.affiliate_code ? String(venda.affiliate_code).trim().toUpperCase() : null;
+    if (atual !== (codigo || null)) {
+      if (!temBanco()) {
+        const gravada = memoria.vendas.get(venda.transaction_id);
+        if (gravada) memoria.vendas.set(venda.transaction_id, { ...gravada, affiliate_code: codigo });
+      } else {
+        await query('UPDATE vendas SET affiliate_code = $2 WHERE transaction_id = $1', [venda.transaction_id, codigo]);
+      }
+      atualizadas += 1;
+    }
+    const item = itemAfiliado(venda);
+    if (codigo && item && item.email) {
+      const produto = await produtoPorCheckout(venda.plano_codigo || venda.produto_codigo, venda.funil_id)
+        || await produtoPorCheckout(venda.produto_codigo, venda.funil_id);
+      if (produto) {
+        await gravarAfiliado({
+          email: item.email,
+          nome: item.name,
+          codigo,
+          produtoId: produto.id,
+        });
+      }
+    }
+  }
+  return { atualizadas, total: rows.length };
+}
+
+module.exports = { processarPostback, catchUpPurchases, tokensValidos, recalcularCodigosAfiliado };

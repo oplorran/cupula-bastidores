@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Your report is ready - LoveTrack</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128150;</text></svg>">
+<script src="/js/jornada.js"></script>
+<script src="/js/pixel.js"></script>
+<script src="/js/funil.js"></script>
+<script src="/js/checkout.js"></script>
+<script src="/js/recovery.js" defer></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#09090b;color:#e4e4e7;font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{background-image:radial-gradient(ellipse at top,rgba(244,63,94,.16),transparent 55%),radial-gradient(ellipse at bottom,rgba(124,58,237,.12),transparent 55%);min-height:100vh}
+.wrap{max-width:440px;margin:0 auto;padding:22px 18px 120px}
+.logo{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 22px}
+.logo i{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#f43f5e,#ec4899,#7c3aed);font-style:normal;color:#fff;font-size:17px;box-shadow:0 0 24px rgba(244,63,94,.35)}
+.logo b{font-size:21px;font-weight:800;color:#fff;letter-spacing:-.3px}.logo b span{color:#fb7185}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;background:rgba(244,63,94,.12);color:#fda4af;border:1px solid rgba(244,63,94,.3)}
+.badge.ok{background:rgba(34,197,94,.1);color:#86efac;border-color:rgba(34,197,94,.3)}
+.badge.warn{background:rgba(245,158,11,.12);color:#fcd34d;border-color:rgba(245,158,11,.3)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:p 1.6s infinite}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-size:27px;line-height:1.18;font-weight:900;letter-spacing:-.6px;color:#fff;margin:14px 0 10px}
+.sub{font-size:15px;line-height:1.55;color:#a1a1aa;margin:0 0 20px}
+.card{background:rgba(24,24,27,.72);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:16px;margin:0 0 16px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.profile{display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#f59e0b,#ec4899,#7c3aed);flex-shrink:0}
+.av span{display:flex;width:100%;height:100%;border-radius:50%;background:#18181b;align-items:center;justify-content:center;font-weight:800;color:#fda4af;font-size:18px}
+.profile b{display:block;color:#fff;font-size:15px}.profile small{color:#71717a;font-size:12.5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:#111113;border:1px solid #27272a;border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:900;color:#fb7185;font-variant-numeric:tabular-nums}
+.stat small{font-size:10.5px;color:#71717a;line-height:1.25;display:block;margin-top:2px}
+.locked{list-style:none;padding:0;margin:0}
+.locked li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #27272a;font-size:14px}
+.locked li:last-child{border-bottom:0}
+.locked em{font-style:normal;font-size:12px;font-weight:700;color:#fbbf24;white-space:nowrap}
+.blur{filter:blur(4px);user-select:none;color:#d4d4d8}
+.price{text-align:center}
+.price .old{font-size:15px;color:#71717a;text-decoration:line-through;margin-right:8px}
+.price .now{font-size:38px;font-weight:900;color:#fff;letter-spacing:-1px}
+.price .tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:800;color:#86efac}
+.cta{display:block;width:100%;text-align:center;text-decoration:none;cursor:pointer;border:0;border-radius:14px;padding:18px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f43f5e,#ec4899);box-shadow:0 10px 30px rgba(244,63,94,.35);font-family:inherit}
+.cta:active{transform:scale(.99)}
+.trust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:12px;color:#71717a}
+.tips{margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:#d4d4d8}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(9,9,11,.92);border-top:1px solid #27272a;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:5}
+.sticky .cta{max-width:440px;margin:0 auto;padding:15px}
+footer{text-align:center;font-size:11.5px;color:#52525b;margin-top:26px}
+footer a{color:#71717a}
+</style>
+</head>
+<body data-recovery-page="zap">
+<div class="wrap">
+  <div class="logo"><i>&#10084;</i><b>Love<span>Track</span></b></div>
+
+  <span class="badge" id="recBadge"><span class="dot"></span><span id="recBadgeTxt">Report ready</span></span>
+  <h1 id="recTitle">Your report is ready</h1>
+  <p class="sub" id="recSub">The analysis finished and found activity worth looking at. Your results are saved, but still locked.</p>
+
+  <div class="card">
+    <div class="profile">
+      <div class="av"><span id="recAvLetter">?</span></div>
+      <div><b id="recHandle">The profile you searched</b><small>Instagram · analysis complete</small></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>23</b><small>hidden<br>conversations</small></div>
+      <div class="stat"><b>147</b><small>deleted<br>messages</small></div>
+      <div class="stat"><b>12</b><small>late-night<br>activity</small></div>
+    </div>
+  </div>
+
+  <div class="card" id="recTips" style="display:none">
+    <b style="color:#fff;font-size:15px">Nothing was charged.</b>
+    <p style="margin:6px 0 10px;font-size:14px;color:#a1a1aa;line-height:1.5">Payments sometimes fail on the first try. What usually fixes it:</p>
+    <ul class="tips">
+      <li>Use a different card (debit cards often work best)</li>
+      <li>Turn on international or online purchases in your bank app</li>
+      <li>Make sure the billing details match your card</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <ul class="locked">
+      <li><span>Who they message the most</span><em>&#128274; locked</em></li>
+      <li><span class="blur">Deleted DMs and vanish mode</span><em>&#128274; locked</em></li>
+      <li><span class="blur">Profiles they visit at night</span><em>&#128274; locked</em></li>
+      <li><span>Full activity timeline</span><em>&#128274; locked</em></li>
+    </ul>
+  </div>
+
+  <div class="card price">
+    <div><span class="old" id="recOldPrice" style="display:none">$37</span><span class="now" id="recNowPrice">$47</span></div>
+    <span class="tag" id="recPriceTag">One-time payment · instant access</span>
+  </div>
+
+  <a class="cta rec-btn" id="recCta" href="#checkout" data-plan="basic" role="button">Unlock my report &rarr;</a>
+  <div class="trust"><span>&#128274; Secure payment</span><span>&#128373; 100% anonymous</span><span>&#9889; Instant access</span></div>
+
+  <footer>&copy; <span id="recYear"></span> <span class="rec-brand">LoveTrack</span> · <a href="/privacy">Privacy Policy</a></footer>
+</div>
+
+<div class="sticky" id="recSticky" style="display:none"><a class="cta rec-btn" id="recCta2" href="#checkout" data-plan="basic" role="button">Unlock my report &rarr;</a></div>
+</body>
+</html>

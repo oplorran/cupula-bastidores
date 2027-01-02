@@ -5,6 +5,7 @@ const memoria = require('../catalogo/memoria');
 const { uidDoEmail } = require('./comunidade');
 const { emailNorm, membroPorEmail } = require('./store');
 const { concederPro } = require('./jornada');
+const { EN, PT, ehCashClub } = require('../catalogo/cashclub');
 
 const CODE_RE = /^[a-z0-9]{3,20}$/;
 
@@ -13,11 +14,11 @@ async function emailDoCodigo(code) {
   if (!CODE_RE.test(alvo)) return null;
   if (!temBanco()) {
     for (const m of memoria.membros.values()) {
-      if (m.funil_id === 'cash-club-en' && m.status === 'ativo' && uidDoEmail(m.email) === alvo) return m.email;
+      if (ehCashClub(m.funil_id) && m.status === 'ativo' && uidDoEmail(m.email) === alvo) return m.email;
     }
     return null;
   }
-  const r = await query(`SELECT email FROM membros WHERE funil_id = 'cash-club-en' AND status = 'ativo'`);
+  const r = await query(`SELECT email FROM membros WHERE funil_id IN ($1, $2) AND status = 'ativo'`, [EN, PT]);
   const hit = r.rows.find((row) => uidDoEmail(row.email) === alvo);
   return hit ? hit.email : null;
 }
@@ -98,7 +99,8 @@ async function resumoReferral(email) {
   return { code, visits, leads, paid };
 }
 
-async function creditarReferral({ buyerEmail, src, tx }) {
+async function creditarReferral({ buyerEmail, src, tx, funilId }) {
+  const funil = ehCashClub(funilId) ? funilId : EN;
   const buyer = emailNorm(buyerEmail);
   if (!buyer) return null;
   let code = null;
@@ -123,7 +125,7 @@ async function creditarReferral({ buyerEmail, src, tx }) {
   if (jaPago) return null;
   const refEmail = await emailDoCodigo(code);
   if (!refEmail || refEmail === buyer) return null;
-  const membro = await membroPorEmail(refEmail, 'cash-club-en');
+  const membro = await membroPorEmail(refEmail, funil);
   if (!membro || membro.status !== 'ativo') return null;
   if (!temBanco()) {
     const lead = memoria.referrals.find((r) => r.buyer_email === buyer && r.code === code && r.status === 'lead');
@@ -158,7 +160,7 @@ async function creditarReferral({ buyerEmail, src, tx }) {
       [code, refEmail, buyer, tx || null]
     );
   }
-  const until = await concederPro(refEmail, 'cash-club-en', 7);
+  const until = await concederPro(refEmail, funil, 7);
   return { referrer: refEmail, code, pro_until: until };
 }
 

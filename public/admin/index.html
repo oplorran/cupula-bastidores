@@ -152,6 +152,10 @@
   .selo.erro{color:var(--erro);border-color:var(--erro)}
   .selo.ic{color:var(--txt);border-color:var(--line-hover)}
   tr.destaque td{font-weight:600}
+  td.afiliado-cel strong{display:block;font-weight:600}
+  td.afiliado-cel .muted{display:block;font-size:12px}
+  tr.linha-ranking{cursor:pointer}
+  tr.linha-ranking:hover td{background:var(--hover)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .funil-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:stretch;margin-bottom:12px}
   .funil-grid > .card{margin-bottom:0}
@@ -239,6 +243,7 @@
         <div id="nav-funis"></div>
         <div class="grupo">Operação</div>
         <button class="navbtn" data-view="afiliados" type="button">Afiliados</button>
+        <button class="navbtn" data-view="ranking" type="button">Ranking</button>
         <button class="navbtn" data-view="vendas" type="button">Vendas</button>
         <button class="navbtn" data-view="eventos" type="button">Eventos</button>
       </nav>
@@ -298,6 +303,7 @@
     produtos: { q: '', tipo: '' },
     links: { q: '' },
     afiliados: { q: '', status: '', senha: '' },
+    ranking: { q: '' },
     eventos: { q: '' }
   };
   var cache = {};
@@ -485,7 +491,7 @@
     });
     var v = segs[0] || 'resumo';
     var fid = v === 'funil' ? decodeURIComponent(segs[1] || '') : '';
-    if (['resumo', 'funil', 'afiliados', 'vendas', 'eventos'].indexOf(v) < 0) {
+    if (['resumo', 'funil', 'afiliados', 'ranking', 'vendas', 'eventos'].indexOf(v) < 0) {
       v = 'resumo';
       fid = '';
     }
@@ -540,16 +546,27 @@
       if (f.status && v.status !== f.status) return false;
       if (f.funil && (v.funil_id || '') !== f.funil) return false;
       if (!q) return true;
-      return [v.transaction_id, v.email_comprador, v.affiliate_code, v.nome_comprador, v.funil_id, v.status]
+      return [v.transaction_id, v.email_comprador, v.affiliate_code, v.afiliado_nome, v.afiliado_email, v.nome_comprador, v.funil_id, v.status]
         .join(' ').toLowerCase().indexOf(q) >= 0;
     });
+  }
+  function htmlAfiliado(v){
+    if (!v || (!v.affiliate_code && !v.afiliado_nome)) return '—';
+    var nome = v.afiliado_nome || '';
+    var codigo = v.affiliate_code || '';
+    if (nome) {
+      return '<strong>' + esc(nome) + '</strong>' +
+        (codigo ? '<span class="muted">' + esc(codigo) + (v.afiliado_cadastrado ? '' : ' · não cadastrado') + '</span>' : '');
+    }
+    if (codigo) return '<strong>' + esc(codigo) + '</strong><span class="muted">não cadastrado</span>';
+    return '—';
   }
   function htmlTabelaVendas(lista){
     if (!lista || !lista.length) return '<div class="vazio-bloco">Nenhuma venda neste filtro.</div>';
     var rows = lista.map(function(v){
       return '<tr><td>' + dataTxt(v.criado_em) + '</td><td>' + esc(v.transaction_id || '') + '</td><td>' +
-        esc(v.funil_id || 'sem funil') + '</td><td>' + dinheiro(v.valor, v.moeda) + '</td><td>' +
-        esc(v.affiliate_code || '—') + '</td><td>' + esc(v.email_comprador || '—') + '</td><td>' +
+        esc(v.funil_id || 'sem funil') + '</td><td>' + dinheiro(v.valor, v.moeda) + '</td><td class="afiliado-cel">' +
+        htmlAfiliado(v) + '</td><td>' + esc(v.email_comprador || '—') + '</td><td>' +
         seloStatus(v.status) + '</td></tr>';
     }).join('');
     return '<table><thead><tr><th>Data</th><th>Transação</th><th>Funil</th><th>Valor</th><th>Afiliado</th><th>Comprador</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>';
@@ -566,7 +583,7 @@
     var filtrada = filtrarVendas(lista, filtro);
     var meta = fatiar(filtrada, id);
     var html = '<div class="barra filtros-tabela">' +
-      campoBusca(id + '-q', filtro.q, 'Transação, e-mail ou afiliado') +
+      campoBusca(id + '-q', filtro.q, 'Transação, comprador ou afiliado') +
       campoSelect(id + '-status', 'Status', filtro.status, opcoesStatusVenda());
     if (comFunil) html += campoSelect(id + '-funil', 'Funil', filtro.funil, opcoesFunil());
     html += '<button class="btn2" type="button" data-filtrar="' + id + '">Filtrar</button></div>';
@@ -953,6 +970,62 @@
     pintarAfiliados();
   }
 
+  function pintarRanking(){
+    var d = cache.ranking || {};
+    var f = filtros.ranking;
+    var lista = d.ranking || [];
+    var html = '<div class="kpis">' +
+      '<div class="card kpi destaque"><div class="rotulo">Afiliados no período</div><div class="num">' + (d.total || 0) + '</div></div>' +
+      '<div class="card kpi"><div class="rotulo">Vendas de afiliado</div><div class="num">' + (d.aprovadas_afiliado || 0) + '</div></div>' +
+      '<div class="card kpi"><div class="rotulo">Primeiro lugar</div><div class="num" style="font-size:20px">' + esc((lista[0] && (lista[0].nome || lista[0].email || (lista[0].codigos || [])[0])) || '—') + '</div></div>' +
+      '<div class="card kpi"><div class="rotulo">Vendas do líder</div><div class="num">' + ((lista[0] && lista[0].aprovadas) || 0) + '</div></div>' +
+      '</div>';
+    html += '<div class="card"><div class="card-topo"><h2>Ranking de afiliados</h2><span class="pill">' + lista.length + ' no período</span></div>';
+    html += '<div class="barra filtros-tabela">' +
+      campoBusca('ranking-q', f.q, 'Nome, e-mail ou PPA') +
+      '<button class="btn2" type="button" data-filtrar="ranking">Filtrar</button></div>';
+    if (!lista.length) html += '<div class="vazio-bloco">Nenhuma venda de afiliado neste período.</div>';
+    else {
+      html += '<table><thead><tr><th>#</th><th>Afiliado</th><th>PPA</th><th>Aprovadas</th><th>Receita</th><th>Reembolsos</th><th>Status</th></tr></thead><tbody>';
+      lista.forEach(function(a){
+        var busca = a.email || (a.codigos && a.codigos[0]) || a.nome || '';
+        html += '<tr class="linha-ranking" data-busca-venda="' + esc(busca) + '"><td>' + (a.posicao || '') + '</td><td class="afiliado-cel"><strong>' +
+          esc(a.nome || '—') + '</strong><span class="muted">' + esc(a.email || 'sem e-mail') + '</span></td><td>' +
+          esc((a.codigos || []).join(', ') || '—') + '</td><td>' + (a.aprovadas || 0) + '</td><td>' +
+          receitaTxt(a.receita_por_moeda) + '</td><td>' + ((a.reembolsos || 0) + (a.chargebacks || 0)) + '</td><td>' +
+          '<span class="selo ' + (a.removido ? 'erro' : (a.cadastrado ? 'ok' : '')) + '">' +
+          (a.removido ? 'encerrado' : (a.cadastrado ? 'ativo' : 'não cadastrado')) + '</span></td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    html += '</div>';
+    $('view').innerHTML = html;
+    var aplicar = function(){
+      filtros.ranking.q = $('ranking-q').value;
+      renderRanking();
+    };
+    $('ranking-q').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); aplicar(); } });
+    document.querySelectorAll('[data-filtrar="ranking"]').forEach(function(btn){ btn.onclick = aplicar; });
+    document.querySelectorAll('[data-busca-venda]').forEach(function(row){
+      row.onclick = function(){
+        filtros.vendas.q = row.getAttribute('data-busca-venda') || '';
+        filtros.vendas.status = '';
+        filtros.vendas.funil = '';
+        view = 'vendas';
+        gravarRota(false);
+        render();
+      };
+    });
+  }
+  async function renderRanking(){
+    $('olho').textContent = 'Operação';
+    $('titulo').textContent = 'Ranking de afiliados';
+    var url = '/admin/api/ranking-afiliados?' + queryPeriodo();
+    if (filtros.ranking.q) url += '&q=' + encodeURIComponent(filtros.ranking.q);
+    cache.ranking = await api(url);
+    pintarRanking();
+  }
+
   function pintarVendas(){
     var d = cache.vendas || {};
     $('view').innerHTML = '<div class="card"><div class="card-topo"><h2>Vendas do período</h2></div>' +
@@ -1035,6 +1108,7 @@
     try {
       if (view === 'funil') await renderFunil();
       else if (view === 'afiliados') await renderAfiliados();
+      else if (view === 'ranking') await renderRanking();
       else if (view === 'vendas') await renderVendas();
       else if (view === 'eventos') await renderEventos();
       else await renderResumo();

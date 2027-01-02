@@ -1,6 +1,12 @@
 'use strict';
 
 const { shortHash } = require('./uid');
+const pt = require('./mailer-pt');
+const { PT } = require('../catalogo/cashclub');
+
+function ehPt(funil) {
+  return String(funil || '') === PT;
+}
 
 function sitePublico() {
   const dominio = String(process.env.PUBLIC_SITE_URL || process.env.DOMINIO_CASH_CLUB_EN || 'cashclubai.com')
@@ -48,7 +54,8 @@ function accessEmailHtml(firstName) {
   </div></body></html>`;
 }
 
-async function sendAccessEmail(to, firstName) {
+async function sendAccessEmail(to, firstName, funil) {
+  if (ehPt(funil)) return sendEmail(to, '✅ Seu acesso ao Cash Club está liberado', pt.accessEmailHtml(firstName));
   return sendEmail(to, '✅ Your Cash Club access is ready', accessEmailHtml(firstName));
 }
 
@@ -56,6 +63,9 @@ function unsubUrl(email) {
   return sitePublico() + '/u?e=' + encodeURIComponent(email || '') + '&k=' + shortHash(String(email || '').toLowerCase());
 }
 
+function unsubUrlPara(email, funil) {
+  return ehPt(funil) ? pt.unsubUrlPt(email) : unsubUrl(email);
+}
 function layout({ title, intro, bullets, cta, ctaUrl, foot, badge, unsub }) {
   const SITE = sitePublico();
   const li = (bullets || []).map((b) => `<li style="margin:0 0 8px;color:#c8c8c8;font-size:14px;line-height:1.55">${b}</li>`).join('');
@@ -74,9 +84,9 @@ function layout({ title, intro, bullets, cta, ctaUrl, foot, badge, unsub }) {
   </div></body></html>`;
 }
 
-async function sendEmail(to, subject, html) {
+async function sendEmail(to, subject, html, de) {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM || 'Cash Club AI <access@gramcloud.site>';
+  const from = de || process.env.RESEND_FROM || 'Cash Club AI <access@gramcloud.site>';
   if (!key) return { sent: false, reason: 'resend_not_configured' };
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(to)) return { sent: false, reason: 'invalid_email' };
   try {
@@ -97,7 +107,8 @@ const hi = (n) => {
   return s ? `Hi ${s},` : 'Hi,';
 };
 
-function onboardingEmail(kind, name, ctx) {
+function onboardingEmail(kind, name, ctx, funil) {
+  if (ehPt(funil)) return pt.onboardingEmail(kind, name, ctx);
   const SITE = sitePublico();
   const c = ctx || {};
   const L = c.lessons || 0;
@@ -122,7 +133,8 @@ function onboardingEmail(kind, name, ctx) {
   return null;
 }
 
-function pocketReminderEmail(kind, name, ctx) {
+function pocketReminderEmail(kind, name, ctx, funil) {
+  if (ehPt(funil)) return pt.pocketReminderEmail(kind, name, ctx);
   const SITE = sitePublico();
   const c = ctx || {};
   if (c.deposit) {
@@ -134,7 +146,8 @@ function pocketReminderEmail(kind, name, ctx) {
   return { subject: 'Your AI is ready — activate your Pocket account', html: layout({ badge: 'Step 3', title: 'The last step: open your Pocket Option account', intro: `${hi(name)}<br>You watched the lessons and set your plan. The signals only make sense if you can trade them: open your broker account with the <b>same e-mail</b> you used at checkout and deposit at least <b>$50</b>.`, bullets: ['Create your account in 2 minutes', 'Use bonus code <b style="color:#a8ff16">50START</b> on your first deposit', 'Confirm the deposit in the app'], cta: 'Activate my Pocket account →', ctaUrl: `${SITE}/app/inicio.html#pocket` }) };
 }
 
-function accessReminderEmail(step, name) {
+function accessReminderEmail(step, name, funil) {
+  if (ehPt(funil)) return pt.accessReminderEmail(step, name);
   const APP_LOGIN = loginUrl();
   if (step === 1) return { subject: "Your Cash Club app is waiting — you haven't opened it yet", html: layout({ badge: 'Access ready', title: 'You paid, but your app is still closed', intro: `${hi(name)}<br>Your Cash Club account is active and the AI is already scanning the markets — but you haven't signed in yet. It takes 10 seconds: use the same e-mail you bought with, no password.`, bullets: ['AI signal engine — 3 engines, 9 live markets', '5 short lessons — zero to your first trade', 'Your $200 starting balance is waiting inside'], cta: 'Open my app →', ctaUrl: APP_LOGIN, foot: 'Sign in with the same e-mail you used at checkout.' }) };
   return { subject: 'Your AI is sitting idle — turn it on', html: layout({ badge: 'Reminder', title: "The AI is ready. You just haven't turned it on.", intro: `${hi(name)}<br>You bought Cash Club but still haven't opened the app. Every day you wait is a day the AI isn't working for you. Open it now — one minute to activate.`, cta: 'Activate my app →', ctaUrl: APP_LOGIN, foot: 'Same e-mail you used at checkout · no password needed.' }) };
@@ -155,7 +168,8 @@ const CHECKOUTS = {
   PPLQQR8KG: { name: 'Hub AI Eternal', url: 'https://go.centerpag.com/PPU38CQIEAS?upsell=true' },
 };
 
-function recoveryEmail(step, name, productCode, status, email) {
+function recoveryEmail(step, name, productCode, status, email, funil) {
+  if (ehPt(funil)) return pt.recoveryEmail(step, name, productCode, status, email);
   const SITE = sitePublico();
   const p = CHECKOUTS[String(productCode || '').toUpperCase()] || CHECKOUTS.PPU38CQIEA9;
   const declined = String(status) === '5';
@@ -171,7 +185,8 @@ function recoveryEmail(step, name, productCode, status, email) {
   return { subject: coupon ? `Last call — code ${coupon} inside` : 'Last call for your access', html: layout({ badge: 'Expires in 24h', title: coupon ? 'A discount to finish today' : 'Your price lock ends today', intro: `${hi(name)}<br>This is the last reminder about your <b>${p.name}</b> order. ${coupon ? 'We added a discount code for you:' : 'After today the current price is gone.'}`, bullets, cta: 'Finish now →', ctaUrl: url2, unsub: email }) };
 }
 
-function leadRecoveryEmail(step, name, email) {
+function leadRecoveryEmail(step, name, email, funil) {
+  if (ehPt(funil)) return pt.leadRecoveryEmail(step, name, email);
   const url = sitePublico() + '/r?src=leadrec' + step + '&email=' + encodeURIComponent(email || '');
   if (step === 1) return { subject: 'The AI is holding your free license', html: layout({ badge: 'Your free license', title: 'You started — the AI is holding your spot', intro: `${hi(name)}<br>You asked for access to the Cash Club AI but didn't finish. Your free license and $200 starting balance are still reserved. See what the AI found while you were away:`, bullets: ['3 AI engines (GPT, Gemini, Copilot) scanning 9 live markets', '~83% historical accuracy — it even tells you when NOT to trade', 'Start with as little as $50'], cta: 'See my reserved access →', ctaUrl: url, foot: '7-day money-back guarantee — zero risk.', unsub: email }) };
   if (step === 2) return { subject: 'Is the AI really worth it? (members answer)', html: layout({ badge: 'Still deciding?', title: 'The 3 questions everyone asks before starting', intro: `${hi(name)}<br>Most people hesitate for the same reasons — "is it a scam?", "do I need experience?", "what if I lose?". We answer all three, with real members' results. Watch the short presentation and decide for yourself.`, cta: 'Watch the presentation →', ctaUrl: url, foot: 'No experience needed · cancel anytime · 7-day guarantee.', unsub: email }) };

@@ -2,7 +2,8 @@
 
 const { temBanco, query } = require('../db/pool');
 const memoria = require('../catalogo/memoria');
-const { emailNorm } = require('../afiliados/store');
+const { emailNorm, mapaAfiliadosPorCodigo } = require('../afiliados/store');
+const { codigoAfiliadoDaVenda, dadosAfiliadoDaVenda } = require('../perfectpay/afiliado-venda');
 
 function inicioPeriodo(periodo) {
   const agora = new Date();
@@ -90,41 +91,124 @@ function redigir(obj) {
   return copia;
 }
 
+function fichaAfiliadoDaVenda(venda, mapa) {
+  const dados = dadosAfiliadoDaVenda(venda);
+  const codigo = dados.codigo || codigoAfiliadoDaVenda(venda);
+  if (!codigo) {
+    return {
+      affiliate_code: null,
+      afiliado_nome: '',
+      afiliado_email: '',
+      afiliado_cadastrado: false,
+      afiliado_removido: false,
+    };
+  }
+  const cadastro = mapa.get(codigo) || null;
+  return {
+    affiliate_code: codigo,
+    afiliado_nome: (cadastro && cadastro.nome) || dados.nome || '',
+    afiliado_email: (cadastro && cadastro.email) || dados.email || '',
+    afiliado_cadastrado: Boolean(cadastro),
+    afiliado_removido: Boolean(cadastro && cadastro.removido),
+  };
+}
+
+async function carregarVendasBrutas() {
+  if (!temBanco()) return [...memoria.vendas.values()];
+  const r = await query(
+    `SELECT transaction_id, status, valor, moeda, produto_codigo, plano_codigo,
+            email_comprador, nome_comprador, affiliate_code, src, funil_id, raw_json, criado_em
+     FROM vendas
+     ORDER BY criado_em DESC`
+  );
+  return r.rows;
+}
+
 async function listarVendas({ funilId, status, periodo, busca, de, ate }) {
   const intervalo = intervaloPeriodo({ periodo, de, ate });
-  let rows;
-  if (!temBanco()) {
-    rows = [...memoria.vendas.values()];
-  } else {
-    const r = await query('SELECT * FROM vendas ORDER BY criado_em DESC LIMIT 2000');
-    rows = r.rows;
-  }
+  const [rows, mapa] = await Promise.all([carregarVendasBrutas(), mapaAfiliadosPorCodigo()]);
   const q = String(busca || '').trim().toLowerCase();
   return rows
     .filter((v) => !funilId || v.funil_id === funilId)
     .filter((v) => !status || v.status === status)
     .filter((v) => noIntervalo(v.criado_em, intervalo))
+    .map((v) => {
+      const afiliado = fichaAfiliadoDaVenda(v, mapa);
+      return {
+        transaction_id: v.transaction_id,
+        status: v.status,
+        valor: Number(v.valor || 0),
+        moeda: v.moeda || 'USD',
+        produto_codigo: v.produto_codigo,
+        plano_codigo: v.plano_codigo,
+        email_comprador: v.email_comprador,
+        nome_comprador: v.nome_comprador,
+        funil_id: v.funil_id,
+        criado_em: v.criado_em,
+        ...afiliado,
+      };
+    })
     .filter((v) => {
       if (!q) return true;
-      return [v.transaction_id, v.email_comprador, v.affiliate_code, v.nome_comprador]
+      return [v.transaction_id, v.email_comprador, v.affiliate_code, v.nome_comprador, v.afiliado_nome, v.afiliado_email]
         .join(' ')
         .toLowerCase()
         .includes(q);
     })
-    .sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em))
-    .map((v) => ({
-      transaction_id: v.transaction_id,
-      status: v.status,
-      valor: Number(v.valor || 0),
-      moeda: v.moeda || 'USD',
-      produto_codigo: v.produto_codigo,
-      plano_codigo: v.plano_codigo,
-      email_comprador: v.email_comprador,
-      nome_comprador: v.nome_comprador,
-      affiliate_code: v.affiliate_code,
-      funil_id: v.funil_id,
-      criado_em: v.criado_em,
-    }));
+    .sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em));
+}
+
+function chaveRanking(venda) {
+  if (venda.afiliado_email) return 'email:' + venda.afiliado_email;
+  if (venda.affiliate_code) return 'codigo:' + venda.affiliate_code;
+  return '';
+}
+
+async function rankingAfiliados({ periodo, de, ate, busca } = {}) {
+  const vendas = await listarVendas({ periodo, de, ate });
+  const q = String(busca || '').trim().toLowerCase();
+  const grupos = new Map();
+  for (const venda of vendas) {
+    const chave = chaveRanking(venda);
+    if (!chave) continue;
+    const atual = grupos.get(chave) || {
+      chave,
+      nome: venda.afiliado_nome || '',
+      email: venda.afiliado_email || '',
+      cadastrado: Boolean(venda.afiliado_cadastrado),
+      removido: Boolean(venda.afiliado_removido),
+      codigos: new Set(),
+      aprovadas: 0,
+      reembolsos: 0,
+      chargebacks: 0,
+      receita_por_moeda: {},
+    };
+    if (venda.affiliate_code) atual.codigos.add(venda.affiliate_code);
+    if (!atual.nome && venda.afiliado_nome) atual.nome = venda.afiliado_nome;
+    if (!atual.email && venda.afiliado_email) atual.email = venda.afiliado_email;
+    atual.cadastrado = atual.cadastrado || Boolean(venda.afiliado_cadastrado);
+    atual.removido = atual.removido || Boolean(venda.afiliado_removido);
+    if (venda.status === 'approved') {
+      atual.aprovadas += 1;
+      const moeda = venda.moeda || 'USD';
+      atual.receita_por_moeda[moeda] = (atual.receita_por_moeda[moeda] || 0) + Number(venda.valor || 0);
+    } else if (venda.status === 'refunded') atual.reembolsos += 1;
+    else if (venda.status === 'chargeback') atual.chargebacks += 1;
+    grupos.set(chave, atual);
+  }
+  const lista = [...grupos.values()]
+    .map((item) => ({
+      ...item,
+      nome: item.nome || (item.cadastrado ? '' : 'Não cadastrado'),
+      codigos: [...item.codigos].sort(),
+    }))
+    .filter((item) => item.aprovadas || item.reembolsos || item.chargebacks)
+    .filter((item) => {
+      if (!q) return true;
+      return [item.nome, item.email, item.codigos.join(' ')].join(' ').toLowerCase().includes(q);
+    })
+    .sort((a, b) => b.aprovadas - a.aprovadas || b.reembolsos - a.reembolsos || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+  return lista.map((item, i) => ({ ...item, posicao: i + 1 }));
 }
 
 async function listarEventos({ funilId, periodo, nome, de, ate, busca }) {
@@ -256,6 +340,7 @@ async function webhookRecentes() {
 module.exports = {
   adminPorEmail,
   listarVendas,
+  rankingAfiliados,
   listarEventos,
   fichaEvento,
   metricas,

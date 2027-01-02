@@ -153,6 +153,29 @@ async function listarAfiliados() {
   return r.rows;
 }
 
+async function listarCodigosAfiliado() {
+  if (!temBanco()) return [...memoria.codigos.values()];
+  const r = await query('SELECT codigo, email, produto_id, ativo FROM afiliado_codigos');
+  return r.rows;
+}
+
+async function mapaAfiliadosPorCodigo() {
+  const [afiliados, codigos] = await Promise.all([listarAfiliados(), listarCodigosAfiliado()]);
+  const porEmail = new Map(afiliados.map((a) => [emailNorm(a.email), a]));
+  const mapa = new Map();
+  for (const row of codigos) {
+    const codigo = codigoNorm(row.codigo);
+    const pessoa = porEmail.get(emailNorm(row.email));
+    if (!codigo || !pessoa) continue;
+    mapa.set(codigo, {
+      email: emailNorm(pessoa.email),
+      nome: pessoa.nome || '',
+      removido: Boolean(pessoa.removido),
+    });
+  }
+  return mapa;
+}
+
 async function gravarCodigo({ codigo, email, produtoId }) {
   const c = codigoNorm(codigo);
   const e = emailNorm(email);
@@ -184,5 +207,7 @@ module.exports = {
   atualizarNome,
   criarAfiliado,
   listarAfiliados,
+  listarCodigosAfiliado,
+  mapaAfiliadosPorCodigo,
   gravarCodigo,
 };

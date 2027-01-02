@@ -184,6 +184,7 @@ CREATE TABLE IF NOT EXISTS cashclub_access_sent (
   email TEXT PRIMARY KEY,
   tx_id TEXT,
   value NUMERIC,
+  funil_id TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -200,6 +201,7 @@ CREATE TABLE IF NOT EXISTS cashclub_recovery (
   status TEXT,
   tx TEXT,
   name TEXT,
+  funil_id TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   email1_at TIMESTAMPTZ,
   email2_at TIMESTAMPTZ,
@@ -270,3 +272,19 @@ CREATE TABLE IF NOT EXISTS cashclub_referrals (
 );
 CREATE INDEX IF NOT EXISTS idx_cashclub_ref_code ON cashclub_referrals (code, status);
 CREATE INDEX IF NOT EXISTS idx_cashclub_ref_buyer ON cashclub_referrals (buyer_email, status);
+
+CREATE TABLE IF NOT EXISTS recuperacao (
+  email TEXT NOT NULL,
+  funil_id TEXT NOT NULL,
+
+  categoria TEXT NOT NULL,
+  status TEXT,
+  tx TEXT,
+  nome TEXT,
+  toques_enviados INT NOT NULL DEFAULT 0,
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  ultimo_envio_em TIMESTAMPTZ,
+  recuperada_em TIMESTAMPTZ,
+  PRIMARY KEY (email, funil_id, categoria)
+);
+CREATE INDEX IF NOT EXISTS idx_recuperacao_pendentes ON recuperacao (recuperada_em, funil_id, categoria);

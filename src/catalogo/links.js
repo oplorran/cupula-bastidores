@@ -35,9 +35,11 @@ function ehSlugZap(funil) {
 // resolve para o funil de entrada.
 function caminhosDoFunil(funil) {
   const id = funil && funil.id;
+  const ehCashClub = id === 'cash-club-en' || id === 'cash-club-pt';
+  const prefixoCash = id === 'cash-club-pt' ? '/cash-club-pt' : '';
   const up = (n) => {
     if (id === 'vireon-en') return `/up${n}.html`;
-    if (id === 'cash-club-en') return `/pay/up${n}`;
+    if (ehCashClub) return `${prefixoCash}/pay/up${n}`;
     if (id === 'credits-en') return `/credits/upsell/cu${n}/`;
     if (id === 'instagram-en') return `/instagram-en/upsell/up${n}/`;
     if (id === 'whatsapp-en') return `/whatsapp-en/upsell/up${n}/`;
@@ -46,8 +48,8 @@ function caminhosDoFunil(funil) {
   const thankyouCredits = '/credits/upsell/thankyou/';
   const thankyou = id === 'vireon-en'
     ? '/thanks.html'
-    : (id === 'cash-club-en'
-      ? '/app/login.html'
+    : (ehCashClub
+      ? `${prefixoCash}/app/login.html`
       : (id === 'credits-en'
         ? thankyouCredits
         : (id === 'instagram-en'
@@ -57,8 +59,8 @@ function caminhosDoFunil(funil) {
             : '/upsell/thankyou/'))));
   const backredirect = id === 'vireon-en'
     ? '/backredirect.html'
-    : (id === 'cash-club-en'
-      ? '/back'
+    : (ehCashClub
+      ? `${prefixoCash}/back`
       : (id === 'instagram-en'
         ? '/instagram-en/backredirect.html'
         : (id === 'whatsapp-en'
@@ -68,9 +70,9 @@ function caminhosDoFunil(funil) {
     ? '/instagram-en/index.html'
     : (id === 'whatsapp-en'
       ? '/whatsapp-en/light/phone.html'
-      : (id === 'cash-club-en' ? '/pv11' : (id === 'credits-en' ? '/credits/upsell/cu1/' : '/')));
+      : (ehCashClub ? `${prefixoCash}/pv11` : (id === 'credits-en' ? '/credits/upsell/cu1/' : '/')));
   const oferta = id === 'vireon-en' ? '/offer.html' : '';
-  return { entrada, oferta, up, thankyou, backredirect };
+  return { entrada, oferta, up, thankyou, backredirect, ehCashClub, prefixoCash };
 }
 
 function linkDoProduto(funil, produto) {
@@ -81,7 +83,7 @@ function linkDoProduto(funil, produto) {
   if (/^up[1-7]$/.test(plano)) return comCliente(comVersao(base, c.up(Number(plano.slice(2)))));
   if (/^cu[1-7]$/.test(plano)) return comCliente(comVersao(base, c.up(Number(plano.slice(2)))));
   if (plano === 'backredirect' || plano === 'discount') return comVersao(base, c.backredirect);
-  if (plano === 'vip') return comVersao(base, '/app/perfil');
+  if (plano === 'vip') return comVersao(base, c.ehCashClub ? `${c.prefixoCash}/app/perfil` : '/app/perfil');
   if (plano === 'essential' && c.oferta) return comVersao(base, c.oferta);
   if (tipo === 'front' || plano === 'complete' || plano === 'basic' || /^front\d+$/.test(plano)) {
     return comVersao(base, c.entrada);
@@ -104,8 +106,8 @@ function linksDoFunil(funil) {
     lista.push({ rotulo: 'Upsell ' + n, url: comCliente(comVersao(base, c.up(n))) });
   }
   lista.push({ rotulo: 'Obrigado', url: comVersao(base, c.thankyou) });
-  if (funil && funil.id === 'cash-club-en') {
-    lista.push({ rotulo: 'VIP', url: comVersao(base, '/app/perfil') });
+  if (c.ehCashClub) {
+    lista.push({ rotulo: 'VIP', url: comVersao(base, `${c.prefixoCash}/app/perfil`) });
   }
   return lista;
 }

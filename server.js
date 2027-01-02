@@ -40,6 +40,10 @@ app.use(async (req, res, next) => {
       const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
       return res.redirect('/app/inicio' + q);
     }
+    if (funil.id === 'cash-club-pt' && (req.path === '/app' || req.path === '/app/')) {
+      const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+      return res.redirect('/cash-club-pt/app/inicio' + q);
+    }
     if (req.path === prefix || req.path.startsWith(prefix + '/')) {
       return next();
     }
@@ -85,6 +89,11 @@ app.get(['/cash-club-en/r', '/cash-club-en/r/'], (_req, res) => {
 function servirArquivoFunil(arquivo) {
   return (_req, res) => {
     res.sendFile(path.join(PUBLIC, 'funis/cash-club-en', arquivo));
+  };
+}
+function servirArquivoFunilPt(arquivo) {
+  return (_req, res) => {
+    res.sendFile(path.join(PUBLIC, 'funis/cash-club-pt', arquivo));
   };
 }
 app.get(['/pv11', '/pv11/', '/cash-club-en/pv11', '/cash-club-en/pv11/'], servirArquivoFunil('pv11/index.html'));
@@ -158,6 +167,82 @@ app.get(['/cash-club-en/app', '/cash-club-en/app/'], (req, res) => {
   });
 });
 app.use('/cash-club-en', express.static(path.join(PUBLIC, 'funis/cash-club-en'), { setHeaders: semCache }));
+
+/* ── Cash Club PT (funil irmão) ── */
+app.get(['/cash-club-pt', '/cash-club-pt/'], (req, res) => {
+  const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  res.redirect('/cash-club-pt/pv11/index.html' + q);
+});
+app.get(['/cash-club-pt/hotwt/:step', '/cash-club-pt/hotwt/:step/'], (req, res) => {
+  const passo = String(req.params.step || '').toLowerCase();
+  const arquivo = ['up1', 'up2', 'up3', 'up3a'].includes(passo) ? passo : 'up1';
+  const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  if (!req.path.endsWith('/')) {
+    return res.redirect('/cash-club-pt/hotwt/' + arquivo + '/' + q);
+  }
+  res.sendFile(path.join(PUBLIC, 'funis/cash-club-pt/hotwt', arquivo, 'index.html'));
+});
+app.get(['/cash-club-pt/pv11', '/cash-club-pt/pv11/'], servirArquivoFunilPt('pv11/index.html'));
+app.get(['/cash-club-pt/pv11/trading', '/cash-club-pt/pv11/trading.html'], servirArquivoFunilPt('pv11/trading.html'));
+app.get(['/cash-club-pt/pv11/vsl', '/cash-club-pt/pv11/vsl.html'], servirArquivoFunilPt('pv11/vsl.html'));
+app.get(['/cash-club-pt/pv11/withdraw', '/cash-club-pt/pv11/withdraw.html'], servirArquivoFunilPt('pv11/withdraw.html'));
+['up1', 'up2', 'up3'].forEach((passo) => {
+  app.get(['/cash-club-pt/pay/' + passo, '/cash-club-pt/pay/' + passo + '/'], servirArquivoFunilPt('pay/' + passo + '/index.html'));
+});
+app.get(['/cash-club-pt/r', '/cash-club-pt/r/'], servirArquivoFunilPt('r/index.html'));
+app.get(['/cash-club-pt/back', '/cash-club-pt/back/'], servirArquivoFunilPt('back.html'));
+app.get(['/cash-club-pt/app/sw.js'], (_req, res) => {
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.set('Service-Worker-Allowed', '/cash-club-pt/');
+  res.type('application/javascript');
+  res.sendFile(path.join(PUBLIC, 'funis/cash-club-pt/sw.js'));
+});
+app.get('/cash-club-pt/sw.js', (_req, res) => {
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.set('Service-Worker-Allowed', '/cash-club-pt/');
+  res.type('application/javascript');
+  res.sendFile(path.join(PUBLIC, 'funis/cash-club-pt/sw.js'));
+});
+app.get('/cash-club-pt/manifest.webmanifest', (_req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.type('application/manifest+json');
+  res.json(manifestCashClubPt(false));
+});
+function manifestCashClubPt(producao) {
+  return {
+    name: 'Cash Club',
+    short_name: 'Cash Club',
+    description: 'Seu app de trading com IA: aulas, acelerador e sinais.',
+    id: producao ? '/cash-club-pt/app/inicio' : '/cash-club-pt/app/inicio.html',
+    start_url: producao ? '/cash-club-pt/app/inicio' : '/cash-club-pt/app/inicio.html',
+    scope: producao ? '/cash-club-pt/app/' : '/cash-club-pt/',
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#090909',
+    theme_color: '#090909',
+    lang: 'pt-BR',
+    icons: [
+      { src: '/cash-club-pt/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/cash-club-pt/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/cash-club-pt/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  };
+}
+app.get(['/cash-club-pt/app/manifest.webmanifest'], (_req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.type('application/manifest+json');
+  res.json(manifestCashClubPt(true));
+});
+app.get(['/cash-club-pt/app', '/cash-club-pt/app/'], (req, res) => {
+  const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  res.redirect('/cash-club-pt/app/inicio' + q);
+});
+['login', 'inicio', 'trade', 'perfil', 'ranking', 'accelerator'].forEach((nome) => {
+  app.get(['/cash-club-pt/app/' + nome + '.html', '/cash-club-pt/app/' + nome, '/cash-club-pt/app/' + nome + '/'], (_req, res) => {
+    res.sendFile(path.join(PUBLIC, 'funis/cash-club-pt/app', nome + '.html'));
+  });
+});
+app.use('/cash-club-pt', express.static(path.join(PUBLIC, 'funis/cash-club-pt'), { setHeaders: semCache }));
 
 app.get('/', (_req, res) => {
   res.redirect('/afiliados');

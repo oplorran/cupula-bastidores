@@ -268,22 +268,24 @@ async function contarSeedAntigo() {
 
 async function nomeDoUid(uid) {
   if (isSeed(uid)) return seedName(uid);
+  const ehCash = (f) => f === 'cash-club-en' || f === 'cash-club-pt';
   if (!temBanco()) {
     const hit = memoria.sinais.find((s) => s.uid === uid && s.email);
     if (hit && hit.email) {
-      const membro = await membroPorEmail(hit.email, 'cash-club-en');
+      const membro = (await membroPorEmail(hit.email, 'cash-club-en'))
+        || (await membroPorEmail(hit.email, 'cash-club-pt'));
       return publicName(membro && membro.nome);
     }
     for (const m of memoria.membros.values()) {
-      if (m.funil_id === 'cash-club-en' && uidDoEmail(m.email) === uid) return publicName(m.nome);
+      if (ehCash(m.funil_id) && uidDoEmail(m.email) === uid) return publicName(m.nome);
     }
-    return 'Member';
+    return 'Membro';
   }
   const r = await query(
-    `SELECT email, nome FROM membros WHERE funil_id = 'cash-club-en' AND status = 'ativo'`
+    `SELECT email, nome FROM membros WHERE funil_id IN ('cash-club-en', 'cash-club-pt') AND status = 'ativo'`
   );
   const hit = r.rows.find((row) => uidDoEmail(row.email) === uid);
-  return hit ? publicName(hit.nome) : 'Member';
+  return hit ? publicName(hit.nome) : 'Membro';
 }
 
 async function nomesPara(uids) {

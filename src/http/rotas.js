@@ -43,6 +43,8 @@ const {
 } = require('../membros/store');
 const { conteudoVireon } = require('../funis/vireon-conteudo');
 const { conteudoCashClub } = require('../funis/cashclub-conteudo');
+const { conteudoCashClubPt } = require('../funis/cashclub-conteudo-pt');
+const { ehCashClub } = require('../catalogo/cashclub');
 const { shortHash } = require('../email/uid');
 const { suprimirEmail } = require('../email/store');
 const { montarRotasCashClub } = require('./rotas-cashclub');
@@ -208,6 +210,16 @@ function montarRotas(app) {
       lead_nome: body.nome,
       lead_telefone: body.telefone,
     });
+    try {
+      const email = String(body.email || '').trim().toLowerCase();
+      const funilId = funil ? funil.id : body.funil_id;
+      if (email && funilId && !ehCashClub(funilId)) {
+        const recStore = require('../email/recuperacao-store');
+        await recStore.enfileirar({ email, funilId, categoria: 'funnel_abandon', status: null, tx: null, nome: body.nome || null });
+      }
+    } catch (e) {
+      console.error('[recuperacao] lead', e.message);
+    }
     res.json({ ok: true });
   });
 
@@ -410,7 +422,7 @@ function montarRotas(app) {
     const funil = await resolverFunil(req);
     const email = emailMembro(req.body && req.body.email);
     const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
-    if (!funil || (funil.id !== 'vireon-en' && funil.id !== 'cash-club-en')) {
+    if (!funil || (funil.id !== 'vireon-en' && !ehCashClub(funil.id))) {
       return res.status(404).json({ error: 'funil_nao_encontrado' });
     }
     if (bloqueado(ip, email || 'membro')) {
@@ -429,7 +441,7 @@ function montarRotas(app) {
       nome: venda.nome_comprador,
       vendaId: venda.transaction_id,
     });
-    if (funil.id === 'cash-club-en') {
+    if (ehCashClub(funil.id)) {
       const atual = await lerProgresso(email, funil.id);
       const login = (atual && atual.login) || {};
       await gravarProgresso(email, funil.id, 'login', {
@@ -450,7 +462,7 @@ function montarRotas(app) {
   });
 
   app.get('/api/membro/eu', exigirMembro, async (req, res) => {
-    if (req.membro.funil_id === 'cash-club-en') await tocarStreak(req.membro.email, req.membro.funil_id);
+    if (ehCashClub(req.membro.funil_id)) await tocarStreak(req.membro.email, req.membro.funil_id);
     const progresso = await lerProgresso(req.membro.email, req.membro.funil_id);
     const streak = (progresso && progresso.streak) || {};
     res.json({
@@ -469,6 +481,7 @@ function montarRotas(app) {
 
   app.get('/api/membro/conteudo', exigirMembro, async (req, res) => {
     if (req.membro.funil_id === 'vireon-en') return res.json(conteudoVireon());
+    if (req.membro.funil_id === 'cash-club-pt') return res.json(conteudoCashClubPt(Boolean(req.membro.vip)));
     if (req.membro.funil_id === 'cash-club-en') return res.json(conteudoCashClub(Boolean(req.membro.vip)));
     return res.status(404).json({ error: 'conteudo_nao_encontrado' });
   });
@@ -487,7 +500,7 @@ function montarRotas(app) {
     res.sendFile(path.join(__dirname, '../../public/afiliados/index.html'));
   });
 
-  app.get(['/u', '/cash-club-en/u'], async (req, res) => {
+  app.get(['/u', '/cash-club-en/u', '/cash-club-pt/u'], async (req, res) => {
     const email = String(req.query.e || '').trim().toLowerCase();
     const k = String(req.query.k || '');
     const ok = !!email && k === shortHash(email);

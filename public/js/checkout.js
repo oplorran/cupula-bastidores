@@ -85,7 +85,9 @@
     var cash = path.match(/^(.*\/pay\/)up([1-3])(?:\/|$)/);
     if (cash) {
       var nc = Number(cash[2]);
-      return nc >= 3 ? '/cash-club-en/app/login.html' : cash[1] + 'up' + (nc + 1) + '/';
+      var ehPt = path.indexOf('/cash-club-pt/') === 0;
+      if (nc >= 3) return ehPt ? '/cash-club-pt/app/login' : '/cash-club-en/app/login.html';
+      return cash[1] + 'up' + (nc + 1) + '/';
     }
     var credits = path.match(/^(.*\/credits\/upsell\/)cu([1-7])(?:\/|$)/);
     if (credits) {

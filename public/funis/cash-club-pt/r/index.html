@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sua licença grátis de IA ainda está reservada — Cash Club</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#090909;--surface:#101010;--surface-2:#161616;--line:rgba(255,255,255,.08);
+    --accent:#a8ff16;--accent-dim:rgba(168,255,22,.12);--accent-line:rgba(168,255,22,.22);
+    --text:#f2f2f2;--muted:#8a8a8a;--muted-2:#666;--danger:#ff6b6b;
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:84px}
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  em{color:#dcdcdc;font-style:normal;font-weight:600}
+
+  /* Header */
+  .header{position:sticky;top:0;z-index:50;background:rgba(9,9,9,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .header-in{max-width:680px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.02rem;color:#fff}
+  .logo-icon{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--accent);color:#090909;font-weight:900;font-size:1.05rem}
+  .header-tag{font-size:.72rem;color:var(--muted);letter-spacing:.02em}
+
+  /* Hero */
+  .hero{padding:32px 0 6px;text-align:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent-dim);border:1px solid var(--accent-line);border-radius:999px;padding:6px 16px;font-size:.74rem;font-weight:700;color:var(--accent);margin-bottom:18px;letter-spacing:.04em;text-transform:uppercase}
+  .badge-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+  h1{font-size:clamp(1.6rem,5.6vw,2.4rem);font-weight:800;color:#fff;line-height:1.16;letter-spacing:-.02em;margin-bottom:14px}
+  h1 .hl{color:var(--accent)}
+  .lead{font-size:1.04rem;color:var(--muted);max-width:32rem;margin:0 auto 20px}
+
+  /* Video */
+  .player-wrap{border-radius:18px;border:1px solid #2a2a2a;background:#0d0d0d;overflow:hidden;margin:18px 0 10px;box-shadow:0 0 0 1px rgba(168,255,22,.06),0 20px 60px -30px rgba(168,255,22,.4)}
+  .player-inner{position:relative;width:100%}
+  .player-loading{display:flex;align-items:center;justify-content:center;gap:9px;padding:14px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:#666}
+  .player-loading .d{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+  .watchers{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);margin-bottom:14px}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 0 rgba(255,77,77,.6);animation:live 1.5s ease-out infinite}
+  @keyframes live{0%{box-shadow:0 0 0 0 rgba(255,77,77,.6)}100%{box-shadow:0 0 0 9px rgba(255,77,77,0)}}
+
+  /* Authority strip */
+  .auth{margin:6px 0 2px}
+  .auth-label{text-align:center;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-bottom:14px}
+  .engines{display:flex;justify-content:center;gap:10px;margin-bottom:16px}
+  .engine{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:.84rem;font-weight:600;color:#ddd}
+  .engine svg{flex-shrink:0}
+  .logos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 22px;opacity:.5;filter:grayscale(1)}
+  .logos svg{width:22px;height:22px;color:#cfcfcf}
+
+  /* Section */
+  section{padding:30px 0}
+  .eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);text-align:center;margin-bottom:10px}
+  h2{font-size:clamp(1.3rem,4.5vw,1.8rem);font-weight:800;color:#fff;text-align:center;line-height:1.25;letter-spacing:-.01em;margin-bottom:24px}
+
+  /* Elon authority card */
+  .elon{background:linear-gradient(180deg,var(--surface),#0c0c0c);border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden}
+  .elon-media{aspect-ratio:16/10;background:radial-gradient(120% 120% at 70% 20%,rgba(168,255,22,.14),transparent 60%),linear-gradient(160deg,#1a1a1a,#0c0c0c);display:flex;align-items:flex-end;justify-content:flex-start;position:relative}
+  .elon-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .elon-media .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#2f2f2f;font-size:3rem;font-weight:900;letter-spacing:.1em}
+  .elon-cap{position:relative;z-index:2;padding:14px 16px;background:linear-gradient(0deg,rgba(9,9,9,.92),transparent);width:100%;font-size:.72rem;color:var(--muted);letter-spacing:.02em}
+  .elon-body{padding:20px 22px 24px}
+  .elon-quote{font-size:1.1rem;font-weight:600;color:#fff;line-height:1.4;margin-bottom:12px}
+  .elon-quote::before{content:'“';color:var(--accent);font-size:1.4rem;font-weight:800;margin-right:2px}
+  .elon-name{font-size:.86rem;color:var(--muted)}
+  .elon-name b{color:#e8e8e8}
+
+  /* Steps */
+  .steps{display:flex;flex-direction:column;gap:12px}
+  .step{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .step-n{flex-shrink:0;width:34px;height:34px;border-radius:9px;background:var(--accent-dim);border:1px solid var(--accent-line);color:var(--accent);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+  .step h3{font-size:1.02rem;color:#fff;margin-bottom:3px}
+  .step p{font-size:.9rem;color:var(--muted)}
+
+  /* Testimonials */
+  .tgrid{display:flex;flex-direction:column;gap:12px}
+  .tcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .tcard-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .tcard-top img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+  .tcard-name{font-weight:700;color:#fff;font-size:.93rem}
+  .tcard-meta{font-size:.74rem;color:var(--muted)}
+  .tcard-stars{color:var(--accent);font-size:.8rem;letter-spacing:2px;margin-left:auto}
+  .tcard p{font-size:.9rem;color:#cfcfcf}
+
+  /* Value stack */
+  .stack{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 20px;margin-bottom:22px}
+  .stack-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+  .stack-row:last-child{border-bottom:none}
+  .stack-row .it{color:#ddd}.stack-row .it b{color:#fff}
+  .stack-row .vl{color:var(--muted-2);text-decoration:line-through;flex-shrink:0;font-variant-numeric:tabular-nums}
+  .stack-total{display:flex;justify-content:space-between;align-items:center;padding:16px 0 6px;font-size:1rem;color:#fff;font-weight:700}
+  .stack-total .big{color:var(--accent)}
+
+  /* Objections */
+  .faq{display:flex;flex-direction:column;gap:10px}
+  .q{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .q summary{list-style:none;cursor:pointer;padding:16px 18px;font-weight:700;color:#fff;font-size:.98rem;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .q summary::-webkit-details-marker{display:none}
+  .q summary::after{content:'+';color:var(--accent);font-size:1.3rem;font-weight:700;flex-shrink:0;transition:transform .2s}
+  .q[open] summary::after{transform:rotate(45deg)}
+  .q .a{padding:0 18px 16px;color:var(--muted);font-size:.92rem}
+
+  /* Offer */
+  .offer{background:linear-gradient(180deg,rgba(168,255,22,.07),rgba(168,255,22,.02));border:1px solid var(--accent-line);border-radius:20px;padding:30px 24px;text-align:center}
+  .offer h2{margin-bottom:8px}
+  .offer .sub{color:var(--muted);font-size:.95rem;margin-bottom:22px}
+  .incl{text-align:left;max-width:22rem;margin:0 auto 22px;display:flex;flex-direction:column;gap:11px}
+  .incl li{display:flex;gap:11px;align-items:flex-start;font-size:.94rem;color:#dcdcdc;list-style:none}
+  .incl li::before{content:'✓';flex-shrink:0;width:21px;height:21px;border-radius:50%;background:var(--accent-dim);color:var(--accent);font-weight:800;font-size:.78rem;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .price{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-bottom:4px}
+  .price .now{font-size:2.7rem;font-weight:800;color:#fff;line-height:1}
+  .price .was{font-size:1.1rem;color:var(--muted-2);text-decoration:line-through}
+  .price-note{font-size:.8rem;color:var(--muted);margin-bottom:18px}
+
+  .scarce{display:inline-flex;align-items:center;gap:8px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);color:#ffb4b4;border-radius:999px;padding:7px 16px;font-size:.8rem;font-weight:600;margin-bottom:20px}
+  .scarce b{color:#fff;font-variant-numeric:tabular-nums}
+
+  /* CTA */
+  .cta{display:block;width:100%;max-width:26rem;margin:0 auto;padding:17px;border-radius:12px;background:var(--accent);color:#090909;font-weight:800;font-size:1.08rem;text-align:center;cursor:pointer;border:none;position:relative;overflow:hidden;transition:transform .12s,opacity .2s}
+  .cta:active{transform:scale(.98)}
+  .cta::after{content:'';position:absolute;inset:0;box-shadow:0 0 22px rgba(168,255,22,.4);border-radius:12px;animation:glow 2.2s ease-in-out infinite;pointer-events:none}
+  @keyframes glow{0%,100%{opacity:.5}50%{opacity:1}}
+  .cta-sub{font-size:.8rem;color:var(--muted);margin-top:12px}
+  .guarantee{font-size:.82rem;color:var(--muted);margin-top:14px}
+
+  /* Sticky mobile bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(12,12,12,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .bar-in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .bar-price{flex-shrink:0}
+  .bar-price .n{font-size:1.15rem;font-weight:800;color:#fff;line-height:1}
+  .bar-price .w{font-size:.72rem;color:var(--muted-2);text-decoration:line-through}
+  .bar .cta{margin:0;flex:1;padding:14px;font-size:1rem}
+
+  .trust{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:26px 0 8px;font-size:.8rem;color:var(--muted)}
+  .trust span{display:inline-flex;align-items:center;gap:6px}
+  .trust .ic{color:var(--accent)}
+  .disc{border-top:1px solid var(--line);margin-top:28px;padding:24px 0 10px;font-size:.72rem;color:var(--muted-2);line-height:1.6;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-in">
+    <div class="logo"><span class="logo-icon">$</span> Cash Club</div>
+    <span class="header-tag">Assistente de Trading com IA</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="badge"><span class="badge-dot"></span> Sua licença grátis ainda está reservada</span>
+    <h1>Você ganhou uma licença grátis da IA criada por<br><span class="hl">OpenAI, Google &amp; Microsoft</span> — e seus <span class="hl">US$ 200</span> ainda estão esperando.</h1>
+    <p class="lead">Você começou a ativar a IA do Cash Club mas não terminou. Seu saldo e sua licença estão reservados — assista à apresentação curta e ligue agora.</p>
+
+    <div class="watchers"><span class="live-dot"></span><span id="watcherCount">1.243 assistindo agora</span></div>
+
+    <div class="player-wrap">
+      <div class="player-inner" id="playerHost"></div>
+      <div class="player-loading" id="playerLoading"><span class="d"></span> Carregando sua apresentação…</div>
+    </div>
+
+    <a class="cta" data-checkout href="#offer">Reativar minha licença grátis →</a>
+    <p class="cta-sub">Leva ~15 minutos para ativar · comece com apenas US$ 50</p>
+  </div>
+
+  <!-- AUTHORITY -->
+  <section class="auth">
+    <p class="auth-label">Funciona com os motores em que você já confia</p>
+    <div class="engines">
+      <span class="engine"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10A37F" stroke-width="1.7"><rect x="7.4" y="2.6" width="9.2" height="18.8" rx="4.6" transform="rotate(0 12 12)"/><rect x="7.4" y="2.6" width="9.2" height="18.8" rx="4.6" transform="rotate(60 12 12)"/><rect x="7.4" y="2.6" width="9.2" height="18.8" rx="4.6" transform="rotate(120 12 12)"/></svg> GPT</span>
+      <span class="engine"><svg width="16" height="16" viewBox="0 0 24 24" fill="#4285F4"><path d="M12 10.2v3.6h5.1c-.2 1.2-1.5 3.6-5.1 3.6a6 6 0 1 1 0-12c1.7 0 2.9.7 3.6 1.4l2.4-2.3C16.4 2.9 14.4 2 12 2a10 10 0 1 0 0 20c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.3-.2-1.8z"/></svg> Gemini</span>
+      <span class="engine"><svg width="15" height="15" viewBox="0 0 24 24" fill="#36BEF6"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg> Copilot</span>
+    </div>
+    <div class="logos">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.362l2.475-3.026s3.27.258 7.113 1.906L19.86 5.498c-2.123-.826-4.178-1.082-5.166-1.17L12 8.19 9.306 4.33c-.988.087-3.043.343-5.166 1.17L2.412 4.242c3.843-1.648 7.113-1.906 7.113-1.906L12 5.362zM12 8.19S8.837 21.75 2.1 23.616c0 0 3.028-1.834 6.63-7.698L12 8.19zm0 0s3.163 13.56 9.9 15.426c0 0-3.028-1.834-6.63-7.698L12 8.19z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.3.8-.7 0-1.7-.8-2.9-.8C7.4 7.6 6 8.5 5.2 9.9c-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7s1.7.7 2.9.7c1.2 0 2-1 2.7-2 .9-1.2 1.2-2.4 1.3-2.5-.1 0-2.3-.9-2.3-3.4zM14.3 6c.6-.7 1-1.8.9-2.8-.9 0-2 .6-2.6 1.3-.6.6-1.1 1.7-.9 2.7 1 .1 2-.5 2.6-1.2z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 6C4.4 6 2 10 2 14c0 2.4.8 4 2.4 4 1.6 0 2.7-1.4 4-3.7l1.4-2.4c.3-.5.6-1 .9-1.5-.5-.8-1-1.5-1.4-2C8 6.5 7.4 6 6.6 6zm10.8 0c-.8 0-1.4.5-2.7 2.4-.4.5-.9 1.2-1.4 2 .3.5.6 1 .9 1.5l1.4 2.4c1.3 2.3 2.4 3.7 4 3.7 1.6 0 2.4-1.6 2.4-4 0-4-2.4-8-4.6-8z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.398 0v.006c3.028 8.556 5.37 15.175 8.348 23.596 2.344.058 4.85.398 4.854.398-2.8-7.924-5.923-16.747-8.487-24zM14.6 0v11.082L18.796 24c.045-.007 2.372-.428 4.854-.398C19.57 12.818 14.6 0 14.6 0zM5.398 0S.35 0 .35 0v24c2.507-.06 4.878-.413 4.878-.413V14.65L14.6 24V0H5.398z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.958 10.09c0 1.232.029 2.256-.591 3.351-.502.891-1.301 1.44-2.186 1.44-1.214 0-1.922-.924-1.922-2.292 0-2.692 2.415-3.182 4.7-3.182v.683zm3.186 7.705a.66.66 0 0 1-.753.077c-1.06-.879-1.247-1.287-1.826-2.126-1.748 1.783-2.983 2.315-5.246 2.315C6.734 18.061 5 16.511 5 13.78c0-2.126 1.153-3.572 2.794-4.279 1.422-.622 3.41-.733 4.93-.905v-.338c0-.622.047-1.355-.317-1.891-.317-.477-.925-.673-1.459-.673-1.004 0-1.885.516-2.104 1.581-.047.236-.221.47-.459.481L6.3 7.47c-.216-.047-.459-.219-.396-.54C6.588 3.675 9.498 3 11.653 3c1.095 0 2.526.291 3.39 1.122 1.095 1.027.99 2.396.99 3.886v3.52c0 1.06.44 1.526.853 2.1.147.206.18.453-.01.606-.474.396-1.322 1.133-1.788 1.546l.057.015z"/></svg>
+    </div>
+  </section>
+
+  <!-- ELON AUTHORITY -->
+  <section>
+    <p class="eyebrow">Por que o momento importa</p>
+    <h2>A onda da IA em que os maiores nomes apostaram</h2>
+    <div class="elon">
+      <div class="elon-media">
+        <img src="/cash-club-pt/img/elon.jpg" alt="" onerror="this.remove();var p=document.getElementById('elonPh');if(p)p.style.display='flex'">
+        <div class="ph" id="elonPh" style="display:none">IA</div>
+        <div class="elon-cap">Da apresentação do Cash Club</div>
+      </div>
+      <div class="elon-body">
+        <p class="elon-quote">A IA vai ser o maior evento de criação de riqueza da história — quem adotar cedo é quem vence.</p>
+        <p class="elon-name"><b>Elon Musk</b> · fundador da Tesla e cofundador da OpenAI — sobre a revolução da IA</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section>
+    <p class="eyebrow">Como funciona</p>
+    <h2>Você não lê gráficos.<br>A IA faz — e diz o que fazer.</h2>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div><h3>A IA analisa para você</h3><p>Três motores (GPT, Gemini, Copilot) leem 9 mercados em tempo real — os mesmos setups que mesas profissionais esperam, encontrados em segundos.</p></div></div>
+      <div class="step"><div class="step-n">2</div><div><h3>Você recebe um sinal claro</h3><p>COMPRA ou VENDA com pontuação de confiança e uma janela de 60 segundos. Com ~83% de precisão histórica, ela até avisa quando <em>não</em> operar.</p></div></div>
+      <div class="step"><div class="step-n">3</div><div><h3>Você opera em segundos</h3><p>Um toque na sua corretora. Comece com apenas US$ 50 e mantenha o controle total de cada operação.</p></div></div>
+    </div>
+  </section>
+
+  <!-- SOCIAL PROOF -->
+  <section>
+    <p class="eyebrow">De membros que concluíram a ativação</p>
+    <h2>Pessoas reais. O mesmo ponto de partida que você.</h2>
+    <div class="tgrid">
+      <div class="tcard">
+        <div class="tcard-top"><img src="/cash-club-pt/depoimentos/pessoa-01.jpg" alt=""><div><div class="tcard-name">David Reynolds</div><div class="tcard-meta">Membro · 16 dias</div></div><div class="tcard-stars">★★★★★</div></div>
+        <p>"Eu estava 3 meses atrasado no aluguel, quase despejado. Assisti isso às 2h da manhã, no desespero. 16 dias depois, todas as contas estão pagas e ainda sobrou dinheiro. Sem exagero."</p>
+      </div>
+      <div class="tcard">
+        <div class="tcard-top"><img src="/cash-club-pt/depoimentos/pessoa-11.jpg" alt=""><div><div class="tcard-name">Robert Mitchell</div><div class="tcard-meta">Membro · 61 anos</div></div><div class="tcard-stars">★★★★★</div></div>
+        <p>"Sempre tive medo dessas coisas de internet. Meu neto configurou em 5 minutos. O melhor é que a IA opera sozinha — estou complementando minha aposentadoria com quase US$ 2.000 por semana."</p>
+      </div>
+      <div class="tcard">
+        <div class="tcard-top"><img src="/cash-club-pt/depoimentos/pessoa-06.jpg" alt=""><div><div class="tcard-name">Jennifer Brooks</div><div class="tcard-meta">Membro · 3 semanas</div></div><div class="tcard-stars">★★★★★</div></div>
+        <p>"Achava que era para quem entende de mercado, mas a IA faz tudo sozinha. Ontem paguei a mensalidade dos meus filhos que estava 2 meses atrasada."</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OBJECTIONS -->
+  <section>
+    <p class="eyebrow">Respostas diretas</p>
+    <h2>As perguntas que você provavelmente está fazendo</h2>
+    <div class="faq">
+      <details class="q" open><summary>Isso é de verdade ou mais um esquema de "ficar rico rápido"?</summary><div class="a">Sem exagero. O Cash Club é um assistente de IA que analisa mercados e te dá sinais, além de aulas para você entender o que está fazendo. Você mantém o controle de cada operação e ninguém mexe no seu dinheiro.</div></details>
+      <details class="q"><summary>Preciso de experiência?</summary><div class="a">Não. A maioria dos membros começa do zero. Cinco aulas curtas (~20 minutos no total) te guiam por tudo, e a IA te entrega a decisão para você nunca ficar olhando um gráfico sozinho.</div></details>
+      <details class="q"><summary>E se eu perder dinheiro?</summary><div class="a">O trading envolve risco e nenhuma IA acerta sempre — quem promete isso está mentindo. Por isso o sistema é construído em torno de gestão de risco: ele diz quanto arriscar e quando ficar de fora. Comece pequeno e aumente só o que funciona.</div></details>
+      <details class="q"><summary>Quanto preciso para começar?</summary><div class="a">Você pode começar com apenas US$ 50 na sua conta de corretora. A ideia é aprender o sistema primeiro com um valor pequeno e controlado.</div></details>
+      <details class="q"><summary>É mesmo um pagamento único de US$ 27?</summary><div class="a">Sim — um pagamento pela licença, pelas aulas e pelo motor de sinais de IA. Sem armadilhas de assinatura, com garantia de 7 dias.</div></details>
+    </div>
+  </section>
+
+  <!-- OFFER -->
+  <section id="offer">
+    <div class="offer">
+      <p class="eyebrow">Sua licença reservada</p>
+      <h2>Ligue a IA hoje</h2>
+      <p class="sub">Aqui está tudo que está reservado na sua conta:</p>
+
+      <div class="stack">
+        <div class="stack-row"><span class="it"><b>Motor de sinais de IA</b> — 3 motores, 9 mercados, entradas de 60s</span><span class="vl">$197</span></div>
+        <div class="stack-row"><span class="it"><b>5 aulas de ativação</b> — do zero à primeira operação</span><span class="vl">$67</span></div>
+        <div class="stack-row"><span class="it"><b>Planejador de metas</b> — sua meta &amp; capital inicial</span><span class="vl">$33</span></div>
+        <div class="stack-row"><span class="it"><b>Ranking de membros &amp; comunidade ao vivo</b></span><span class="vl">incluído</span></div>
+        <div class="stack-total"><span>Valor total</span><span><span class="vl" style="font-size:1.1rem">$297</span></span></div>
+      </div>
+
+      <div class="scarce">🔒 Sua licença está reservada por <b id="cd">24:00:00</b></div>
+      <div class="price"><span class="now">$27</span><span class="was">$97</span></div>
+      <p class="price-note">Pagamento único · não é assinatura · acesso imediato</p>
+      <a class="cta" data-checkout href="https://go.centerpag.com/PPU38CQIEA9?upsell=true">Reativar minha licença — US$ 27</a>
+      <p class="guarantee">🛡️ Garantia de 7 dias. Se não for para você, envie um e-mail e devolvemos tudo.</p>
+    </div>
+
+    <div class="trust">
+      <span><span class="ic">🔒</span> Checkout seguro</span>
+      <span><span class="ic">✓</span> garantia de 7 dias</span>
+      <span><span class="ic">⚡</span> Acesso imediato</span>
+    </div>
+  </section>
+
+  <div class="disc">
+    O Cash Club é uma ferramenta educacional de análise com IA, não uma corretora ou consultora de investimentos licenciada. O trading envolve risco, incluindo a possível perda do seu capital. A frase exibida reflete comentário público sobre inteligência artificial e não é um endosso ao Cash Club. Sinais e desempenho passado ou simulado não garantem resultados futuros e não são consultoria financeira personalizada. Os depoimentos refletem experiências individuais e não são resultados típicos ou prometidos. Ao continuar, você concorda com nossos Termos de Serviço e Política de Privacidade.
+  </div>
+</div>
+
+<!-- Sticky mobile CTA -->
+<div class="bar">
+  <div class="bar-in">
+    <div class="bar-price"><div class="n">$27</div><div class="w">$97</div></div>
+    <a class="cta" data-checkout href="https://go.centerpag.com/PPU38CQIEA9?upsell=true">Reativar — US$ 27 →</a>
+  </div>
+</div>
+
+<script src="/js/jornada.js"></script>
+<script src="/js/pixel.js"></script>
+<script src="/js/funil.js"></script>
+<script src="/js/checkout.js"></script>
+<script>
+(function(){
+  'use strict';
+  var PLAYER_ID = '6aeff6bb1822ce9617291427';
+  var ORIGIN    = 'd331dfa7-f65a-427e-934f-2c0eb96fde35';
+  var CHECKOUT  = 'https://go.centerpag.com/PPU38CQIEA9?upsell=true';
+
+  /* ── Checkout: preserva email + src de atribuição ── */
+  var qs = new URLSearchParams(location.search);
+  var email = (qs.get('email') || '').trim();
+  var src = (qs.get('src') || '').trim();
+  var dest = CHECKOUT;
+  if (email) dest += '&email=' + encodeURIComponent(email);
+  if (src) dest += '&src=' + encodeURIComponent(src);
+  document.querySelectorAll('[data-checkout]').forEach(function(a){
+    if (a.getAttribute('href') === '#offer') return;
+    a.setAttribute('href', dest);
+    a.addEventListener('click', function(){
+      try { if (window.CCPixel) window.CCPixel.initiateCheckout({ checkout_codigo: 'PPU38CQIEA9', preco: 29.9, moeda: 'USD' }); } catch(e){}
+    });
+  });
+
+  /* ── VTurb player (mesmo vídeo da VSL) ── */
+  try {
+    var host = document.getElementById('playerHost');
+    host.innerHTML = '<vturb-smartplayer id="vid-'+PLAYER_ID+'" style="display:block;margin:0 auto;width:100%">'+
+      '<div style="position:relative;width:100%;padding:56.25% 0 0;z-index:0;background-color:#000"></div></vturb-smartplayer>';
+    var el = document.getElementById('vid-'+PLAYER_ID);
+    var loading = document.getElementById('playerLoading');
+    var ready = setInterval(function(){
+      if (el && (el.querySelector('video') || el.querySelector('vturb-player') || el.duration)) { loading.style.display='none'; clearInterval(ready); }
+    }, 250);
+    var s = document.createElement('script');
+    s.src = 'https://scripts.converteai.net/'+ORIGIN+'/players/'+PLAYER_ID+'/v4/player.js';
+    s.async = true;
+    setTimeout(function(){ document.head.appendChild(s); }, 0);
+  } catch(e){}
+
+  /* ── Watchers ao vivo ── */
+  var w = 1243, wEl = document.getElementById('watcherCount');
+  setInterval(function(){ w = Math.max(1180, w + Math.round(Math.random()*18 - 8)); if (wEl) wEl.textContent = w.toLocaleString('pt-BR') + ' assistindo agora'; }, 4200);
+
+  /* ── Countdown 24h persistente ── */
+  var KEY = 'cc_rec_deadline', now = Date.now(), end = parseInt(localStorage.getItem(KEY) || '0', 10);
+  if (!end || end < now) { end = now + 24*60*60*1000; try{ localStorage.setItem(KEY, String(end)); }catch(e){} }
+  var cd = document.getElementById('cd');
+  function p(n){ return (n<10?'0':'')+n; }
+  function tick(){ var d=Math.max(0,end-Date.now()); if(cd) cd.textContent=p(Math.floor(d/3600000))+':'+p(Math.floor(d%3600000/60000))+':'+p(Math.floor(d%60000/1000)); }
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

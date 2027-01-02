@@ -224,6 +224,7 @@ describe('catalogo', () => {
       'funis/whatsapp-en/zap/js/app.js',
       'funis/vireon-en/js/app.js',
       'funis/cash-club-en/js/app.js',
+      'funis/cash-club-pt/js/app.js',
       'funis/credits-en/js/app.js',
     ];
     arquivos.forEach((rel) => {

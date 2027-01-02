@@ -27,7 +27,7 @@ const {
 const { senhaValida, hashSenha, conferirSenha } = require('../auth/senha');
 const { criarSessao, apagarSessao, apagarSessoesDoEmail, cookieNome, cookieOpts } = require('../auth/sessao');
 const { gravarTokenCapi, statusTokenCapi } = require('../catalogo/segredos');
-const { adminPorEmail, listarVendas, listarEventos, fichaEvento, metricas, webhookRecentes, paginar } = require('../admin/store');
+const { adminPorEmail, listarVendas, rankingAfiliados, listarEventos, fichaEvento, metricas, webhookRecentes, paginar } = require('../admin/store');
 const { bloqueado, registrarFalha, limparFalhas, exigirAdmin } = require('./guarda');
 const { temBanco } = require('../db/pool');
 const { linkDoProduto, linksDoFunil } = require('../catalogo/links');
@@ -264,6 +264,21 @@ function montarRotasAdmin(app) {
       }
     }
     res.json({ afiliado: await fichaAfiliado(await afiliadoPorEmail(email)) });
+  });
+
+  app.get('/admin/api/ranking-afiliados', exigirAdmin, async (req, res) => {
+    const faixa = filtroPeriodo(req);
+    const ranking = await rankingAfiliados({
+      ...faixa,
+      busca: req.query.q || '',
+    });
+    const aprovadas = ranking.reduce((n, item) => n + item.aprovadas, 0);
+    res.json({
+      ...faixa,
+      ranking,
+      total: ranking.length,
+      aprovadas_afiliado: aprovadas,
+    });
   });
 
   app.get('/admin/api/vendas', exigirAdmin, async (req, res) => {

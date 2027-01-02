@@ -4,6 +4,8 @@ const { temBanco, query } = require('../db/pool');
 const memoria = require('../catalogo/memoria');
 const { produtosDoFunil, codigosDoProduto } = require('../catalogo/store');
 
+const { ehCashClub } = require('../catalogo/cashclub');
+
 const FRONTS = {
   'vireon-en': ['PPU38CQHQEA', 'PPU38CQHQEG', 'PPU38CQHH9E'],
   'cash-club-en': ['PPU38CQIEA9', 'PPPBFSJS', 'PPLQQR8K0'],
@@ -164,7 +166,7 @@ async function sincronizarAcessoDaVenda(venda, produto) {
   const ehFrontVenda = (produto && produto.funil_id === venda.funil_id && produto.tipo === 'front')
     || ehFront(venda.funil_id, codigo)
     || (await codigosFrontDoFunil(venda.funil_id)).includes(codigo);
-  const ehVip = venda.funil_id === 'cash-club-en' && (
+  const ehVip = ehCashClub(venda.funil_id) && (
     codigo === 'PPU38CQIFIM'
     || (produto && produto.plano === 'vip')
   );

@@ -18,12 +18,13 @@ function isSeed(uid) {
 
 function seedName(uid) {
   const i = parseInt(String(uid).split(':')[1], 10);
-  return SEED_NAMES[i % SEED_NAMES.length] || 'Member';
+  return SEED_NAMES[i % SEED_NAMES.length] || 'Membro';
 }
 
 function publicName(fullName) {
   const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
-  if (!parts.length || parts[0].includes('@')) return 'Member';
+  if (!parts.length || parts[0].includes('@')) return 'Membro';
+
   const first = parts[0].charAt(0).toUpperCase() + parts[0].slice(1).toLowerCase();
   return parts.length > 1 ? `${first} ${parts[parts.length - 1].charAt(0).toUpperCase()}.` : first;
 }

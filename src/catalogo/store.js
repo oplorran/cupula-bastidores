@@ -55,6 +55,7 @@ async function funilPorCaminho(pathname) {
   if (p === '/instagram-en' || p.startsWith('/instagram-en/')) return funilPorId('instagram-en');
   if (p === '/vireon-en' || p.startsWith('/vireon-en/')) return funilPorId('vireon-en');
   if (p === '/cash-club-en' || p.startsWith('/cash-club-en/')) return funilPorId('cash-club-en');
+  if (p === '/cash-club-pt' || p.startsWith('/cash-club-pt/')) return funilPorId('cash-club-pt');
   if (p === '/r' || p.startsWith('/r/') || p === '/u' || p.startsWith('/u?')) return funilPorId('cash-club-en');
   if (p === '/credits' || p.startsWith('/credits/') || p === '/credits-en' || p.startsWith('/credits-en/')) return funilPorId('credits-en');
   return null;
@@ -99,6 +100,7 @@ async function caminhoInternoDoHost(funilHost, pathname) {
   }
   const prefixHost = prefixoDoFunil(funilHost);
   if (noPrefixo(p, prefixHost)) return p;
+  if (funilHost.id === 'cash-club-pt' && (p === '/app' || p.startsWith('/app/'))) return '/cash-club-pt' + p;
   if (funilHost.id === 'instagram-en' && noPrefixo(p, '/gram')) return '/instagram-en' + p;
   if (funilHost.id === 'whatsapp-en' && noPrefixo(p, '/zap')) return '/whatsapp-en' + p;
   if (p === '/') return p;

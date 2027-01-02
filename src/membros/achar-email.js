@@ -20,27 +20,37 @@ function maskEmail(e) {
   return mu + '@' + mdm + '.' + tld;
 }
 
+const { EN, PT, ehCashClub } = require('../catalogo/cashclub');
+
 async function frontsCashClub() {
-  const produtos = await produtosDoFunil('cash-club-en');
-  const fronts = produtos.filter((p) => p.tipo === 'front');
-  if (fronts.length) return [...new Set(fronts.flatMap((p) => codigosDoProduto(p)))];
-  return ['PPU38CQIEA9', 'PPPBFSJS', 'PPLQQR8K0'];
+  const porFunil = {};
+  for (const id of [EN, PT]) {
+    const produtos = await produtosDoFunil(id);
+    const fronts = produtos.filter((p) => p.tipo === 'front');
+    porFunil[id] = fronts.length ? [...new Set(fronts.flatMap((p) => codigosDoProduto(p)))] : [];
+  }
+  return porFunil;
 }
 
 async function comprasAprovadas() {
   const fronts = await frontsCashClub();
   if (!temBanco()) {
+    const fallbackEn = ['PPU38CQIEA9', 'PPPBFSJS', 'PPLQQR8K0'];
     return [...memoria.vendas.values()].filter((v) => {
       const codigo = String(v.plano_codigo || v.produto_codigo || '').toUpperCase();
-      return v.status === 'approved' && v.funil_id === 'cash-club-en' && fronts.includes(codigo);
+      const ids = (fronts[v.funil_id] && fronts[v.funil_id].length ? fronts[v.funil_id] : null)
+        || (v.funil_id === EN ? fallbackEn : []);
+      return v.status === 'approved' && ehCashClub(v.funil_id) && ids.includes(codigo);
     }).map((v) => ({ email: emailNorm(v.email_comprador), nome: v.nome_comprador || '' }));
   }
+  const codigos = [...new Set(Object.values(fronts).flat())];
+  if (!codigos.length) return [];
   const r = await query(
     `SELECT DISTINCT LOWER(email_comprador) AS email, nome_comprador AS nome
        FROM vendas
-      WHERE funil_id = 'cash-club-en' AND status = 'approved'
-        AND (UPPER(plano_codigo) = ANY($1) OR UPPER(produto_codigo) = ANY($1))`,
-    [fronts]
+      WHERE funil_id = ANY($1) AND status = 'approved'
+        AND (UPPER(plano_codigo) = ANY($2) OR UPPER(produto_codigo) = ANY($2))`,
+    [[EN, PT], codigos]
   );
   return r.rows;
 }
