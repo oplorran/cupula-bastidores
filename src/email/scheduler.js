@@ -230,6 +230,8 @@ async function tick() {
     await run('leadrec:' + f, 60 * 60_000, () => leadRecoveryEmails(f));
   }
   await run('recuperacao', 5 * 60_000, recoveryMultifunil);
+  const saude = require('./saude');
+  await run('email-health', saude.intervaloMs(), () => saude.dispararLote());
 }
 
 function start() {
