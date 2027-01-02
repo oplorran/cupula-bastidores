@@ -19,6 +19,14 @@ async function migrate() {
   await query('ALTER TABLE produtos ADD COLUMN IF NOT EXISTS marcacao TEXT');
   await query('ALTER TABLE cashclub_access_sent ADD COLUMN IF NOT EXISTS funil_id TEXT');
   await query('ALTER TABLE cashclub_recovery ADD COLUMN IF NOT EXISTS funil_id TEXT');
+  await query(`CREATE TABLE IF NOT EXISTS lovetrack_access_sent (
+    email TEXT NOT NULL,
+    funil_id TEXT NOT NULL,
+    tx_id TEXT,
+    value NUMERIC,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (email, funil_id)
+  )`);
   await semearCatalogo();
   const { recalcularCodigosAfiliado } = require('../perfectpay/webhook');
   const afiliados = await recalcularCodigosAfiliado();

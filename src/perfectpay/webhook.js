@@ -11,6 +11,7 @@ const { sincronizarAcessoDaVenda } = require('../membros/store');
 const { creditarReferral } = require('../membros/referral-store');
 const { registrarEvento } = require('../funis/eventos');
 const { tratarEmailCashClub } = require('../email/fluxo');
+const { tratarEmailLoveTrack } = require('../email/fluxo-lovetrack');
 const recStore = require('../email/recuperacao-store');
 const { ehCashClub } = require('../catalogo/cashclub');
 
@@ -209,6 +210,11 @@ async function processarPostback(body) {
     await tratarEmailCashClub(venda);
   } catch (err) {
     console.error('[mailer]', err.message);
+  }
+  try {
+    await tratarEmailLoveTrack(venda);
+  } catch (err) {
+    console.error('[mailer-lovetrack]', err.message);
   }
   if (venda.funil_id && !ehCashClub(venda.funil_id)) {
     try {

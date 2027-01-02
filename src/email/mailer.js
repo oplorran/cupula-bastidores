@@ -26,6 +26,32 @@ function esc(s) {
   return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function accessLoveTrackEmailHtml(firstName, link) {
+  const safe = esc(String(firstName || '').slice(0, 40));
+  const hi = safe ? `Hi ${safe},` : 'Hi,';
+  const url = esc(String(link || ''));
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#09090b;font-family:Arial,Helvetica,sans-serif;color:#e4e4e7">
+  <div style="max-width:520px;margin:0 auto;padding:32px 22px">
+    <div style="text-align:center;margin-bottom:22px">
+      <span style="display:inline-block;background:#f43f5e;color:#fff;font-weight:900;font-size:18px;padding:10px 16px;border-radius:12px">LoveTrack</span>
+    </div>
+    <div style="background:#111113;border:1px solid #27272a;border-radius:18px;padding:26px 22px">
+      <h1 style="color:#fff;font-size:21px;margin:0 0 10px">Your LoveTrack access is ready</h1>
+      <p style="color:#b8b8b8;font-size:14px;line-height:1.6;margin:0 0 18px">${hi}<br>Your purchase is confirmed. Open your LoveTrack Console with the same e-mail you used at checkout — no password needed.</p>
+      <a href="${url}" style="display:block;text-align:center;background:#f43f5e;color:#fff;font-weight:800;font-size:16px;text-decoration:none;padding:15px;border-radius:14px;margin:0 0 16px">Open my console →</a>
+      <p style="color:#888;font-size:13px;line-height:1.6;margin:0">Use the same e-mail from your purchase. If you have any problem, reply to this e-mail.</p>
+      <div style="border-top:1px solid #27272a;margin:20px 0 0;padding-top:16px">
+        <p style="color:#666;font-size:12px;line-height:1.6;margin:0">Or copy this link:<br><span style="color:#fb7185;word-break:break-all">${url}</span></p>
+      </div>
+    </div>
+    <p style="color:#555;font-size:11px;text-align:center;margin:18px 0 0">You received this because you purchased LoveTrack.</p>
+  </div></body></html>`;
+}
+
+function accessLoveTrackEmail(firstName, link) {
+  return { subject: 'Your LoveTrack access is ready', html: accessLoveTrackEmailHtml(firstName, link) };
+}
+
 function accessEmailHtml(firstName) {
   const safe = esc(String(firstName || '').slice(0, 40));
   const hi = safe ? `Hi ${safe},` : 'Hi,';
@@ -196,6 +222,8 @@ function leadRecoveryEmail(step, name, email, funil) {
 module.exports = {
   sitePublico,
   sendAccessEmail,
+  accessLoveTrackEmailHtml,
+  accessLoveTrackEmail,
   accessEmailHtml,
   sendEmail,
   onboardingEmail,
