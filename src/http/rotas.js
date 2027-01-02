@@ -21,7 +21,7 @@ const {
   codigosDoEmail,
   gravarSenha,
 } = require('../afiliados/store');
-const { salvarJornada } = require('../jornada/store');
+const { salvarJornada, jornadaPorVisitor } = require('../jornada/store');
 const { enviarCapi, userDataDe } = require('../capi/enviar');
 const { processarPostback } = require('../perfectpay/webhook');
 const { temBanco, query } = require('../db/pool');
@@ -254,19 +254,31 @@ function montarRotas(app) {
     if (eventName === 'Purchase') {
       return res.status(400).json({ error: 'Purchase so no webhook' });
     }
+    // O Purchase do webhook usa o visitor_id como external_id; sem ele aqui o
+    // Meta nao liga a compra aos eventos anteriores da mesma visita.
+    const visitorId = body.visitor_id || null;
+    let jornada = null;
+    if (visitorId) {
+      try {
+        jornada = await jornadaPorVisitor(visitorId);
+      } catch (err) {
+        console.error('[capi] jornada', err.message);
+      }
+    }
     const result = await enviarCapi({
       funil,
       eventName,
       eventId,
       eventSourceUrl: urlPublicaFunil(funil),
       userData: userDataDe({
-        email: body.email,
-        phone: body.phone,
-        nome: body.nome,
-        fbc: body.fbc,
-        fbp: body.fbp,
+        email: body.email || (jornada && jornada.lead_email) || null,
+        phone: body.phone || (jornada && jornada.lead_telefone) || null,
+        nome: body.nome || (jornada && jornada.lead_nome) || null,
+        fbc: body.fbc || (jornada && jornada.fbc) || null,
+        fbp: body.fbp || (jornada && jornada.fbp) || null,
         ip: req.headers['x-forwarded-for'] || req.ip,
         ua: req.headers['user-agent'],
+        externalId: visitorId,
       }),
       customData: body.custom_data || {},
     });

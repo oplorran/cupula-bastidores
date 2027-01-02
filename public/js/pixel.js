@@ -23,6 +23,14 @@
     done && done();
   }
 
+  function emailConhecido() {
+    try {
+      return localStorage.getItem('cc_email') || localStorage.getItem('cc_lead_email') || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
   function enviar(eventName, eventId, custom) {
     var sessao = (window.CCJornada && window.CCJornada.sessao) || {};
     try {
@@ -46,6 +54,8 @@
         body: JSON.stringify({
           event_name: eventName,
           event_id: eventId,
+          visitor_id: sessao.visitor_id,
+          email: emailConhecido(),
           fbc: sessao.fbc,
           fbp: sessao.fbp,
           custom_data: custom || {}
