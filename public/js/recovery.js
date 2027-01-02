@@ -2,6 +2,8 @@
   'use strict';
 
   var page = document.body.getAttribute('data-recovery-page') || 'instagram';
+  var MARCAS = { instagram: 'LoveTrack', gram: 'LoveTrack', zap: 'LoveTrack', whatsapp: 'LoveTrack', vireon: 'Vireon Max' };
+  var nomeMarca = MARCAS[page] || 'LoveTrack';
   var qs = new URLSearchParams(location.search);
 
   function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
