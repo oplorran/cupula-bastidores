@@ -595,6 +595,12 @@ function catalogoBase() {
     'lovetrack-gram-en-up1': { codigo_perfectpay: 'PPPBFSK3', plano_perfectpay: 'PPLQQR8KS' },
     'lovetrack-zap-en-complete': { codigo_perfectpay: 'PPPBFSJO', plano_perfectpay: 'PPLQQR8J2' },
     'lovetrack-zap-en-up1': { codigo_perfectpay: 'PPPBFSJP', plano_perfectpay: 'PPLQQR8J7' },
+    // LoveTrack - Credits (recorrente, 01/2027): os checkouts IKR0/IKR3/IKR7
+    // são os mesmos planos [R] 1050/2700/9000; o postback traz plan.code PPL…
+    'credits-en-front': { plano_perfectpay: 'PPLQQRBAI' },
+    'credits-en-cu1': { plano_perfectpay: 'PPLQQR8JS' },
+    'credits-en-cu2': { plano_perfectpay: 'PPLQQRBAL' },
+    'credits-en-cu3': { plano_perfectpay: 'PPLQQRBAP' },
   };
   produtos.forEach((p) => {
     const alias = aliasesPerfectPay[p.id];
